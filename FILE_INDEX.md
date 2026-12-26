@@ -24,6 +24,7 @@ Fitness/
 │   ├── analytics.js
 │   ├── app.js
 │   ├── constants.js
+│   ├── editing.js
 │   ├── engine.js
 │   ├── portability.js
 │   ├── pwa.js
@@ -71,3 +72,4 @@ Fitness/
 | `js/pwa.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/pwa.js |
 | `manifest.webmanifest` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/manifest.webmanifest |
 | `sw.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/sw.js |
+| `js/editing.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/editing.js |

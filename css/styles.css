@@ -72,3 +72,7 @@
 .pwa-bar span{flex:1 1 180px}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 :focus-visible{outline:3px solid #7ab83a;outline-offset:2px}
+.edit-dialog{color:inherit;width:min(92vw,360px);margin:auto}.edit-dialog::backdrop{background:#000a}
+.set-line-done{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.set-line-done .set-done{flex:1 1 160px}
+.rest-dock,.rest-dock-actions{flex-wrap:wrap;gap:6px}.rest-field{display:flex;gap:8px;align-items:center}.rest-field input{width:80px}
+.history-panel{margin-top:16px}.history-panel summary{padding:10px 0;cursor:pointer}.history-set{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}.history-set span{flex:1 1 170px}

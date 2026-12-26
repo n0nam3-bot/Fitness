@@ -65,6 +65,10 @@
   - [x] Chromium performance and layout review.
   - [ ] Real-device Safari and Firefox checks.
 
+- [x] **v0.2.0 — Corrections and rest control**
+  - [x] Edit or delete logged sets and workouts.
+  - [x] Adjustable rest timer lengths.
+
 ## Product guardrails
 
 - Free, client-side and zero-API remain non-negotiable.

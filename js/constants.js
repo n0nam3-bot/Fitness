@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.1.1';
+export const APP_VERSION = '0.2.0';
 export const STORAGE_KEYS = Object.freeze({
   schema: 'fitness.v1.schema',
   profile: 'fitness.v1.profile',

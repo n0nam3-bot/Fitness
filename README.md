@@ -1,4 +1,6 @@
-# Fitness v0.1.1
+# Fitness v0.2.0
+
+Edit or delete logged sets, and set your own rest lengths.
 
 The rest timer now stays accurate when the screen locks.
 
