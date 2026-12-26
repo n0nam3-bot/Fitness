@@ -15,17 +15,25 @@ Fitness/
 ├── ROADMAP.md
 ├── css/
 │   └── styles.css
+├── icons/
+│   ├── apple-touch-icon.png
+│   ├── icon-192.png
+│   └── icon-512.png
 ├── index.html
 ├── js/
 │   ├── analytics.js
 │   ├── app.js
 │   ├── constants.js
 │   ├── engine.js
+│   ├── portability.js
+│   ├── pwa.js
 │   ├── recovery.js
 │   ├── schedule.js
 │   ├── storage.js
 │   └── units.js
+├── manifest.webmanifest
 ├── package.json
+├── sw.js
 ├── tests/
 │   └── audit.js
 └── uploads/
@@ -56,3 +64,10 @@ Fitness/
 | `package.json` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/package.json |
 | `tests/audit.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/tests/audit.js |
 | `uploads/.gitkeep` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/uploads/.gitkeep |
+| `icons/apple-touch-icon.png` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/icons/apple-touch-icon.png |
+| `icons/icon-192.png` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/icons/icon-192.png |
+| `icons/icon-512.png` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/icons/icon-512.png |
+| `js/portability.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/portability.js |
+| `js/pwa.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/pwa.js |
+| `manifest.webmanifest` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/manifest.webmanifest |
+| `sw.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/sw.js |

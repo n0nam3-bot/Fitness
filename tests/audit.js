@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { calculateReadiness, buildRecoveryHeatmap, recentPainFlag, assessFatigueTrend } from '../js/recovery.js';
 import { estimateNextTarget, getExerciseSubstitutions, getExerciseLibraryReview, generateRoutine, makeActiveWorkout } from '../js/engine.js';
 import { kgToLb, lbToKg, cmToIn, inToCm, feetInchesToCm, cmToFeetInches } from '../js/units.js';
+import { sealBackup, openBackup, workoutCsv } from '../js/portability.js';
 import { loadState, saveState } from '../js/storage.js';
 import { buildTrainingAnalytics, getExerciseHistory } from '../js/analytics.js';
 import { getExerciseLibrary } from '../js/engine.js';
@@ -126,9 +127,9 @@ if(legacyState.settings.progressionStyle!=='balanced'||legacyState.settings.effo
 if(reloadedUnitState.routines?.customTemplates?.[0]?.id!=='routine-test')fail('Saved custom routines did not survive storage reload.');
 if(originalLocalStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=originalLocalStorage;
 const constants=fs.readFileSync(path.join(ROOT,'js/constants.js'),'utf8');
-if(!constants.includes("APP_VERSION = '0.0.5'"))fail('js/constants.js: APP_VERSION must be 0.0.5 for this release.');
+if(!constants.includes("APP_VERSION = '0.0.6'"))fail('js/constants.js: APP_VERSION must be 0.0.6 for this release.');
 const packageInfo=JSON.parse(fs.readFileSync(path.join(ROOT,'package.json'),'utf8'));
-if(packageInfo.version!=='0.0.5')fail('package.json: version must match 0.0.5.');
+if(packageInfo.version!=='0.0.6')fail('package.json: version must match 0.0.6.');
 const app=fs.readFileSync(path.join(ROOT,'js/app.js'),'utf8');
 for(const marker of ['changeUnitSystem','weightFromDisplay(enteredWeight)','lengthFromDisplay(data.get(\'waist\'))','unitSystemSelect'])if(!app.includes(marker))fail(`js/app.js: unit preference behavior is missing ${marker}.`);
 const storage=fs.readFileSync(path.join(ROOT,'js/storage.js'),'utf8');
@@ -241,6 +242,15 @@ const hypertrophyProgress = estimateNextTarget('bench', hypertrophyHistory, 'hyp
 if (hypertrophyProgress.volumeDelta !== 1) fail('engine.js: hypertrophy style should suggest a cautious extra set after repeated controlled top-range sessions.');
 const lighter = estimateNextTarget('bench', progressionHistory, 'hypertrophy', { deloadNext: true });
 if (!lighter.deload || lighter.volumeDelta !== -1 || lighter.weight >= 80) fail('engine.js: queued deload must reduce load and one working set.');
+
+const sw=fs.readFileSync(path.join(ROOT,'sw.js'),'utf8');
+if(!sw.includes("'fitness-v0.0.6'"))fail('sw.js: cache name must match the release.');
+for(const file of files.filter(f=>/^(js|css|icons)\//.test(f)))if(!sw.includes(`./${file}`))fail(`sw.js: ${file} is not precached.`);
+const sealed=await sealBackup({app:'Fitness',state:{profile:{},sessions:{history:[]}},photos:[]});
+await openBackup(JSON.parse(JSON.stringify(sealed))).catch(()=>fail('Backup round-trip failed.'));
+await openBackup({...sealed,state:{profile:{age:1},sessions:{}}}).then(()=>fail('Altered backup was accepted.'),()=>{});
+await openBackup({app:'Fitness',state:sealed.state}).catch(()=>fail('Legacy backup was rejected.'));
+if(!workoutCsv({sessions:{history:[{routineName:'=A,B',exercises:[{logs:[{reps:5}]}]}]}}).includes(`"'=A,B"`))fail('CSV escaping failed.');
 
 if(errors.length){console.error(`FITNESS AUDIT FAILED (${errors.length})`);errors.forEach((error,index)=>console.error(`${index+1}. ${error}`));process.exit(1);}
 console.log(`FITNESS AUDIT PASSED — ${files.length} repository files checked; ${REQUIRED_IDS.length} required DOM IDs; ${REQUIRED_STORAGE.length} storage keys; equipment screening, substitutions, set types, calendar scheduling, recovery, progression, unit conversions and gated Pages deployment verified.`);

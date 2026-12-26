@@ -1,4 +1,6 @@
-# Fitness v0.0.5
+# Fitness v0.0.6
+
+Now installable and usable offline, with backup integrity checks and CSV export.
 
 A free, browser-only strength-training and fitness tracker for GitHub Pages. It uses vanilla HTML, CSS and JavaScript, has no API keys, third-party analytics, server, build step or runtime dependencies, and stores personal data on the device.
 

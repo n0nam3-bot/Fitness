@@ -67,3 +67,6 @@
 @media(max-width:760px){.plan-exercise-controls{grid-template-columns:1fr 1fr}.plan-exercise-controls label:first-child{grid-column:1/-1}.weekly-schedule-editor{grid-template-columns:repeat(2,minmax(0,1fr))}.training-calendar-grid{grid-template-columns:1fr}.builder-inline-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-day-card{padding:10px}.calendar-day-card strong{font-size:9px}.equipment-inventory-grid{grid-template-columns:1fr 1fr}}
 
 .screening-warning,.plan-exercise-warning{border:1px solid #674c2f;background:#30291d;color:#eac28d;border-radius:9px;padding:10px 12px;font-size:9px;line-height:1.6}.plan-exercise-warning{margin:4px 0 10px;padding:8px 9px}.start-day:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
+
+.pwa-bar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;max-width:520px;margin-inline:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px}
+.pwa-bar span{flex:1 1 180px}

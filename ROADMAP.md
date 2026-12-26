@@ -47,11 +47,11 @@
 
 ## Planned enhancements
 
-- [ ] **v0.0.6 — Offline and portability**
-  - [ ] PWA manifest and service-worker offline caching.
-  - [ ] Install prompt / app icons and offline update messaging.
-  - [ ] Backup schema migrations and backup integrity checks.
-  - [ ] Optional CSV export for workout and body measurement data.
+- [x] **v0.0.6 — Offline and portability**
+  - [x] PWA manifest and service-worker offline caching.
+  - [x] Install prompt / app icons and offline update messaging.
+  - [x] Backup schema migrations and backup integrity checks.
+  - [x] Optional CSV export for workout and body measurement data.
 
 - [ ] **v0.1.0 — Quality and extensibility**
   - [ ] Expanded automated tests for progression, energy formulas and backup round-trips.
