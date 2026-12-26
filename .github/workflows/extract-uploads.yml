@@ -1,0 +1,168 @@
+name: Extract Fitness ZIP uploads
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - '*.zip'
+      - '**/*.zip'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: fitness-zip-upload-${{ github.ref 
+}}
+  cancel-in-progress: false
+
+jobs:
+  extract-audit-commit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out main
+        uses: actions/checkout@v5
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v5
+        
+with:
+          node-version: 24
+
+      - name: Extract ZIP from the correct location
+        id: extract
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import os
+          import shutil
+          import stat
+          import zipfile
+          from pathlib import Path, PurePosixPath
+
+          root = 
+Path.cwd().resolve()
+          uploads = root / 'uploads'
+
+          # Bootstrap rule:
+          # - Before uploads/ exists, accept one ZIP from the repository root.
+          # - Once uploads/ exists, ONLY inspect uploads/; never fall back to root.
+          source_dir = uploads if uploads.is_dir() else root
+          candidates = sorted(
+              (p for p in source_dir.iterdir() if p.is_file() and p.suffix.lower() == '.zip'),
+              key=lambda p: 
+p.name.lower()
+          )
+
+          if not candidates:
+              print(f'No ZIP found in {source_dir.relative_to(root) if source_dir != root else "."}; nothing to do.')
+              with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:
+                  out.write('has_upload=false\n')
+              raise SystemExit(0)
+
+          if len(candidates) != 1:
+              names = ', '.join(p.name 
+for p in candidates)
+              raise SystemExit(f'Expected exactly one ZIP in {source_dir}; found {len(candidates)}: {names}. Upload one archive per commit.')
+
+          archive = candidates[0]
+          print(f'Processing {archive.relative_to(root)}')
+
+          with zipfile.ZipFile(archive, 'r') as zf:
+              for member in zf.infolist():
+                  raw = 
+member.filename.replace('\\', '/')
+                  rel = PurePosixPath(raw)
+                  if not raw or rel.is_absolute() or '..' in rel.parts or any(part in ('', '.') for part in rel.parts):
+                      raise SystemExit(f'Unsafe ZIP path rejected: {member.filename!r}')
+                  if rel.parts[0].endswith(':') or any(part == '.git' for part in rel.parts):
+                      raise SystemExit(f'Protected ZIP path rejected: 
+{member.filename!r}')
+                  mode = (member.external_attr >> 16) & 0o170000
+                  if mode == stat.S_IFLNK:
+                      raise SystemExit(f'Symbolic links are not allowed in ZIP uploads: {member.filename!r}')
+
+                  target = (root / Path(*rel.parts)).resolve()
+                  if target != root and root not in target.parents:
+                      raise SystemExit(f'ZIP path escapes 
+repository: {member.filename!r}')
+
+                  if member.is_dir():
+                      target.mkdir(parents=True, exist_ok=True)
+                      continue
+                  target.parent.mkdir(parents=True, exist_ok=True)
+                  with zf.open(member, 'r') as src, target.open('wb') as dst:
+                      shutil.copyfileobj(src, dst)
+
+          # Read the delete list from the newly extracted HANDOFF.md.
+          handoff = root / 'HANDOFF.md'
+          delete_targets = []
+          if handoff.is_file():
+              lines = handoff.read_text(encoding='utf-8').splitlines()
+              in_section = False
+              for line in lines:
+                  stripped = line.strip()
+                  if stripped == '## FILES TO DELETE':
+                      in_section = 
+True
+                      continue
+                  if in_section and stripped.startswith('## '):
+                      break
+                  if not in_section or not stripped or stripped.startswith('<!--') or stripped.startswith('-->'):
+                      continue
+                  if stripped.startswith(('-', '*')):
+                      stripped = stripped[1:].strip()
+                  if len(stripped) >= 2 and stripped[0] == '`' and stripped[-1] == 
+'`':
+                      stripped = stripped[1:-1].strip()
+                  if not stripped or stripped.startswith('#'):
+                      continue
+                  rel = PurePosixPath(stripped.replace('\\', '/'))
+                  if rel.is_absolute() or '..' in rel.parts or not rel.parts or any(part in ('', '.') for part in rel.parts):
+                      raise SystemExit(f'Unsafe deletion path rejected: {stripped!r}')
+                  if any(part == '.git' 
+for part in rel.parts) or stripped == '.github/workflows/extract-uploads.yml' or rel.parts[0] == 'uploads':
+                      raise SystemExit(f'Protected path cannot be deleted: {stripped!r}')
+                  target = (root / Path(*rel.parts)).resolve()
+                  if target == root or root not in target.parents:
+                      raise SystemExit(f'Deletion path escapes repository: {stripped!r}')
+                  
+delete_targets.append(target)
+
+          for target in delete_targets:
+              if target.is_symlink() or target.is_file():
+                  target.unlink(missing_ok=True)
+              elif target.is_dir():
+                  shutil.rmtree(target)
+
+          processed_name = archive.name
+          archive.unlink(missing_ok=True)
+          with 
+open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:
+              out.write('has_upload=true\n')
+              out.write(f'upload_name={processed_name}\n')
+          print(f'Extracted {processed_name}; processed {len(delete_targets)} deletion path(s).')
+          PY
+
+      - name: Run zero-dependency repository audit
+        if: 
+steps.extract.outputs.has_upload == 'true'
+        run: node tests/audit.js
+
+      - name: Commit extracted project
+        if: steps.extract.outputs.has_upload == 'true'
+        shell: bash
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email 
+"41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "The upload produced no repository changes."
+            exit 0
+          fi
+          git commit -m "upload ${{ steps.extract.outputs.upload_name }}"
+          git push origin HEAD:main
