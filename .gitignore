@@ -12,3 +12,8 @@ Desktop.ini
 coverage/
 playwright-report/
 test-results/
+
+# Local environment secrets (never commit credentials)
+.env
+.env.*
+!.env.example
