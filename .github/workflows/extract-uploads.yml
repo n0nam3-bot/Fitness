@@ -185,7 +185,7 @@ jobs:
               cp -R "$directory" "_site/$directory"
             fi
           done
-          for file in .nojekyll favicon.ico favicon.svg manifest.webmanifest site.webmanifest robots.txt; do
+          for file in .nojekyll favicon.ico favicon.svg manifest.webmanifest sw.js site.webmanifest robots.txt; do
             if [ -f "$file" ]; then
               cp "$file" "_site/$file"
             fi
