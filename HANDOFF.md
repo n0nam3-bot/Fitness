@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.2.0
+- **Version:** v0.3.0
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -50,10 +50,11 @@ The archive root must contain repository-relative paths directly (for example `i
 | v0.1.0 | Quality and extensibility | Plate inventory, adjustable adult nutrition assumptions, keyboard set logging, screen-reader announcements, added tests. |
 | v0.1.1 | Phone reliability | Timestamp-based rest timer, reusable audio context, delayed download URL cleanup, Chromium smoke test. |
 | v0.2.0 | Corrections and rest control | Edit or delete sets and workouts; adjustable rest; lower set rows now log their own values. |
+| v0.3.0 | Anti-slop pass | `DESIGN.md`, 44px controls, 12px text floor, contrast and copy fixes. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.2.0`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
+The schema marker is `fitness.v1.schema` with value `0.3.0`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
 
 | Key | Shape / purpose |
 |---|---|
@@ -154,6 +155,10 @@ The schema marker is `fitness.v1.schema` with value `0.2.0`; the same six storag
 
 - `js/editing.js`: set kind for the next entry is counted from existing logs, not row position. Editing history does not rewrite stored plan targets.
 - `settings.restSeconds` is the manual-timer default; per-exercise `restSec` changes also update the matching plan day (15–600 s).
+
+## Design direction
+
+Follow `DESIGN.md` for any UI change. Filter used: github.com/miqdadbadjuber/anti-slop.
 
 ## FILES TO DELETE` section in this file. List one repository-relative file or directory per line using backticks or a plain bullet. Empty means no deletions. The `.git` directory, upload folder and active extraction workflow are protected from deletion.
 6. The workflow removes the processed ZIP, runs `node tests/audit.js`, stages and commits extracted changes using the uploaded filename, assembles `_site/`, creates an artifact named `github-pages`, then deploys it. Manual workflow runs with no new ZIP still audit and publish the current repository version.

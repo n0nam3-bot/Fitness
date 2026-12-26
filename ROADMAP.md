@@ -69,6 +69,9 @@
   - [x] Edit or delete logged sets and workouts.
   - [x] Adjustable rest timer lengths.
 
+- [x] **v0.3.0 — Anti-slop pass**
+  - [x] Design direction, touch targets, contrast and plain copy.
+
 ## Product guardrails
 
 - Free, client-side and zero-API remain non-negotiable.

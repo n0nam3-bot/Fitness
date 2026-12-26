@@ -1,4 +1,6 @@
-# Fitness v0.2.0
+# Fitness v0.3.0
+
+Bigger controls, more readable text and plainer wording. See DESIGN.md.
 
 Edit or delete logged sets, and set your own rest lengths.
 

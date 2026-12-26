@@ -9,6 +9,7 @@ Fitness/
 │       └── extract-uploads.yml
 ├── .gitignore
 ├── .nojekyll
+├── DESIGN.md
 ├── FILE_INDEX.md
 ├── HANDOFF.md
 ├── README.md
@@ -73,3 +74,4 @@ Fitness/
 | `manifest.webmanifest` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/manifest.webmanifest |
 | `sw.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/sw.js |
 | `js/editing.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/editing.js |
+| `DESIGN.md` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/DESIGN.md |
