@@ -11,12 +11,14 @@ export function loadState() {
   const sessions = safeParse(localStorage.getItem(STORAGE_KEYS.sessions), DEFAULT_STATE.sessions);
   const progress = safeParse(localStorage.getItem(STORAGE_KEYS.progress), DEFAULT_STATE.progress);
   const settings = safeParse(localStorage.getItem(STORAGE_KEYS.settings), DEFAULT_STATE.settings);
+  const mergedSettings = { ...structuredClone(DEFAULT_STATE.settings), ...settings };
+  mergedSettings.unit = mergedSettings.unit === 'lb' ? 'lb' : 'kg';
   return {
     profile: { ...structuredClone(DEFAULT_STATE.profile), ...profile, issues: Array.isArray(profile?.issues) ? profile.issues : [] },
     routines,
     sessions: { ...structuredClone(DEFAULT_STATE.sessions), ...sessions, history: Array.isArray(sessions?.history) ? sessions.history : [] },
     progress: { ...structuredClone(DEFAULT_STATE.progress), ...progress, weightLogs: Array.isArray(progress?.weightLogs) ? progress.weightLogs : [], measurements: Array.isArray(progress?.measurements) ? progress.measurements : [] },
-    settings: { ...structuredClone(DEFAULT_STATE.settings), ...settings }
+    settings: mergedSettings
   };
 }
 

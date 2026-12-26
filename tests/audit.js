@@ -2,11 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { kgToLb, lbToKg, cmToIn, inToCm, feetInchesToCm, cmToFeetInches } from '../js/units.js';
+import { loadState, saveState } from '../js/storage.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW_BASE = 'https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/';
 const REQUIRED_IDS = [
-  'appShell','navList','currentDateLabel','viewTitle','profileBadge','pageOverview','pageProfile','pagePlan','pageWorkout','pageNutrition','pageTools','pageProgress','pageBackup','toastRegion','globalProgress','globalProgressFill','globalProgressText','overviewCurrentWeight','overviewTargetWeight','overviewVolume','overviewStreak','nextWorkoutName','nextWorkoutMeta','startWorkoutBtn','generatePlanBtn','weightChart','weeklyActivity','profileForm','planSummary','routineDays','generateRoutineBtn','equipmentHint','issueGrid','issueNotice','workoutContent','restTimerLabel','startRestBtn','skipRestBtn','bmrValue','tdeeValue','calorieTargetValue','proteinTargetValue','energyForm','sessionCalories','warmupForm','warmupOutput','oneRmForm','oneRmOutput','plateForm','plateOutput','progressForm','weightLogList','photoInput','photoNote','photoGallery','exportBtn','importInput','resetBtn','backupStatus'
+  'appShell','navList','currentDateLabel','viewTitle','profileBadge','pageOverview','pageProfile','pagePlan','pageWorkout','pageNutrition','pageTools','pageProgress','pageBackup','toastRegion','globalProgress','globalProgressFill','globalProgressText','overviewCurrentWeight','overviewTargetWeight','overviewVolume','overviewStreak','nextWorkoutName','nextWorkoutMeta','startWorkoutBtn','generatePlanBtn','weightChart','weeklyActivity','profileForm','planSummary','routineDays','generateRoutineBtn','equipmentHint','issueGrid','issueNotice','workoutContent','restTimerLabel','startRestBtn','skipRestBtn','bmrValue','tdeeValue','calorieTargetValue','proteinTargetValue','energyForm','sessionCalories','warmupForm','warmupOutput','oneRmForm','oneRmOutput','plateForm','plateOutput','progressForm','weightLogList','photoInput','photoNote','photoGallery','exportBtn','importInput','resetBtn','backupStatus','unitSystemSelect','heightMetricInput','heightImperialInputs','heightCmInput','heightFtInput','heightInInput','profileCurrentWeightUnit','profileTargetWeightUnit','progressWeightUnit','progressLengthUnit','oneRmUnitLabel','proteinUnitNote'
 ];
 const REQUIRED_STORAGE = ['fitness.v1.schema','fitness.v1.profile','fitness.v1.routines','fitness.v1.sessions','fitness.v1.progress','fitness.v1.settings'];
 const errors=[];
@@ -77,5 +79,46 @@ else{
   for(const file of listed)if(!files.includes(file))fail(`FILE_INDEX.md lists a non-existent file: ${file}`);
 }
 
+// Unit conversion regression checks: internal storage remains canonical kg/cm.
+const closeTo=(actual,expected,label)=>{if(!Number.isFinite(actual)||Math.abs(actual-expected)>0.02)fail(`${label}: expected ${expected}, received ${actual}.`);};
+closeTo(kgToLb(80),176.37,'80 kg to pounds');
+closeTo(lbToKg(176.37),80,'176.37 lb to kilograms');
+closeTo(cmToIn(175),68.90,'175 cm to inches');
+closeTo(inToCm(68.90),175,'68.90 in to centimeters');
+closeTo(feetInchesToCm(5,10),177.8,'5 ft 10 in to centimeters');
+const heightParts=cmToFeetInches(177.8);
+if(heightParts.feet!==5||Math.abs(heightParts.inches-10)>0.02)fail(`177.8 cm to feet/inches: expected 5 ft 10 in, received ${heightParts.feet} ft ${heightParts.inches} in.`);
+// Verify the selected unit persists through the existing localStorage settings record.
+const originalLocalStorage=globalThis.localStorage;
+const memoryStore=new Map();
+globalThis.localStorage={
+  getItem:key=>memoryStore.has(key)?memoryStore.get(key):null,
+  setItem:(key,value)=>memoryStore.set(key,String(value)),
+  removeItem:key=>memoryStore.delete(key)
+};
+const unitState=loadState();
+if(unitState.settings.unit!=='kg')fail('Stored unit preference must default to kg for existing users.');
+unitState.settings.unit='lb';
+saveState(unitState);
+if(loadState().settings.unit!=='lb')fail('Stored lb preference did not survive save/load.');
+if(originalLocalStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=originalLocalStorage;
+const constants=fs.readFileSync(path.join(ROOT,'js/constants.js'),'utf8');
+if(!constants.includes("APP_VERSION = '0.0.2'"))fail('js/constants.js: APP_VERSION must be 0.0.2 for this release.');
+const packageInfo=JSON.parse(fs.readFileSync(path.join(ROOT,'package.json'),'utf8'));
+if(packageInfo.version!=='0.0.2')fail('package.json: version must match 0.0.2.');
+const app=fs.readFileSync(path.join(ROOT,'js/app.js'),'utf8');
+for(const marker of ['changeUnitSystem','weightFromDisplay(enteredWeight)','lengthFromDisplay(data.get(\'waist\'))','unitSystemSelect'])if(!app.includes(marker))fail(`js/app.js: unit preference behavior is missing ${marker}.`);
+const storage=fs.readFileSync(path.join(ROOT,'js/storage.js'),'utf8');
+if(!storage.includes("mergedSettings.unit = mergedSettings.unit === 'lb' ? 'lb' : 'kg'"))fail('js/storage.js: unit preference must be normalized to kg or lb.');
+
+// Publishing must remain gated behind the audit and produce the artifact consumed by deploy.
+const workflowPath=path.join(ROOT,'.github/workflows/extract-uploads.yml');
+if(!fs.existsSync(workflowPath))fail('.github/workflows/extract-uploads.yml is missing.');
+else{
+  const workflow=fs.readFileSync(workflowPath,'utf8');
+  for(const marker of ['node tests/audit.js','actions/upload-pages-artifact@v4','name: github-pages','actions/deploy-pages@v4','needs: prepare'])if(!workflow.includes(marker))fail(`Pages workflow is missing required deployment marker: ${marker}.`);
+  if(workflow.indexOf('node tests/audit.js')>workflow.indexOf('actions/upload-pages-artifact@v4'))fail('Pages workflow must run the audit before uploading the Pages artifact.');
+}
+
 if(errors.length){console.error(`FITNESS AUDIT FAILED (${errors.length})`);errors.forEach((error,index)=>console.error(`${index+1}. ${error}`));process.exit(1);}
-console.log(`FITNESS AUDIT PASSED — ${files.length} repository files checked; ${REQUIRED_IDS.length} required DOM IDs; ${REQUIRED_STORAGE.length} storage keys; JavaScript and CSS syntax checks passed.`);
+console.log(`FITNESS AUDIT PASSED — ${files.length} repository files checked; ${REQUIRED_IDS.length} required DOM IDs; ${REQUIRED_STORAGE.length} storage keys; JavaScript/CSS syntax, unit conversions and gated Pages deployment verified.`);

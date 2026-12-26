@@ -3,9 +3,9 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.0.1
+- **Version:** v0.0.2
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
-- **Hosting:** GitHub Pages, static root deployment.
+- **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
 
 ## Architecture rules
@@ -20,6 +20,8 @@
 8. Keep the repository GitHub Pages compatible: relative asset paths, no build step, no package install and no server routes.
 9. The mobile ZIP workflow extracts at repository root. ZIP entries must be repository-relative and must not contain a wrapper directory.
 10. Keep the audit dependency-free and ensure repository metadata agrees with actual files.
+11. Store numeric weight values canonically in kilograms and height/body measurements canonically in centimeters. Convert only at UI input/output boundaries. Do not rewrite historical workout or progress records when the display preference changes.
+12. Keep the `kg` / `lb` setting in `fitness.v1.settings`; normalize unknown or missing values to `kg` for backward compatibility.
 
 ## Mandatory handoff and ZIP rules
 
@@ -39,20 +41,31 @@ The archive root must contain repository-relative paths directly (for example `i
 
 | Version | State | Notes |
 |---|---|---|
-| v0.0.1 | Initial implementation | Responsive dashboard, profile and issue flags, routine generation, workout logging and progressive-overload suggestions, rest timer, tools, energy estimates, progress logs/photos, JSON backup/import/reset, GitHub Pages and mobile ZIP CI. |
+| v0.0.1 | Initial implementation | Responsive dashboard, profile and issue flags, routine generation, workout logging and progressive-overload suggestions, rest timer, tools, energy estimates, progress logs/photos, JSON backup/import/reset and mobile ZIP workflow. |
+| v0.0.2 | Unit preference release | Persistent kg/cm or lb/ft-in display preference; converted profile, workout, progress and strength-tool inputs/outputs; canonical metric storage; conversion audit tests; Pages audit-and-deploy pipeline. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.0.1`.
+The schema marker is `fitness.v1.schema` with value `0.0.2`.
 
 | Key | Shape / purpose |
 |---|---|
 | `fitness.v1.schema` | Current stored data schema version string. |
-| `fitness.v1.profile` | Biometrics (`age`, `sex`, `heightCm`, `weightKg`, `targetWeightKg`, `activity`), goal, experience, equipment, days and issue flags. |
-| `fitness.v1.routines` | Last generated plan, session split, exercise prescriptions and creation timestamp, or `null`. |
-| `fitness.v1.sessions` | `{ active, history }`; active session survives refresh; completed sessions preserve set logs, reps, load, RPE and pain flag. |
-| `fitness.v1.progress` | `{ weightLogs, measurements }`; check-ins and measurement notes. |
-| `fitness.v1.settings` | Local display / training preferences such as units and default rest duration. |
+| `fitness.v1.profile` | Biometrics (`age`, `sex`, `heightCm`, `weightKg`, `targetWeightKg`, `activity`), goal, experience, equipment, days and issue flags. Values stay in cm/kg. |
+| `fitness.v1.routines` | Last generated plan, session split, exercise prescriptions and creation timestamp, or `null`; target loads are in kg. |
+| `fitness.v1.sessions` | `{ active, history }`; active session survives refresh; completed sessions preserve set logs, reps, load in kg, RPE and pain flag. |
+| `fitness.v1.progress` | `{ weightLogs, measurements }`; body weight, waist, chest and arm values stay in kg/cm. |
+| `fitness.v1.settings` | `{ unit: 'kg' | 'lb', restSeconds }`; unit preference is local and defaults to `kg`. |
+
+### Unit conversion rules
+
+- Pounds ↔ kilograms use the exact factor `1 lb = 0.45359237 kg`.
+- Inches ↔ centimeters use `1 in = 2.54 cm`.
+- Imperial height uses whole feet plus decimal inches (for example, 5 ft and 10.5 in).
+- Overview weight cards, weight chart summary, workout set targets and logs, progress check-ins, progress history, and 1RM output follow the selected weight unit.
+- Waist, chest and arm check-ins follow the selected length unit. Metric displays centimeters; Imperial displays inches.
+- Warm-up and plate calculators retain their own explicit unit controls; the global preference selects sensible starting units when the tool screen opens.
+- BMR, TDEE, MET calorie estimates, progression calculations and all saved workout/progress data continue using canonical kg/cm values.
 
 ### IndexedDB media schema
 
@@ -66,19 +79,20 @@ The schema marker is `fitness.v1.schema` with value `0.0.1`.
 
 - Routine templates adapt to 2–6 training days, goal, experience, equipment and selected issue flags.
 - Exercise issue tags filter out matching movements when a profile flag is active. This is not a substitute for clinician/coach assessment.
-- Workout logs capture weight, reps, RPE and a pain flag. The app warns against pushing through pain.
+- Workout logs capture weight in kg, reps, RPE and a pain flag. The UI converts the value according to the selected unit. The app warns against pushing through pain.
 - Double progression suggests a small increase only after two recent sessions meet the top rep target with RPE at or below 8. High RPE or pain suggests reducing load/volume instead.
 - BMR uses the Mifflin–St Jeor estimate. TDEE, calorie direction, protein range and MET session burn are estimates only.
 
-## Automated mobile ZIP workflow and first-run bootstrap
+## Automated mobile ZIP workflow and Pages publishing
 
 1. The empty repository must first receive `.github/workflows/extract-uploads.yml` at that exact path. GitHub cannot execute a workflow that is still inside an unextracted ZIP. Add the standalone bootstrap workflow file and `.gitignore` before uploading the project archive.
-2. For the first project import, when the `uploads/` directory does not exist yet, put `v0.0.1-init.zip` in the repository root on `main`. The workflow detects that `uploads/` is absent and extracts the single root-level ZIP directly into the repository root, preserving its repository-relative paths and creating directories as needed.
+2. For the first project import, when `uploads/` does not exist yet, put the initial ZIP in the repository root on `main`. The workflow detects the missing folder and extracts the single root-level ZIP directly into the repository root, preserving repository-relative paths and creating directories as needed.
 3. The initial project archive creates `uploads/`. From that point onward, the workflow checks only `uploads/` and never falls back to root, even when `uploads/` is empty. Put one future ZIP at a time in `uploads/` on `main`.
 4. ZIP entries must not contain a wrapper directory, absolute paths, parent-directory traversal or symbolic links. The workflow rejects unsafe entries before writing them.
 5. After extraction, it reads the `## FILES TO DELETE` section in this file. List one repository-relative file or directory per line using backticks or a plain bullet. Empty means no deletions. The `.git` directory, upload folder and active extraction workflow are protected from deletion.
-6. It deletes the processed ZIP, runs `node tests/audit.js`, stages changes and commits using the uploaded filename in the commit message. One ZIP per commit is required to keep processing order unambiguous.
-7. In **Settings → Actions → General → Workflow permissions**, select **Read and write permissions**. The workflow also requests `contents: write` explicitly. No personal access token is used.
+6. The workflow removes the processed ZIP, runs `node tests/audit.js`, stages and commits extracted changes using the uploaded filename, assembles `_site/`, creates an artifact named `github-pages`, then deploys it. Manual workflow runs with no new ZIP still audit and publish the current repository version.
+7. Deployment depends on successful extraction/audit/site preparation. Failed audits do not publish. The workflow uses `actions/upload-pages-artifact` and `actions/deploy-pages`.
+8. In **Settings → Pages**, choose **GitHub Actions** as the source. In **Settings → Actions → General → Workflow permissions**, select **Read and write permissions** so ZIP extraction can commit changes. The workflow explicitly declares contents, Pages and OIDC permissions by job.
 
 ## FILES TO DELETE
 
