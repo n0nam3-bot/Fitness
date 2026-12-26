@@ -22,6 +22,7 @@ Fitness/
 │   ├── constants.js
 │   ├── engine.js
 │   ├── recovery.js
+│   ├── schedule.js
 │   ├── storage.js
 │   └── units.js
 ├── package.json
@@ -48,8 +49,9 @@ Fitness/
 | `js/app.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/app.js |
 | `js/constants.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/constants.js |
 | `js/engine.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/engine.js |
-| `js/storage.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/storage.js |
 | `js/recovery.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/recovery.js |
+| `js/schedule.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/schedule.js |
+| `js/storage.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/storage.js |
 | `js/units.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/units.js |
 | `package.json` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/package.json |
 | `tests/audit.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/tests/audit.js |

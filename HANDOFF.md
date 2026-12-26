@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.0.4
+- **Version:** v0.0.5
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -45,17 +45,18 @@ The archive root must contain repository-relative paths directly (for example `i
 | v0.0.2 | Unit preference release | Persistent kg/cm or lb/ft-in display preference; converted profile, workout, progress and strength-tool inputs/outputs; canonical metric storage; conversion audit tests; Pages audit-and-deploy pipeline. |
 | v0.0.3 | Analytics and custom routines | Eight-week logged-set chart, 30-day training totals, seven-day muscle-group set distribution, per-exercise history and estimated 1RM trends, plus saved multi-day custom routines with editable exercise order, sets, reps and rest. |
 | v0.0.4 | Recovery and readiness | Daily readiness records, 10-group soreness/workload heatmap, fatigue review, selectable progression style and one-time deload support. |
+| v0.0.5 | Routine controls and scheduling | Exact equipment inventory, screened substitutions, warm-up / working / drop sets, superset groups, reusable Monday-first weekly schedule and local calendar. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.0.4`; the six existing storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.3` data is merged with safe defaults when loaded.
+The schema marker is `fitness.v1.schema` with value `0.0.5`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
 
 | Key | Shape / purpose |
 |---|---|
 | `fitness.v1.schema` | Current stored data schema version string. |
-| `fitness.v1.profile` | Biometrics (`age`, `sex`, `heightCm`, `weightKg`, `targetWeightKg`, `activity`), goal, experience, equipment, days and issue flags. Values stay in cm/kg. |
-| `fitness.v1.routines` | Last generated plan, session split, exercise prescriptions and creation timestamp, or `null`; target loads are in kg. |
-| `fitness.v1.sessions` | `{ active, history }`; active session survives refresh; completed sessions preserve set logs, reps, load in kg, RPE and pain flag. |
+| `fitness.v1.profile` | Biometrics (`age`, `sex`, `heightCm`, `weightKg`, `targetWeightKg`, `activity`), goal, experience, equipment preset, concrete `equipmentInventory`, days and issue flags. Values stay in cm/kg. Legacy profiles without an inventory migrate from their previous equipment preset. |
+| `fitness.v1.routines` | Active plan, session split and exercise prescriptions, optional `customTemplates`, and optional `weekSchedule`. The schedule is seven Monday-first integers: `-1` is a rest day; `0`–`5` reference a plan day. Target loads are in kg. |
+| `fitness.v1.sessions` | `{ active, history }`; active session survives refresh. Sessions include `dayIndex` and optional `scheduledFor`. Logs preserve set `kind` (`warmup`, `working`, or `drop`), reps, load in kg, RPE, pain and timestamp. Old logs without `kind` are treated as working sets. |
 | `fitness.v1.progress` | `{ weightLogs, measurements, readinessChecks }`; body weight, waist, chest and arm values stay in kg/cm. `readinessChecks` is an array and defaults to `[]` for older backups. |
 | `fitness.v1.settings` | `{ unit, restSeconds, progressionStyle, effortCap, deloadNext }`; unit defaults to `kg`, progression style to `balanced`, effort cap to RPE 8, and `deloadNext` to false. |
 
@@ -82,16 +83,16 @@ The schema marker is `fitness.v1.schema` with value `0.0.4`; the six existing st
 - `js/analytics.js` is a pure local-data module. It summarizes completed sessions, working-set counts, 30-day logged load×reps estimates, weekly set trends, muscle-group distribution and per-exercise history.
 - Estimated 1RM uses the Epley equation only for logged sets of 1–12 reps; it is a trend estimate, not a maximal-lift recommendation.
 - Muscle distribution counts logged working sets over the last seven days. It is not a recovery, readiness, or medical score.
-- Custom templates are stored inside the existing `fitness.v1.routines` object at `customTemplates`. Older `routines` data remains valid; generated plans preserve saved templates.
+- Custom templates are stored inside the existing `fitness.v1.routines` object at `customTemplates`. Older `routines` data remains valid; generated plans preserve saved templates. A missing weekly schedule is generated from a sensible 2–6 day default when the plan is displayed.
 - Custom templates contain `{ id, name, createdAt, updatedAt, equipment, days }`; each day contains ordered exercises with sets, rep bounds and rest seconds.
-- The custom builder uses the exercise library filtered by current equipment and issue flags. This is a conservative tag-based screen, not a guarantee of safety. Saved templates are not silently rewritten when profile filters change; review them before use.
+- The custom builder uses the exercise library filtered by the exact current equipment inventory and issue flags. This is a conservative tag-based screen, not a guarantee of safety. Saved templates are not silently rewritten when profile filters change; review them before use. The UI explains exclusions and only offers substitutions that pass current filters.
 - All custom routines and analytics are local. Analytics are calculated from recorded sessions and are not sent anywhere.
 
 ## Workout engine behavior
 
 - Routine templates adapt to 2–6 training days, goal, experience, equipment and selected issue flags.
 - Exercise issue tags filter out matching movements when a profile flag is active. This is not a substitute for clinician/coach assessment.
-- Workout logs capture weight in kg, reps, RPE and a pain flag. The UI converts the value according to the selected unit. The app warns against pushing through pain.
+- Workout logs capture weight in kg, reps, RPE, pain and set kind (`warmup`, `working`, `drop`). The UI converts the value according to the selected unit. Pain on any set type is retained as a caution; the app warns against pushing through pain.
 - Progression uses `settings.progressionStyle` and `settings.effortCap`. A load increase requires two recent sessions reaching the top of the rep range across all planned sets, under the selected RPE cap and without pain. Repeated high effort or missed minimum reps suggests a reduced load and one fewer set.
 - BMR uses the Mifflin–St Jeor estimate. TDEE, calorie direction, protein range and MET session burn are estimates only.
 
@@ -110,6 +111,21 @@ The schema marker is `fitness.v1.schema` with value `0.0.4`; the six existing st
 - Hypertrophy style can suggest one additional working set when two sessions reach the top of the rep range with controlled effort, with a four-set cap. Conservative style uses the smallest progression increment.
 - Repeated high effort or missed minimum reps reduces the suggested load around 5% and removes one working set. A manually scheduled lighter week reduces the suggested load around 8% and removes one working set for the next generated plan only; the toggle clears after generation.
 - The engine never uses readiness score to increase loads. Users can decline suggestions, lower loads, stop, or seek qualified coaching / clinical advice.
+
+
+
+## Routine controls and weekly schedule (v0.0.5)
+
+- `profile.equipmentInventory` stores an explicit array from `barbell`, `dumbbells`, `machines`, `cables`, `bench`, `rack`, `bands` and `bodyweight`. The older `profile.equipment` preset remains for migration and familiar UI defaults. Loading a v0.0.1–v0.0.4 profile without the new array derives an inventory from that preset; an explicitly empty array remains empty.
+- Each exercise has a `gear` requirement. `getExerciseLibrary(profile)` only returns movements whose complete gear requirement is present and whose issue tags do not intersect the selected profile flags. Exercise review counts separate equipment exclusions, issue exclusions and overlaps.
+- `getExerciseSubstitutions(exerciseId, profile)` returns alternatives with a matching training focus and movement pattern or muscle group, filtered through the same current inventory and issue flags. It supplies an explanatory reason and gear label. Substitutions are user-selected; existing plans are not silently rewritten after profile changes.
+- If profile changes make an existing plan movement incompatible, the plan labels it and blocks starting that session until the movement is replaced or the plan is regenerated. Empty days are also blocked. Generation requires at least one selected equipment item and at least one available exercise.
+- Plan and custom routine exercises may set `warmupSets` from 0–4 and `supersetGroup` to `''`, `A`, `B` or `C`. Warm-up entries are ramped preparation sets before working sets, stored as `kind: 'warmup'`, and excluded from working-set analytics, fatigue RPE and load progression. Pain flags on warm-ups still trigger a caution.
+- After all planned warm-up and working entries, the workout logger offers up to two optional additional `kind: 'drop'` sets per exercise. They contribute to logged workload and exercise history but do not independently satisfy load-progression criteria or inflate working-set RPE review. Reduce the load appropriately and stop before technique deteriorates.
+- Superset groups signal paired movements. The logger prompts the user to continue with the partner before starting rest; the rest timer starts after the paired entries catch up. Rest remains user-adjustable by skipping or changing the timer.
+- `routines.weekSchedule` stores seven zero-based plan-day indexes in Monday-to-Sunday order; `-1` means rest. Defaults distribute 2–6 plan days across the week with rest days between where practical. The user can change any weekday, repeat a plan day, or set rest, then save the weekly pattern locally.
+- `js/schedule.js` contains pure date and schedule helpers. Calendar date keys use local dates (not UTC date-only parsing), and completed sessions match both their plan `dayIndex` and their scheduled / completed calendar date. The calendar offers make-up and repeat starts; it does not sync to an external calendar or send notifications.
+- Equipment settings, schedule, substitutions and set kinds remain inside the six existing local storage keys and travel with JSON backups. No new service, account, API or network dependency was introduced.
 
 ## Automated mobile ZIP workflow and Pages publishing
 

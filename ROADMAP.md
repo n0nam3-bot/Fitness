@@ -13,48 +13,46 @@
   - [x] Weight and body measurement notes, private IndexedDB photo log.
   - [x] JSON backup/import/reset.
   - [x] GitHub Pages-ready static layout, mobile ZIP workflow and zero-dependency audit.
+
 - [x] **v0.0.2 — Metric / Imperial preferences and publishing**
-  - [x] Persistent Metric (kg/cm) and Imperial (lb/ft-in) preference.
-  - [x] Feet-and-inches height entry with safe conversion to canonical centimeters.
-  - [x] Weight and body-measurement conversion across profile, workout and progress screens.
-  - [x] Unit-aware 1RM output, chart summaries and protein-range guidance.
-  - [x] Preserve existing history/backups in canonical kg/cm when units change.
-  - [x] Audit unit conversions and retain the gated GitHub Pages artifact/deploy stages.
+  - [x] Persistent Metric (kg/cm) and Imperial (lb/ft-in) display preferences.
+  - [x] Feet-and-inches height entry and canonical centimeter conversion.
+  - [x] Unit-aware profile, workout, progress, chart and strength-tool values.
+  - [x] Preserve historical records and backups in canonical kg/cm.
+  - [x] Keep audit-gated GitHub Pages artifact and deploy stages.
 
-- [x] **v0.0.3 — Training analytics and routine customization**
-  - [x] Eight-week logged working-set trend chart and 30-day workload summaries.
-  - [x] Seven-day muscle-group set distribution from completed sessions.
-  - [x] Per-exercise history with session, set, top-load, RPE and estimated 1RM records.
-  - [x] Multi-day custom routine builder with ordered exercises, editable sets/reps/rest, saved templates, edit, use and delete controls.
-  - [x] Persist custom templates inside the existing routines storage key without breaking v0.0.2 backups.
-  - [x] Screen custom exercise choices using current equipment and issue flags.
+- [x] **v0.0.3 — Training analytics and custom routines**
+  - [x] Eight-week working-set chart and 30-day workload totals.
+  - [x] Seven-day muscle distribution and per-exercise history / estimated 1RM.
+  - [x] Multi-day custom routine builder with editable exercise order, sets, reps and rest.
+  - [x] Saved routine templates, edit, use and delete controls.
+  - [x] Filter custom exercise choices using profile equipment and issue flags.
 
-## Release v0.0.4 — Recovery, readiness and bodybuilding progression
+- [x] **v0.0.4 — Recovery, readiness and bodybuilding progression**
+  - [x] Daily sleep, energy, stress and soreness self-report, with history.
+  - [x] Ten-part workload / soreness heatmap and separate pain caution.
+  - [x] Fatigue review across completed sessions.
+  - [x] Balanced, hypertrophy and conservative progression styles, with RPE cap.
+  - [x] Double progression and user-controlled one-time lighter week.
 
-- [x] Daily self-reported check-in for sleep, energy, stress and muscle soreness.
-- [x] Persistent history with one editable entry per day and backup compatibility.
-- [x] Ten-part body workload / soreness heatmap built from the last seven days of logged sets and recent self-reports.
-- [x] Transparent readiness summary with visible component scores and a separate recent-pain caution.
-- [x] Fatigue trend review across recent completed sessions.
-- [x] Selectable balanced, hypertrophy and conservative progression strategies.
-- [x] User-selected RPE cap for load progression.
-- [x] Double progression requires two successful sessions; hypertrophy mode may add one set when effort remains controlled.
-- [x] Repeated high effort suggests load / set reduction; optional one-time lighter week is user-controlled.
-- [x] Audit tests recovery scoring, heatmap aggregation, fatigue review, RPE cap and deload behavior.
+- [x] **v0.0.5 — Routine depth and exercise controls**
+  - [x] User-managed, exact equipment inventory with migration from previous profile presets.
+  - [x] Equipment- and issue-aware exercise library review and explanations.
+  - [x] Like-for-like, screened exercise substitutions in generated and custom routines.
+  - [x] Warm-up ramp sets, working sets, optional drop sets and superset grouping in the logger.
+  - [x] Exclude warm-ups from work-volume and progression calculations while retaining pain cautions.
+  - [x] Exclude drop sets from automatic load-progression criteria while retaining logged workload.
+  - [x] Monday-first weekly schedule with reusable day/rest assignments and make-up / repeat starts.
+  - [x] Preserve all new fields in existing local storage and JSON backups; add schedule, equipment and set-type regression tests.
 
 ## Planned enhancements
 
-- [ ] **v0.0.5 — Routine depth and exercise controls**
-  - [ ] Configurable exercise substitutions and user-managed equipment inventory.
-  - [ ] Superset, drop-set and warm-up-set support in the workout logger.
-  - [ ] Rest-day and training calendar with reusable session schedules.
-  - [ ] Template rotation and weekly plan scheduling.
-  - [ ] Better exercise substitution explanations and explicit exclusion review.
 - [ ] **v0.0.6 — Offline and portability**
   - [ ] PWA manifest and service-worker offline caching.
   - [ ] Install prompt / app icons and offline update messaging.
   - [ ] Backup schema migrations and backup integrity checks.
   - [ ] Optional CSV export for workout and body measurement data.
+
 - [ ] **v0.1.0 — Quality and extensibility**
   - [ ] Expanded automated tests for progression, energy formulas and backup round-trips.
   - [ ] Accessibility review, keyboard-only workout logging and screen-reader announcements.

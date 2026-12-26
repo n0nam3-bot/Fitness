@@ -3,16 +3,17 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { calculateReadiness, buildRecoveryHeatmap, recentPainFlag, assessFatigueTrend } from '../js/recovery.js';
-import { estimateNextTarget } from '../js/engine.js';
+import { estimateNextTarget, getExerciseSubstitutions, getExerciseLibraryReview, generateRoutine, makeActiveWorkout } from '../js/engine.js';
 import { kgToLb, lbToKg, cmToIn, inToCm, feetInchesToCm, cmToFeetInches } from '../js/units.js';
 import { loadState, saveState } from '../js/storage.js';
 import { buildTrainingAnalytics, getExerciseHistory } from '../js/analytics.js';
 import { getExerciseLibrary } from '../js/engine.js';
+import { WEEKDAY_LABELS, defaultWeekSchedule, normalizeWeekSchedule, buildCalendarWeek, localDateKey } from '../js/schedule.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const RAW_BASE = 'https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/';
 const REQUIRED_IDS = [
-  'appShell','navList','currentDateLabel','viewTitle','profileBadge','pageOverview','pageProfile','pagePlan','pageWorkout','pageNutrition','pageTools','pageProgress','pageBackup','toastRegion','globalProgress','globalProgressFill','globalProgressText','overviewCurrentWeight','overviewTargetWeight','overviewVolume','overviewStreak','nextWorkoutName','nextWorkoutMeta','startWorkoutBtn','generatePlanBtn','weightChart','weeklyActivity','profileForm','planSummary','routineDays','generateRoutineBtn','equipmentHint','issueGrid','issueNotice','workoutContent','restTimerLabel','startRestBtn','skipRestBtn','bmrValue','tdeeValue','calorieTargetValue','proteinTargetValue','energyForm','sessionCalories','warmupForm','warmupOutput','oneRmForm','oneRmOutput','plateForm','plateOutput','progressForm','weightLogList','photoInput','photoNote','photoGallery','exportBtn','importInput','resetBtn','backupStatus','unitSystemSelect','heightMetricInput','heightImperialInputs','heightCmInput','heightFtInput','heightInInput','profileCurrentWeightUnit','profileTargetWeightUnit','progressWeightUnit','progressLengthUnit','oneRmUnitLabel','proteinUnitNote','volumeChart','analyticsSessionCount','analyticsSetCount','analyticsWorkVolume','muscleVolumeList','exerciseHistorySelect','exerciseHistorySummary','exerciseHistoryTable','customBuilderPanel','builderRoutineName','builderDayName','builderFocus','builderExerciseSelect','builderExerciseHint','builderSets','builderRepMin','builderRepMax','builderRest','builderAddExerciseBtn','builderExerciseDraft','builderAddDayBtn','builderDayDraft','builderSaveBtn','savedRoutineList','readinessForm','sorenessGrid','readinessSummary','readinessHistory','recoveryHeatmap','progressionStyleSelect','effortCapSelect','deloadNextButton','deloadStatus','progressionGuidance'
+  'appShell','navList','currentDateLabel','viewTitle','profileBadge','pageOverview','pageProfile','pagePlan','pageWorkout','pageNutrition','pageTools','pageProgress','pageBackup','toastRegion','globalProgress','globalProgressFill','globalProgressText','overviewCurrentWeight','overviewTargetWeight','overviewVolume','overviewStreak','nextWorkoutName','nextWorkoutMeta','startWorkoutBtn','generatePlanBtn','weightChart','weeklyActivity','profileForm','planSummary','routineDays','generateRoutineBtn','equipmentHint','issueGrid','issueNotice','workoutContent','restTimerLabel','startRestBtn','skipRestBtn','bmrValue','tdeeValue','calorieTargetValue','proteinTargetValue','energyForm','sessionCalories','warmupForm','warmupOutput','oneRmForm','oneRmOutput','plateForm','plateOutput','progressForm','weightLogList','photoInput','photoNote','photoGallery','exportBtn','importInput','resetBtn','backupStatus','unitSystemSelect','heightMetricInput','heightImperialInputs','heightCmInput','heightFtInput','heightInInput','profileCurrentWeightUnit','profileTargetWeightUnit','progressWeightUnit','progressLengthUnit','oneRmUnitLabel','proteinUnitNote','volumeChart','analyticsSessionCount','analyticsSetCount','analyticsWorkVolume','muscleVolumeList','exerciseHistorySelect','exerciseHistorySummary','exerciseHistoryTable','customBuilderPanel','builderRoutineName','builderDayName','builderFocus','builderExerciseSelect','builderExerciseHint','builderSets','builderRepMin','builderRepMax','builderRest','builderAddExerciseBtn','builderExerciseDraft','builderAddDayBtn','builderDayDraft','builderSaveBtn','savedRoutineList','readinessForm','sorenessGrid','readinessSummary','readinessHistory','recoveryHeatmap','progressionStyleSelect','effortCapSelect','deloadNextButton','deloadStatus','progressionGuidance','equipmentInventoryHint','weeklyScheduleEditor','saveWeeklyScheduleBtn','trainingCalendar'
 ];
 const REQUIRED_STORAGE = ['fitness.v1.schema','fitness.v1.profile','fitness.v1.routines','fitness.v1.sessions','fitness.v1.progress','fitness.v1.settings'];
 const errors=[];
@@ -103,15 +104,20 @@ globalThis.localStorage={
 const unitState=loadState();
 if(unitState.settings.unit!=='kg')fail('Stored unit preference must default to kg for existing users.');
 unitState.settings.unit='lb';
+unitState.profile.equipmentInventory=['dumbbells','bodyweight'];
 unitState.routines={sessions:[],customTemplates:[{id:'routine-test',name:'Test routine',createdAt:'2026-12-01T00:00:00.000Z',days:[{id:'day-test',name:'Upper',focus:'Upper body',exercises:[{id:'bench',sets:3,repsMin:8,repsMax:12,restSec:90}]}]}]};
 saveState(unitState);
 const reloadedUnitState=loadState();
 if(reloadedUnitState.settings.unit!=='lb')fail('Stored lb preference did not survive save/load.');
+if(reloadedUnitState.profile.equipmentInventory.join(',')!=='dumbbells,bodyweight')fail('User-managed equipment inventory did not survive storage reload.');
 reloadedUnitState.progress.readinessChecks=[{dayKey:'2026-12-26',date:'2026-12-26T12:00:00.000Z',sleepHours:7.5,energy:4,stress:2,soreness:{chest:2}}];
 reloadedUnitState.settings.progressionStyle='hypertrophy';reloadedUnitState.settings.effortCap=7;reloadedUnitState.settings.deloadNext=true;saveState(reloadedUnitState);
 const reloadedRecoveryState=loadState();
 if(reloadedRecoveryState.progress.readinessChecks.length!==1)fail('Daily readiness entries did not survive storage reload.');
 if(reloadedRecoveryState.settings.progressionStyle!=='hypertrophy'||reloadedRecoveryState.settings.effortCap!==7||!reloadedRecoveryState.settings.deloadNext)fail('Progression preferences did not survive storage reload.');
+memoryStore.set('fitness.v1.profile', JSON.stringify({ equipment: 'home' }));
+const legacyProfileState=loadState();
+if(legacyProfileState.profile.equipmentInventory.join(',')!=='bands,bodyweight')fail('Older profile records must migrate the selected equipment preset into a concrete inventory.');
 memoryStore.set('fitness.v1.progress', JSON.stringify({ weightLogs: [], measurements: [] }));
 memoryStore.set('fitness.v1.settings', JSON.stringify({ unit: 'lb' }));
 const legacyState=loadState();
@@ -120,9 +126,9 @@ if(legacyState.settings.progressionStyle!=='balanced'||legacyState.settings.effo
 if(reloadedUnitState.routines?.customTemplates?.[0]?.id!=='routine-test')fail('Saved custom routines did not survive storage reload.');
 if(originalLocalStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=originalLocalStorage;
 const constants=fs.readFileSync(path.join(ROOT,'js/constants.js'),'utf8');
-if(!constants.includes("APP_VERSION = '0.0.4'"))fail('js/constants.js: APP_VERSION must be 0.0.4 for this release.');
+if(!constants.includes("APP_VERSION = '0.0.5'"))fail('js/constants.js: APP_VERSION must be 0.0.5 for this release.');
 const packageInfo=JSON.parse(fs.readFileSync(path.join(ROOT,'package.json'),'utf8'));
-if(packageInfo.version!=='0.0.4')fail('package.json: version must match 0.0.4.');
+if(packageInfo.version!=='0.0.5')fail('package.json: version must match 0.0.5.');
 const app=fs.readFileSync(path.join(ROOT,'js/app.js'),'utf8');
 for(const marker of ['changeUnitSystem','weightFromDisplay(enteredWeight)','lengthFromDisplay(data.get(\'waist\'))','unitSystemSelect'])if(!app.includes(marker))fail(`js/app.js: unit preference behavior is missing ${marker}.`);
 const storage=fs.readFileSync(path.join(ROOT,'js/storage.js'),'utf8');
@@ -131,10 +137,13 @@ const engineSource=fs.readFileSync(path.join(ROOT,'js/engine.js'),'utf8');
 if(!storage.includes("mergedSettings.unit = mergedSettings.unit === 'lb' ? 'lb' : 'kg'"))fail('js/storage.js: unit preference must be normalized to kg or lb.');
 if(!storage.includes('readinessChecks: Array.isArray(progress?.readinessChecks) ? progress.readinessChecks : []'))fail('js/storage.js: older progress records must default missing readinessChecks to an empty array.');
 for(const marker of ['buildTrainingAnalytics','getExerciseHistory','estimatedVolume30dKg','muscleVolume7d'])if(!analyticsSource.includes(marker))fail(`js/analytics.js is missing analytics feature ${marker}.`);
-for(const marker of ['getExerciseLibrary','EQUIPMENT_COMPAT'])if(!engineSource.includes(marker))fail(`js/engine.js is missing custom routine support ${marker}.`);
+for(const marker of ['getExerciseLibrary','EQUIPMENT_COMPAT','getExerciseSubstitutions','getExerciseLibraryReview','equipmentInventory','warmupSets','supersetGroup'])if(!engineSource.includes(marker))fail(`js/engine.js is missing routine depth feature ${marker}.`);
 const appSource=fs.readFileSync(path.join(ROOT,'js/app.js'),'utf8');
 for(const marker of ['saveCustomRoutine','useCustomRoutine','allowedIds','editDraftDay','handleRoutineBuilderChange','renderAnalytics','renderExerciseHistory','customTemplates'])if(!appSource.includes(marker))fail(`js/app.js is missing feature integration ${marker}.`);
 for(const marker of ['saveReadinessCheckin','renderRecovery','renderProgressionControls','progressionStyleSelect','deloadNextButton','readinessChecks'])if(!appSource.includes(marker))fail(`js/app.js is missing recovery/progression integration ${marker}.`);
+for(const marker of ['renderTrainingCalendar','saveWeeklySchedule','data-plan-substitute','data-edit-substitute','data-plan-warmup','data-plan-superset','data-edit-superset','scheduledFor','[5,6,7,8,9,10]'])if(!appSource.includes(marker))fail(`js/app.js is missing v0.0.5 integration ${marker}.`);
+const scheduleSource=fs.readFileSync(path.join(ROOT,'js/schedule.js'),'utf8');
+for(const marker of ['defaultWeekSchedule','normalizeWeekSchedule','buildCalendarWeek','localDateKey'])if(!scheduleSource.includes(marker))fail(`js/schedule.js is missing calendar feature ${marker}.`);
 
 
 // Analytics regression checks use deterministic fixture sessions.
@@ -153,6 +162,51 @@ if(history.length!==2||Math.abs(history[1].bestEstimated1RmKg-62.5*(1+8/30))>0.0
 const filteredLibrary=getExerciseLibrary({equipment:'gym',issues:['shoulder']});
 if(filteredLibrary.some(exercise=>exercise.avoid.includes('shoulder')))fail('Custom routine exercise library must honor shoulder screening flags.');
 if(!filteredLibrary.length)fail('Custom routine exercise library should retain safe-tagged options.');
+
+// Equipment inventory is concrete: every exercise must fit the selected items and issue flags.
+const inventoryProfile={equipment:'gym',equipmentInventory:['dumbbells','bodyweight'],issues:[],goal:'hypertrophy',experience:'beginner',days:4};
+const inventoryOverridesPreset=getExerciseLibrary({equipment:'home',equipmentInventory:['dumbbells','bench','bodyweight'],issues:[]});
+if(!inventoryOverridesPreset.some(exercise=>exercise.id==='db-floor-press'))fail('Explicit equipment inventory must override the legacy equipment preset.');
+if(inventoryOverridesPreset.some(exercise=>exercise.gear.some(item=>!['dumbbells','bench','bodyweight'].includes(item))))fail('Explicit inventory filtering must exclude every movement requiring unselected equipment.');
+const inventoryLibrary=getExerciseLibrary(inventoryProfile);
+if(!inventoryLibrary.length)fail('A dumbbell/bodyweight inventory should retain usable exercises.');
+if(inventoryLibrary.some(exercise=>exercise.gear.some(gear=>!inventoryProfile.equipmentInventory.includes(gear))))fail('Exercise library returned a movement requiring unavailable equipment.');
+const review=getExerciseLibraryReview(inventoryProfile);
+if(review.available+review.equipmentExcluded+review.issueExcluded+review.bothExcluded!==review.total)fail('Exercise library review counts must account for every library exercise exactly once.');
+const benchAlternatives=getExerciseSubstitutions('bench',inventoryProfile);
+if(!benchAlternatives.some(exercise=>exercise.id==='db-floor-press'))fail('Bench press should offer a same-pattern dumbbell substitution when the selected inventory supports it.');
+if(benchAlternatives.some(exercise=>exercise.gear.some(gear=>!inventoryProfile.equipmentInventory.includes(gear))))fail('Exercise substitutions must obey the active equipment inventory.');
+const generatedFromInventory=generateRoutine(inventoryProfile,{history:[]},{});
+if(generatedFromInventory.sessions.some(day=>day.exercises.some(exercise=>exercise.gear.some(gear=>!inventoryProfile.equipmentInventory.includes(gear)))))fail('Generated routine contains an exercise that is not supported by the saved equipment inventory.');
+const boundedActive=makeActiveWorkout({name:'Test day',focus:'Test',dayIndex:2,exercises:[{id:'bench',sets:3,repsMin:8,repsMax:12,restSec:90,warmupSets:8,supersetGroup:'Z'}]});
+if(boundedActive.dayIndex!==2||boundedActive.exercises[0].warmupSets!==4||boundedActive.exercises[0].supersetGroup!=='')fail('Active workout must preserve the planned day and normalize warm-up / superset settings.');
+
+// Weekly schedule defaults, validation, date handling and completion mapping.
+if(WEEKDAY_LABELS.join(',')!=='Mon,Tue,Wed,Thu,Fri,Sat,Sun')fail('Calendar weekday labels must be Monday-first.');
+const fourDaySchedule=defaultWeekSchedule(4);
+if(fourDaySchedule.length!==7||fourDaySchedule.filter(value=>value>=0).length!==4)fail('Four-day default schedule must assign four workouts and three rest days.');
+const normalizedSchedule=normalizeWeekSchedule([0,1,2,3,4,5,99],4);
+if(normalizedSchedule.join(',')!=='0,1,2,3,-1,-1,-1')fail('Invalid schedule day indexes must safely become rest days.');
+if(localDateKey('2026-12-28')!=='2026-12-28')fail('Date-only scheduled dates must remain stable across time zones.');
+const dateOnlyWeek=buildCalendarWeek([{name:'Session'}],[0],'2026-12-28',[]);
+if(dateOnlyWeek[0].dateKey!=='2026-12-28')fail('Date-only calendar anchors must be interpreted in local calendar time.');
+const calendarStart=new Date(2026,11,28,12,0,0);
+const calendar=buildCalendarWeek([{name:'Upper A'},{name:'Lower A'}],[0,1,-1,-1,-1,-1,-1],calendarStart,[{dayIndex:0,finishedAt:new Date(2026,11,28,18,0,0).toISOString()}]);
+if(calendar.length!==7||calendar[0].label!=='Mon'||calendar[0].dateKey!=='2026-12-28'||!calendar[0].completed||calendar[1].day?.name!=='Lower A'||!calendar[2].isRest)fail('Weekly calendar must map local weekdays, rest days and completed sessions correctly.');
+
+// Warm-ups are excluded from volume and progression; drop sets add volume but do not create false progression.
+const mixedSetSession=(offset,painOnWarmup=false)=>({id:`mixed-${offset}`,startedAt:new Date(Date.now()-(offset+1)*86400000).toISOString(),finishedAt:new Date(Date.now()-(offset+1)*86400000+3600000).toISOString(),dayIndex:0,exercises:[{id:'bench',name:'Barbell bench press',muscle:'Chest',sets:2,repsMin:8,repsMax:10,logs:[{kind:'warmup',weight:100,reps:3,rpe:5,pain:painOnWarmup},{kind:'working',weight:80,reps:10,rpe:7,pain:false},{kind:'working',weight:80,reps:10,rpe:7,pain:false},{kind:'drop',weight:55,reps:16,rpe:10,pain:false}]}]});
+const mixedHistory=[mixedSetSession(0),mixedSetSession(1)];
+const mixedProgression=estimateNextTarget('bench',{history:mixedHistory},'hypertrophy',{progressionStyle:'balanced',effortCap:8});
+if(!(mixedProgression.weight>80))fail('Warm-up and high-effort drop sets must not distort working-set load progression.');
+const warmupPain=estimateNextTarget('bench',{history:[mixedSetSession(1),mixedSetSession(0,true)]},'hypertrophy',{progressionStyle:'balanced',effortCap:8});
+if(!warmupPain.caution)fail('Pain on a warm-up set must still stop automatic progression.');
+const mixedAnalytics=buildTrainingAnalytics([mixedSetSession(0)],new Date());
+if(mixedAnalytics.totalSets30d!==3)fail(`Analytics must count two working sets and one drop set, not the warm-up; received ${mixedAnalytics.totalSets30d}.`);
+const mixedExerciseHistory=getExerciseHistory([mixedSetSession(0)],'bench');
+if(mixedExerciseHistory.length!==1||mixedExerciseHistory[0].sets!==3||mixedExerciseHistory[0].bestLoadKg!==80)fail('Exercise history must exclude warm-up sets but retain working and drop sets.');
+const dropOnlyFatigue=[0,1].map(offset=>({startedAt:new Date(Date.now()-(offset+1)*86400000).toISOString(),finishedAt:new Date(Date.now()-(offset+1)*86400000).toISOString(),exercises:[{logs:[{kind:'working',rpe:7,reps:10},{kind:'drop',rpe:10,reps:18}]}]}));
+if(assessFatigueTrend(dropOnlyFatigue).suggestDeloadReview)fail('High-effort drop sets alone must not falsely signal repeated high working-set RPE.');
 
 // Publishing must remain gated behind the audit and produce the artifact consumed by deploy.
 const workflowPath=path.join(ROOT,'.github/workflows/extract-uploads.yml');
@@ -173,6 +227,8 @@ const heatmap = buildRecoveryHeatmap([{ startedAt: recentDate, finishedAt: recen
 const chestHeat = heatmap.find(item => item.id === 'chest');
 if (!chestHeat || chestHeat.label !== 'Chest' || chestHeat.sorenessLabel !== 'High reported soreness' || chestHeat.sets7d !== 5 || chestHeat.soreness !== 8 || chestHeat.heatLevel !== 'high') fail('recovery.js: heatmap must preserve body-part labels and combine recent sets with current soreness report.');
 if (!recentPainFlag([{ finishedAt: recentDate, exercises: [{ logs: [{ pain: true, loggedAt: recentDate }] }] }])) fail('recovery.js: a recent pain report must be surfaced separately from readiness.');
+const mixedHeatmap=buildRecoveryHeatmap([{startedAt:recentDate,finishedAt:recentDate,exercises:[{muscle:'Chest',logs:[{kind:'warmup'},{kind:'working'},{kind:'drop'}]}]}],[]);
+if(mixedHeatmap.find(item=>item.id==='chest')?.sets7d!==2)fail('Recovery exposure must exclude warm-up sets but include working and drop sets.');
 const hardSessions = [0,1].map(offset => ({ startedAt: new Date(Date.now() - offset * 86400000).toISOString(), finishedAt: new Date(Date.now() - offset * 86400000).toISOString(), exercises: [{ logs: [{ rpe: 9, reps: 8 }, { rpe: 9, reps: 8 }] }] }));
 if (!assessFatigueTrend(hardSessions).suggestDeloadReview) fail('recovery.js: repeated high-effort sessions should raise a deload review signal.');
 const progressionHistory = { history: [0,1].map(offset => ({ startedAt: new Date(Date.now() - (offset + 1) * 86400000).toISOString(), exercises: [{ id: 'bench', sets: 2, repsMin: 8, repsMax: 10, logs: [{ weight: 80, reps: 10, rpe: 8 }, { weight: 80, reps: 10, rpe: 8 }] }] })) };
@@ -187,4 +243,4 @@ const lighter = estimateNextTarget('bench', progressionHistory, 'hypertrophy', {
 if (!lighter.deload || lighter.volumeDelta !== -1 || lighter.weight >= 80) fail('engine.js: queued deload must reduce load and one working set.');
 
 if(errors.length){console.error(`FITNESS AUDIT FAILED (${errors.length})`);errors.forEach((error,index)=>console.error(`${index+1}. ${error}`));process.exit(1);}
-console.log(`FITNESS AUDIT PASSED — ${files.length} repository files checked; ${REQUIRED_IDS.length} required DOM IDs; ${REQUIRED_STORAGE.length} storage keys; recovery, readiness, progression, unit conversions and gated Pages deployment verified.`);
+console.log(`FITNESS AUDIT PASSED — ${files.length} repository files checked; ${REQUIRED_IDS.length} required DOM IDs; ${REQUIRED_STORAGE.length} storage keys; equipment screening, substitutions, set types, calendar scheduling, recovery, progression, unit conversions and gated Pages deployment verified.`);

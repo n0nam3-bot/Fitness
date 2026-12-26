@@ -72,7 +72,7 @@ export function buildRecoveryHeatmap(sessions = [], readinessChecks = [], now = 
     if (!sessionDate || sessionDate < cutoff || sessionDate > current) continue;
     for (const exercise of (Array.isArray(session.exercises) ? session.exercises : [])) {
       const ids = muscleIds(exercise.muscle);
-      const setCount = Array.isArray(exercise.logs) ? exercise.logs.length : 0;
+      const setCount = Array.isArray(exercise.logs) ? exercise.logs.filter(log => log.kind !== 'warmup').length : 0;
       for (const id of ids) {
         const item = counts.get(id);
         item.sets += setCount;
@@ -121,11 +121,12 @@ export function assessFatigueTrend(sessions = []) {
     .sort((a, b) => new Date(b.finishedAt || b.startedAt) - new Date(a.finishedAt || a.startedAt))
     .slice(0, 3);
   const metrics = recent.map(session => {
-    const logs = (session.exercises || []).flatMap(exercise => exercise.logs || []);
+    const allLogs = (session.exercises || []).flatMap(exercise => exercise.logs || []);
+    const workingLogs = allLogs.filter(log => !log.kind || log.kind === 'working');
     return {
-      averageRpe: average(logs.map(log => Number(log.rpe) || 0)),
-      pain: logs.some(log => Boolean(log.pain)),
-      sets: logs.length
+      averageRpe: average(workingLogs.map(log => Number(log.rpe) || 0)),
+      pain: allLogs.some(log => Boolean(log.pain)),
+      sets: workingLogs.length
     };
   }).filter(item => item.sets > 0);
   const latestTwo = metrics.slice(0, 2);

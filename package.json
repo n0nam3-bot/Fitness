@@ -1,7 +1,7 @@
 {
   "name": "fitness-client-app",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "private": true,
   "type": "module",
-  "description": "Zero-dependency client-side fitness tracker with training analytics, recovery journaling and adaptive progression"
+  "description": "Zero-dependency browser fitness tracker with equipment-aware routines, supersets, weekly scheduling, analytics and recovery journaling"
 }

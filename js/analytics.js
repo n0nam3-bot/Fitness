@@ -57,7 +57,7 @@ export function buildTrainingAnalytics(sessions = [], now = new Date()) {
     if (isRecentMonth) sessions30d += 1;
 
     for (const exercise of (Array.isArray(session.exercises) ? session.exercises : [])) {
-      const logs = Array.isArray(exercise.logs) ? exercise.logs : [];
+      const logs = Array.isArray(exercise.logs) ? exercise.logs.filter(log => log.kind !== 'warmup') : [];
       const exerciseId = String(exercise.id || exercise.name || 'unknown');
       const exerciseName = String(exercise.name || exerciseId);
       const muscle = String(exercise.muscle || 'Other');
@@ -84,7 +84,7 @@ export function buildTrainingAnalytics(sessions = [], now = new Date()) {
       }
     }
     if (week) {
-      week.sets += (session.exercises || []).reduce((sum, exercise) => sum + (exercise.logs || []).length, 0);
+      week.sets += (session.exercises || []).reduce((sum, exercise) => sum + (exercise.logs || []).filter(log => log.kind !== 'warmup').length, 0);
     }
   }
 
@@ -104,7 +104,8 @@ export function getExerciseHistory(sessions = [], exerciseId = '') {
   for (const session of (Array.isArray(sessions) ? sessions : [])) {
     const exercise = (session.exercises || []).find(item => String(item.id || item.name) === String(exerciseId));
     if (!exercise || !Array.isArray(exercise.logs) || !exercise.logs.length) continue;
-    const logs = exercise.logs;
+    const logs = exercise.logs.filter(log => log.kind !== 'warmup');
+    if (!logs.length) continue;
     const bestLoadKg = Math.max(...logs.map(log => Number(log.weight) || 0));
     const bestEstimated1RmKg = Math.max(0, ...logs.map(log => epley(log.weight, log.reps) || 0));
     rows.push({

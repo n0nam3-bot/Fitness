@@ -32,6 +32,16 @@ const EXERCISES = [
   {id:'plank',name:'Forearm plank',muscle:'Core',focus:'core',equipment:'home',avoid:['lower_back'],pattern:'core'}
 ];
 const EQUIPMENT_COMPAT = { gym:['gym','dumbbells','home'], dumbbells:['dumbbells','home'], home:['home'] };
+const REQUIRED_GEAR = {
+  bench:['barbell','bench','rack'], 'machine-press':['machines'], 'db-floor-press':['dumbbells'], pushup:['bodyweight'], 'incline-db':['dumbbells','bench'],
+  'lat-pulldown':['cables'], 'chest-row':['machines'], 'db-row':['dumbbells'], 'band-row':['bands'], ohp:['barbell','rack'], lateral:['dumbbells'], 'face-pull':['cables'],
+  squat:['barbell','rack'], 'leg-press':['machines'], goblet:['dumbbells'], 'split-squat':['dumbbells'], 'sit-stand':['bodyweight'], rdl:['barbell'], 'db-rdl':['dumbbells'],
+  'glute-bridge':['bodyweight'], 'leg-curl':['machines'], calf:['bodyweight'], curl:['dumbbells'], 'cable-curl':['cables'], pressdown:['cables'], 'db-extension':['dumbbells'],
+  deadbug:['bodyweight'], pallof:['cables'], plank:['bodyweight']
+};
+const GEAR_LABELS = { barbell:'Barbell', dumbbells:'Dumbbells', machines:'Machines', cables:'Cables', bench:'Bench', rack:'Rack', bands:'Bands', bodyweight:'Bodyweight' };
+for (const exercise of EXERCISES) exercise.gear = REQUIRED_GEAR[exercise.id] || (exercise.equipment==='gym'?['machines']:exercise.equipment==='dumbbells'?['dumbbells']:['bodyweight']);
+
 const SPLIT_NAMES = {
   2:[['Full Body A','Full body'],['Full Body B','Full body']],
   3:[['Full Body A','Full body'],['Full Body B','Full body'],['Full Body C','Full body']],
@@ -47,9 +57,8 @@ function goalPrescription(goal, experience) {
   return base;
 }
 
-function pickForFocus(focus, equipment, issues, limit) {
-  const permitted = EQUIPMENT_COMPAT[equipment] || EQUIPMENT_COMPAT.gym;
-  const pool = EXERCISES.filter(ex => permitted.includes(ex.equipment) && !ex.avoid.some(tag => issues.includes(tag)));
+function pickForFocus(focus, profile, limit) {
+  const pool = getExerciseLibrary(profile);
   const groups = focus === 'Upper body' ? ['push','pull','arms'] : focus === 'Lower body' ? ['legs','core'] : focus === 'Push' ? ['push','arms'] : focus === 'Pull' ? ['pull','arms'] : focus === 'Lower' ? ['legs','core'] : focus === 'Full body' ? ['push','pull','legs','core'] : ['push','pull','legs'];
   const chosen = [];
   const seen = new Set();
@@ -75,31 +84,33 @@ export function estimateNextTarget(exerciseId, sessions, goal, settings = {}) {
     .filter(session => session?.exercises?.some(ex => ex.id === exerciseId))
     .sort((a, b) => new Date(a.finishedAt || a.startedAt) - new Date(b.finishedAt || b.startedAt))
     .slice(-3);
-  const logs = completed.flatMap(session => session.exercises.find(ex => ex.id === exerciseId)?.logs || []);
+  const isProgressionSet = log => !log.kind || log.kind === 'working';
+  const logs = completed.flatMap(session => (session.exercises.find(ex => ex.id === exerciseId)?.logs || []).filter(isProgressionSet));
   const valid = logs.filter(log => Number.isFinite(Number(log.weight)) && Number(log.weight) > 0);
-  const latestSessionLogs = completed.at(-1)?.exercises.find(ex => ex.id === exerciseId)?.logs || [];
   const latestExercise = completed.at(-1)?.exercises.find(ex => ex.id === exerciseId);
-
+  const latestAllLogs = latestExercise?.logs || [];
+  const latestSessionLogs = latestAllLogs.filter(isProgressionSet);
+  const latest = valid.at(-1);
+  if (latestAllLogs.some(log => log.pain)) {
+    const cautionLoad = Number(latest?.weight || latestAllLogs.at(-1)?.weight || 0);
+    return { weight: Math.max(0, cautionLoad * 0.9), note: 'Pain was reported in the latest session. Stop or replace the painful movement and seek qualified guidance; do not use this load suggestion as clearance.', volumeDelta: -1, caution: true };
+  }
   if (settings.deloadNext) {
     const lastLoad = valid.at(-1)?.weight || 0;
     return { weight: lastLoad ? lastLoad * 0.92 : 0, note: 'Lighter week scheduled: use approximately 8% less load and one fewer working set while keeping technique comfortable.', volumeDelta: -1, deload: true };
   }
   if (!valid.length) return { weight: 0, note: 'Start with a repeatable baseline. Leave a few reps in reserve and record your effort.', volumeDelta: 0 };
 
-  const latest = valid.at(-1);
-  if (latestSessionLogs.some(log => log.pain)) {
-    return { weight: Math.max(0, latest.weight * 0.9), note: 'Pain was reported in the latest session. Stop or replace the painful movement and seek qualified guidance; do not use this load suggestion as clearance.', volumeDelta: -1, caution: true };
-  }
-
   const recentSessions = completed.slice(-2);
   const sessionStats = recentSessions.map(session => {
     const exercise = session.exercises.find(item => item.id === exerciseId);
-    const sessionLogs = exercise?.logs || [];
+    const workingLogs = (exercise?.logs || []).filter(isProgressionSet);
+    const effortLogs = workingLogs;
     return {
       exercise,
-      averageRpe: sessionLogs.length ? sessionLogs.reduce((sum, log) => sum + (Number(log.rpe) || 7), 0) / sessionLogs.length : 0,
-      allTop: Boolean(exercise && sessionLogs.length >= Math.max(1, exercise.sets) && sessionLogs.every(log => log.reps >= exercise.repsMax && (Number(log.rpe) || 8) <= effortCap && !log.pain)),
-      fatigue: Boolean(exercise && sessionLogs.length && (sessionLogs.some(log => (Number(log.rpe) || 0) >= 9) || sessionLogs.some(log => log.reps < exercise.repsMin)))
+      averageRpe: effortLogs.length ? effortLogs.reduce((sum, log) => sum + (Number(log.rpe) || 7), 0) / effortLogs.length : 0,
+      allTop: Boolean(exercise && workingLogs.length >= Math.max(1, exercise.sets) && workingLogs.every(log => log.reps >= exercise.repsMax && (Number(log.rpe) || 8) <= effortCap && !log.pain)),
+      fatigue: Boolean(exercise && effortLogs.length && (effortLogs.some(log => (Number(log.rpe) || 0) >= 9) || effortLogs.some(log => log.reps < exercise.repsMin)))
     };
   });
   const latestStats = sessionStats.at(-1);
@@ -136,10 +147,10 @@ export function generateRoutine(profile, sessions, settings = {}) {
   const issues = Array.isArray(profile.issues) ? profile.issues : [];
   const exerciseLimit = profile.experience === 'beginner' ? 4 : profile.experience === 'advanced' ? 6 : 5;
   const sessionsOut = split.map(([name,focus],index) => {
-    const picked = pickForFocus(focus,profile.equipment,issues,exerciseLimit);
+    const picked = pickForFocus(focus,profile,exerciseLimit);
     const exercises = picked.map(item => {
       const target = estimateNextTarget(item.id,sessions,profile.goal,settings);
-      return { ...item, sets:Math.max(2,prescription.sets+target.volumeDelta), repsMin:prescription.min, repsMax:prescription.max, restSec:prescription.rest, targetWeightKg:Math.round(target.weight*2)/2, progressionNote:target.note };
+      return { ...item, sets:Math.max(2,prescription.sets+target.volumeDelta), warmupSets:0, supersetGroup:'', repsMin:prescription.min, repsMax:prescription.max, restSec:prescription.rest, targetWeightKg:Math.round(target.weight*2)/2, progressionNote:target.note };
     });
     return { id:`day-${index+1}`, name, focus, exercises };
   });
@@ -149,7 +160,8 @@ export function generateRoutine(profile, sessions, settings = {}) {
 export function makeActiveWorkout(day) {
   return {
     id:crypto.randomUUID(), routineName:day.name, focus:day.focus, startedAt:new Date().toISOString(),
-    exercises:day.exercises.map(ex => ({...ex, logs:[]}))
+    dayIndex: Number.isInteger(day.dayIndex) ? day.dayIndex : null,
+    exercises:day.exercises.map(ex => ({...ex, warmupSets:Math.max(0,Math.min(4,Number(ex.warmupSets)||0)), supersetGroup:['A','B','C'].includes(ex.supersetGroup)?ex.supersetGroup:'', logs:[]}))
   };
 }
 
@@ -208,10 +220,55 @@ export function profileSummary(profile) {
 
 export function getExerciseLibrary(profile = {}) {
   const equipment = profile.equipment || 'gym';
-  const permitted = EQUIPMENT_COMPAT[equipment] || EQUIPMENT_COMPAT.gym;
+  const legacyPermitted = EQUIPMENT_COMPAT[equipment] || EQUIPMENT_COMPAT.gym;
+  const inventory = Array.isArray(profile.equipmentInventory)
+    ? new Set(profile.equipmentInventory)
+    : null;
   const issues = Array.isArray(profile.issues) ? profile.issues : [];
   return EXERCISES
-    .filter(exercise => permitted.includes(exercise.equipment) && !exercise.avoid.some(tag => issues.includes(tag)))
-    .map(exercise => ({ ...exercise, avoid: [...exercise.avoid] }))
+    .filter(exercise => {
+      const gearAvailable = inventory
+        ? exercise.gear.every(item => inventory.has(item))
+        : legacyPermitted.includes(exercise.equipment);
+      return gearAvailable && !exercise.avoid.some(tag => issues.includes(tag));
+    })
+    .map(exercise => ({ ...exercise, avoid: [...exercise.avoid], gear: [...exercise.gear] }))
     .sort((a, b) => a.muscle.localeCompare(b.muscle) || a.name.localeCompare(b.name));
+}
+
+export function getExerciseLibraryReview(profile = {}) {
+  const issues = Array.isArray(profile.issues) ? profile.issues : [];
+  const available = new Set(getExerciseLibrary(profile).map(item => item.id));
+  let equipmentExcluded = 0;
+  let issueExcluded = 0;
+  let bothExcluded = 0;
+  for (const exercise of EXERCISES) {
+    const gearAvailable = Array.isArray(profile.equipmentInventory)
+      ? exercise.gear.every(item => profile.equipmentInventory.includes(item))
+      : (EQUIPMENT_COMPAT[profile.equipment || 'gym'] || EQUIPMENT_COMPAT.gym).includes(exercise.equipment);
+    const issueBlocked = exercise.avoid.some(tag => issues.includes(tag));
+    if (!gearAvailable && issueBlocked) bothExcluded += 1;
+    else if (!gearAvailable) equipmentExcluded += 1;
+    else if (issueBlocked) issueExcluded += 1;
+  }
+  return { total: EXERCISES.length, available: available.size, equipmentExcluded, issueExcluded, bothExcluded };
+}
+
+export function getExerciseSubstitutions(exerciseId, profile = {}) {
+  const original = EXERCISES.find(item => item.id === exerciseId);
+  if (!original) return [];
+  return getExerciseLibrary(profile)
+    .filter(item => item.id !== exerciseId && item.focus === original.focus && (item.pattern === original.pattern || item.muscle === original.muscle))
+    .map(item => {
+      const reason = item.muscle === original.muscle
+        ? `Same muscle group · ${item.gear.map(key => GEAR_LABELS[key] || key).join(' + ')}`
+        : `Same movement focus · ${item.gear.map(key => GEAR_LABELS[key] || key).join(' + ')}`;
+      return { ...item, reason };
+    })
+    .sort((a, b) => (a.muscle === original.muscle ? 0 : 1) - (b.muscle === original.muscle ? 0 : 1) || a.name.localeCompare(b.name));
+}
+
+export function getExerciseGearLabel(exercise) {
+  const canonical = exercise?.gear ? exercise : EXERCISES.find(item => item.id === exercise?.id);
+  return (canonical?.gear || []).map(item => GEAR_LABELS[item] || item).join(' + ') || 'Bodyweight';
 }

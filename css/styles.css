@@ -19,3 +19,51 @@
 @media(max-width:1050px){.recovery-heatmap{grid-template-columns:repeat(3,minmax(0,1fr))}.progression-controls-grid{grid-template-columns:1fr 1fr}.progression-deload-control{grid-column:1/-1}}
 @media(max-width:760px){.recovery-top-grid{grid-template-columns:1fr}.recovery-checkin-panel,.readiness-result-panel,.recovery-heatmap-panel,.progression-controls-panel{padding:15px}.three-col{grid-template-columns:1fr 1fr}.three-col .field:first-child{grid-column:1/-1}.soreness-grid{grid-template-columns:1fr}.recovery-heatmap{grid-template-columns:repeat(2,minmax(0,1fr))}.recovery-legend{gap:8px}.progression-controls-grid{grid-template-columns:1fr}.progression-deload-control{grid-column:auto}.readiness-components{grid-template-columns:repeat(4,minmax(0,1fr))}.soreness-row{grid-template-columns:88px minmax(0,1fr) 22px}}
 @media(max-width:380px){.recovery-heatmap{grid-template-columns:1fr}.three-col{grid-template-columns:1fr}.three-col .field:first-child{grid-column:auto}.progression-deload-control{align-items:flex-start;flex-direction:column}.progression-deload-control .button{width:100%}}
+
+
+/* v0.0.5 — equipment inventory, exercise controls and weekly schedule */
+.equipment-inventory-wrap{border-top:1px solid var(--line);margin-top:18px;padding-top:16px}
+.field-heading{display:flex;flex-direction:column;gap:3px;margin-bottom:11px}
+.field-heading strong{font-size:11px}
+.field-heading small,.builder-hint{font-size:9px;color:var(--muted)}
+.equipment-inventory-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.equipment-option{display:flex;align-items:center;gap:7px;min-height:39px;padding:8px 9px;background:#111711;border:1px solid #303b30;border-radius:8px;color:#c5d0c0;font-size:9px}
+.equipment-option input{accent-color:var(--accent);flex:none}
+.plan-exercise-item{border-top:1px solid #2c352b;padding:13px 0 3px}
+.plan-exercise-item:first-child{margin-top:8px}
+.plan-exercise-controls{display:grid;grid-template-columns:minmax(0,1fr) 115px 115px;align-items:end;gap:8px;margin:9px 0 10px}
+.plan-exercise-controls label{display:flex;flex-direction:column;gap:5px;min-width:0;color:#8c9888;font-size:8px}
+.plan-exercise-controls select{width:100%;min-width:0;height:35px;border:1px solid #354035;border-radius:7px;background:#111712;color:#e8eee4;padding:0 8px;font-size:9px}
+.plan-exercise-controls .compact-control{max-width:100%}
+.training-calendar-panel{margin-top:18px}
+.weekly-schedule-editor{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:17px 0 12px}
+.schedule-day-control{display:flex;flex-direction:column;gap:6px;min-width:0}
+.schedule-day-control span{font-size:9px;font-weight:750;color:#aeb9a8}
+.schedule-day-control select{width:100%;min-width:0;height:38px;border:1px solid #354035;border-radius:8px;background:#111712;color:#e8eee4;padding:0 6px;font-size:9px}
+.training-calendar-panel>#saveWeeklyScheduleBtn{margin-bottom:14px}
+.training-calendar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.calendar-day-card{display:flex;align-items:center;justify-content:space-between;gap:9px;padding:11px 12px;border:1px solid #303a30;border-radius:10px;background:#121812;min-width:0}
+.calendar-day-card>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.calendar-day-card small{font-size:8px;letter-spacing:.11em;color:#869282}
+.calendar-day-card strong{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.calendar-day-card span{font-size:8px;color:#879283}
+.calendar-day-card .button{min-height:31px;padding:6px 9px;font-size:8px;white-space:nowrap;flex:none}
+.calendar-rest{background:#151a15}
+.rest-label{color:#798676!important;letter-spacing:.12em;font-weight:800}
+.calendar-note{font-size:9px;color:#859181;margin:12px 0 0}
+.builder-substitute-field{margin:8px 0 10px}
+.builder-substitute-field select{font-size:9px;min-height:35px}
+.builder-inline-fields{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:8px}
+.builder-inline-fields label{display:flex;flex-direction:column;gap:4px;color:#899587;font-size:8px}
+.builder-inline-fields input,.builder-inline-fields select{width:100%;min-width:0;height:33px;border:1px solid #354035;background:#111712;color:#eef2e9;border-radius:7px;padding:0 7px;font-size:9px}
+.set-kind-pill{display:inline-flex;align-items:center;margin:5px 5px 0 0;padding:4px 7px;border-radius:6px;font-size:7px;font-weight:850;letter-spacing:.08em}
+.warmup-pill{background:#293527;color:#b8d69e}
+.superset-pill{background:#263345;color:#a9c8ee}
+.drop-pill{background:#3a2d20;color:#efbd86;align-self:end}
+.set-hint{font-size:8px;color:#879384;margin:10px 0 3px}
+.set-line-done{align-items:center}
+.set-line-done .set-number{align-self:center}
+@media(max-width:1000px){.equipment-inventory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.weekly-schedule-editor{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:760px){.plan-exercise-controls{grid-template-columns:1fr 1fr}.plan-exercise-controls label:first-child{grid-column:1/-1}.weekly-schedule-editor{grid-template-columns:repeat(2,minmax(0,1fr))}.training-calendar-grid{grid-template-columns:1fr}.builder-inline-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.calendar-day-card{padding:10px}.calendar-day-card strong{font-size:9px}.equipment-inventory-grid{grid-template-columns:1fr 1fr}}
+
+.screening-warning,.plan-exercise-warning{border:1px solid #674c2f;background:#30291d;color:#eac28d;border-radius:9px;padding:10px 12px;font-size:9px;line-height:1.6}.plan-exercise-warning{margin:4px 0 10px;padding:8px 9px}.start-day:disabled{opacity:.45;cursor:not-allowed;transform:none;filter:none}
