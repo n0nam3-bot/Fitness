@@ -59,6 +59,12 @@
   - [x] User-configurable plate inventory and calorie estimate assumptions.
   - [ ] Performance and browser-compatibility review.
 
+- [ ] **v0.1.1 — Phone reliability**
+  - [x] Rest timer stays accurate after the screen locks.
+  - [x] Reliable rest sound and file downloads.
+  - [x] Chromium performance and layout review.
+  - [ ] Real-device Safari and Firefox checks.
+
 ## Product guardrails
 
 - Free, client-side and zero-API remain non-negotiable.

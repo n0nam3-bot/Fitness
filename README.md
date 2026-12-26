@@ -1,4 +1,6 @@
-# Fitness v0.1.0
+# Fitness v0.1.1
+
+The rest timer now stays accurate when the screen locks.
 
 Adds your own plate inventory, adjustable nutrition assumptions and keyboard set logging.
 

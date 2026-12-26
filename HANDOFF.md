@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.1.0
+- **Version:** v0.1.1
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -48,10 +48,11 @@ The archive root must contain repository-relative paths directly (for example `i
 | v0.0.5 | Routine controls and scheduling | Exact equipment inventory, screened substitutions, warm-up / working / drop sets, superset groups, reusable Monday-first weekly schedule and local calendar. |
 | v0.0.6 | Offline and portability | PWA install and offline cache, update prompt, backup schema 2 with SHA-256 check, CSV export. |
 | v0.1.0 | Quality and extensibility | Plate inventory, adjustable adult nutrition assumptions, keyboard set logging, screen-reader announcements, added tests. |
+| v0.1.1 | Phone reliability | Timestamp-based rest timer, reusable audio context, delayed download URL cleanup, Chromium smoke test. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.1.0`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
+The schema marker is `fitness.v1.schema` with value `0.1.1`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
 
 | Key | Shape / purpose |
 |---|---|
@@ -145,7 +146,8 @@ The schema marker is `fitness.v1.schema` with value `0.1.0`; the same six storag
 
 - `settings.plates` is `{ kg, lb }` text such as `20x2, 10x1` (pairs default to 1); blank uses the preset.
 - `settings.energy` is `{ proteinPerKg, adjustment }`, clamped to 1.2–2.2 and ±500, and ignored under age 18.
-- Still open: performance and browser-compatibility review on real devices.
+- Reviewed in headless Chromium at 360 px: no overflow or page errors; set logging, plates, JSON/CSV download and offline reload worked. App code is about 200 KB with no dependencies.
+- APIs used imply roughly iOS/Safari 15.4+, Chrome 98+ and Firefox 94+ (inferred, not tested). Real Safari and Firefox checks are still open.
 
 ## FILES TO DELETE` section in this file. List one repository-relative file or directory per line using backticks or a plain bullet. Empty means no deletions. The `.git` directory, upload folder and active extraction workflow are protected from deletion.
 6. The workflow removes the processed ZIP, runs `node tests/audit.js`, stages and commits extracted changes using the uploaded filename, assembles `_site/`, creates an artifact named `github-pages`, then deploys it. Manual workflow runs with no new ZIP still audit and publish the current repository version.
