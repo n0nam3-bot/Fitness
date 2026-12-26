@@ -70,3 +70,5 @@
 
 .pwa-bar{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:60;max-width:520px;margin-inline:auto;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px}
 .pwa-bar span{flex:1 1 180px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+:focus-visible{outline:3px solid #7ab83a;outline-offset:2px}

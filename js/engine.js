@@ -165,14 +165,20 @@ export function makeActiveWorkout(day) {
   };
 }
 
-export function calculateEnergy(profile) {
+export function calculateEnergy(profile, assumptions={}) {
   const age = Number(profile.age), height = Number(profile.heightCm), weight = Number(profile.weightKg);
   if (![age,height,weight].every(Number.isFinite) || age < 13 || height <= 0 || weight <= 0) return null;
   const sexOffset = profile.sex === 'male' ? 5 : profile.sex === 'female' ? -161 : -78;
   const bmr = 10*weight + 6.25*height - 5*age + sexOffset;
   const tdee = bmr*(Number(profile.activity)||1.2);
-  const adjustment = profile.goal === 'fatloss' ? -300 : profile.goal === 'hypertrophy' ? 200 : profile.goal === 'strength' ? 100 : 0;
-  const protein = weight*1.8;
+  let adjustment = profile.goal === 'fatloss' ? -300 : profile.goal === 'hypertrophy' ? 200 : profile.goal === 'strength' ? 100 : 0;
+  let perKg = 1.8;
+  if (age >= 18) {
+    const custom = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value));
+    if (custom(assumptions.adjustment)) adjustment = Math.max(-500,Math.min(500,Number(assumptions.adjustment)));
+    if (custom(assumptions.proteinPerKg)) perKg = Math.max(1.2,Math.min(2.2,Number(assumptions.proteinPerKg)));
+  }
+  const protein = weight*perKg;
   return {bmr:Math.round(bmr),tdee:Math.round(tdee),calories:Math.round(tdee+adjustment),protein:Math.round(protein),proteinLow:Math.round(weight*1.6),proteinHigh:Math.round(weight*2.2),adjustment};
 }
 
@@ -196,15 +202,23 @@ export function estimateOneRm(weight,reps,formula='epley') {
 }
 
 export function calculatePlates(target,bar,available) {
-  const remaining=(Number(target)-Number(bar))/2;
-  if (!Number.isFinite(remaining)||remaining<0) throw new Error('Target total must be at least the bar weight.');
-  const plates=[...available].sort((a,b)=>b-a);
-  let rest=remaining; const result=[];
-  for (const plate of plates) {
-    const count=Math.floor((rest+1e-8)/plate);
-    if (count>0) {result.push({plate,count});rest=Math.round((rest-count*plate)*1000)/1000;}
+  const perSide=(Number(target)-Number(bar))/2;
+  if (!Number.isFinite(perSide)||perSide<0) throw new Error('Target total must be at least the bar weight.');
+  if (perSide>1000) throw new Error('Enter a smaller target.');
+  const limit=Math.floor(perSide*1000+1e-6);
+  const stock=available.map(item=>typeof item==='number'?{plate:item,pairs:Infinity}:item).filter(item=>item.plate>=0.1).sort((a,b)=>b.plate-a.plate);
+  let reach=new Map([[0,{total:0,result:[]}]]);
+  for (const {plate,pairs} of stock) {
+    const size=Math.round(plate*1000), next=new Map(reach);
+    for (const [sum,used] of reach) for (let count=1;count<=pairs&&sum+count*size<=limit;count++) {
+      const key=sum+count*size, total=used.total+count;
+      if (!next.has(key)||total<next.get(key).total) next.set(key,{total,result:[...used.result,{plate,count}]});
+    }
+    reach=next;
   }
-  return {result,remaining:rest,perSide:remaining};
+  let best=0;
+  for (const key of reach.keys()) if (key>best) best=key;
+  return {result:reach.get(best).result,remaining:Math.round((perSide-best/1000)*1000)/1000,perSide};
 }
 
 export function getIssueWarning(issues) {

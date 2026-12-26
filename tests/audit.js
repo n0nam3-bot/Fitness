@@ -6,6 +6,7 @@ import { calculateReadiness, buildRecoveryHeatmap, recentPainFlag, assessFatigue
 import { estimateNextTarget, getExerciseSubstitutions, getExerciseLibraryReview, generateRoutine, makeActiveWorkout } from '../js/engine.js';
 import { kgToLb, lbToKg, cmToIn, inToCm, feetInchesToCm, cmToFeetInches } from '../js/units.js';
 import { sealBackup, openBackup, workoutCsv } from '../js/portability.js';
+import { calculatePlates, calculateEnergy } from '../js/engine.js';
 import { loadState, saveState } from '../js/storage.js';
 import { buildTrainingAnalytics, getExerciseHistory } from '../js/analytics.js';
 import { getExerciseLibrary } from '../js/engine.js';
@@ -127,9 +128,9 @@ if(legacyState.settings.progressionStyle!=='balanced'||legacyState.settings.effo
 if(reloadedUnitState.routines?.customTemplates?.[0]?.id!=='routine-test')fail('Saved custom routines did not survive storage reload.');
 if(originalLocalStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=originalLocalStorage;
 const constants=fs.readFileSync(path.join(ROOT,'js/constants.js'),'utf8');
-if(!constants.includes("APP_VERSION = '0.0.6'"))fail('js/constants.js: APP_VERSION must be 0.0.6 for this release.');
+if(!constants.includes("APP_VERSION = '0.1.0'"))fail('js/constants.js: APP_VERSION must be 0.1.0 for this release.');
 const packageInfo=JSON.parse(fs.readFileSync(path.join(ROOT,'package.json'),'utf8'));
-if(packageInfo.version!=='0.0.6')fail('package.json: version must match 0.0.6.');
+if(packageInfo.version!=='0.1.0')fail('package.json: version must match 0.1.0.');
 const app=fs.readFileSync(path.join(ROOT,'js/app.js'),'utf8');
 for(const marker of ['changeUnitSystem','weightFromDisplay(enteredWeight)','lengthFromDisplay(data.get(\'waist\'))','unitSystemSelect'])if(!app.includes(marker))fail(`js/app.js: unit preference behavior is missing ${marker}.`);
 const storage=fs.readFileSync(path.join(ROOT,'js/storage.js'),'utf8');
@@ -244,13 +245,20 @@ const lighter = estimateNextTarget('bench', progressionHistory, 'hypertrophy', {
 if (!lighter.deload || lighter.volumeDelta !== -1 || lighter.weight >= 80) fail('engine.js: queued deload must reduce load and one working set.');
 
 const sw=fs.readFileSync(path.join(ROOT,'sw.js'),'utf8');
-if(!sw.includes("'fitness-v0.0.6'"))fail('sw.js: cache name must match the release.');
+if(!sw.includes("'fitness-v0.1.0'"))fail('sw.js: cache name must match the release.');
 for(const file of files.filter(f=>/^(js|css|icons)\//.test(f)))if(!sw.includes(`./${file}`))fail(`sw.js: ${file} is not precached.`);
 const sealed=await sealBackup({app:'Fitness',state:{profile:{},sessions:{history:[]}},photos:[]});
 await openBackup(JSON.parse(JSON.stringify(sealed))).catch(()=>fail('Backup round-trip failed.'));
 await openBackup({...sealed,state:{profile:{age:1},sessions:{}}}).then(()=>fail('Altered backup was accepted.'),()=>{});
 await openBackup({app:'Fitness',state:sealed.state}).catch(()=>fail('Legacy backup was rejected.'));
 if(!workoutCsv({sessions:{history:[{routineName:'=A,B',exercises:[{logs:[{reps:5}]}]}]}}).includes(`"'=A,B"`))fail('CSV escaping failed.');
+
+const owned=calculatePlates(100,20,[{plate:25,pairs:1},{plate:20,pairs:2}]);
+if(owned.remaining!==0||owned.result[0].plate!==20||owned.result[0].count!==2)fail('Limited plate inventory should find the exact load.');
+if(calculatePlates(100,20,[{plate:15,pairs:1}]).remaining!==25)fail('Plate shortfall is wrong.');
+const person={age:30,sex:'male',heightCm:180,weightKg:80,activity:1.2,goal:'hypertrophy'};
+if(calculateEnergy(person).protein!==144||calculateEnergy(person,{proteinPerKg:9,adjustment:-9000}).adjustment!==-500)fail('Energy assumptions are wrong.');
+if(calculateEnergy({...person,age:16},{adjustment:-500}).adjustment!==200)fail('Custom calorie adjustment must be ignored under 18.');
 
 if(errors.length){console.error(`FITNESS AUDIT FAILED (${errors.length})`);errors.forEach((error,index)=>console.error(`${index+1}. ${error}`));process.exit(1);}
 console.log(`FITNESS AUDIT PASSED — ${files.length} repository files checked; ${REQUIRED_IDS.length} required DOM IDs; ${REQUIRED_STORAGE.length} storage keys; equipment screening, substitutions, set types, calendar scheduling, recovery, progression, unit conversions and gated Pages deployment verified.`);

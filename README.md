@@ -1,4 +1,6 @@
-# Fitness v0.0.6
+# Fitness v0.1.0
+
+Adds your own plate inventory, adjustable nutrition assumptions and keyboard set logging.
 
 Now installable and usable offline, with backup integrity checks and CSV export.
 

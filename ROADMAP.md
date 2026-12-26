@@ -54,9 +54,9 @@
   - [x] Optional CSV export for workout and body measurement data.
 
 - [ ] **v0.1.0 — Quality and extensibility**
-  - [ ] Expanded automated tests for progression, energy formulas and backup round-trips.
-  - [ ] Accessibility review, keyboard-only workout logging and screen-reader announcements.
-  - [ ] User-configurable plate inventory and calorie estimate assumptions.
+  - [x] Expanded automated tests for progression, energy formulas and backup round-trips.
+  - [x] Accessibility review, keyboard-only workout logging and screen-reader announcements.
+  - [x] User-configurable plate inventory and calorie estimate assumptions.
   - [ ] Performance and browser-compatibility review.
 
 ## Product guardrails
