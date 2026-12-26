@@ -1,0 +1,14 @@
+# Operating-system metadata
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Optional development/test output (the app itself needs no build step)
+coverage/
+playwright-report/
+test-results/
