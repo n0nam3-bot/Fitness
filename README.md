@@ -1,4 +1,4 @@
-# Fitness v0.0.2
+# Fitness v0.0.3
 
 A free, browser-only strength-training and fitness tracker for GitHub Pages. It uses vanilla HTML, CSS and JavaScript, has no API keys, analytics, server, build step or runtime dependencies, and stores personal data on the device.
 
@@ -21,6 +21,13 @@ Deployment depends on the successful audit and artifact preparation job. In **Se
 ## Future ZIP uploads
 
 Upload exactly one ZIP at a time into `uploads/` on `main`. When that directory exists, the workflow checks only that folder and never searches the repository root. ZIP paths must be repository-relative with no wrapper directory. The workflow removes the processed ZIP after successful extraction. The archive must include updated `HANDOFF.md`, `ROADMAP.md` and `FILE_INDEX.md`.
+
+
+## Training analytics and custom routines
+
+The Progress page calculates weekly working-set trends, 30-day session and workload totals, seven-day muscle-group set distribution, and lift-by-lift exercise history from completed workouts stored in this browser. Estimated 1RM values use the Epley equation for sets of 1–12 reps and are estimates only. Muscle-group set distribution describes recent logged workload; it is not a recovery or readiness score.
+
+The Training Plan page includes a multi-day custom routine builder. Add screened movements, set and rep targets, rest periods, reorder days and exercises, and save multiple templates locally. Choose **Use** on a saved template to make it the active plan. Custom templates are stored with the existing routines record and are included in JSON backups.
 
 ## Privacy and data
 

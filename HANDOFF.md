@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.0.2
+- **Version:** v0.0.3
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -43,10 +43,11 @@ The archive root must contain repository-relative paths directly (for example `i
 |---|---|---|
 | v0.0.1 | Initial implementation | Responsive dashboard, profile and issue flags, routine generation, workout logging and progressive-overload suggestions, rest timer, tools, energy estimates, progress logs/photos, JSON backup/import/reset and mobile ZIP workflow. |
 | v0.0.2 | Unit preference release | Persistent kg/cm or lb/ft-in display preference; converted profile, workout, progress and strength-tool inputs/outputs; canonical metric storage; conversion audit tests; Pages audit-and-deploy pipeline. |
+| v0.0.3 | Analytics and custom routines | Eight-week logged-set chart, 30-day training totals, seven-day muscle-group set distribution, per-exercise history and estimated 1RM trends, plus saved multi-day custom routines with editable exercise order, sets, reps and rest. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.0.2`.
+The schema marker is `fitness.v1.schema` with value `0.0.3`; the six existing storage keys are retained for backward compatibility.
 
 | Key | Shape / purpose |
 |---|---|
@@ -74,6 +75,16 @@ The schema marker is `fitness.v1.schema` with value `0.0.2`.
 - Object store: `progress-photos`, key path `id`
 - Record: `{ id, createdAt, note, blob }`
 - Images are resized and JPEG-compressed in-browser before storage. JSON backup serializes them as data URLs only during export; import restores them to IndexedDB.
+
+## Training analytics and custom routine data
+
+- `js/analytics.js` is a pure local-data module. It summarizes completed sessions, working-set counts, 30-day logged load×reps estimates, weekly set trends, muscle-group distribution and per-exercise history.
+- Estimated 1RM uses the Epley equation only for logged sets of 1–12 reps; it is a trend estimate, not a maximal-lift recommendation.
+- Muscle distribution counts logged working sets over the last seven days. It is not a recovery, readiness, or medical score.
+- Custom templates are stored inside the existing `fitness.v1.routines` object at `customTemplates`. Older `routines` data remains valid; generated plans preserve saved templates.
+- Custom templates contain `{ id, name, createdAt, updatedAt, equipment, days }`; each day contains ordered exercises with sets, rep bounds and rest seconds.
+- The custom builder uses the exercise library filtered by current equipment and issue flags. This is a conservative tag-based screen, not a guarantee of safety. Saved templates are not silently rewritten when profile filters change; review them before use.
+- All custom routines and analytics are local. Analytics are calculated from recorded sessions and are not sent anywhere.
 
 ## Workout engine behavior
 

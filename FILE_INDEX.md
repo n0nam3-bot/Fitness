@@ -9,20 +9,21 @@ Fitness/
 │       └── extract-uploads.yml
 ├── .gitignore
 ├── .nojekyll
-├── css/
-│   └── styles.css
 ├── FILE_INDEX.md
 ├── HANDOFF.md
+├── README.md
+├── ROADMAP.md
+├── css/
+│   └── styles.css
 ├── index.html
 ├── js/
+│   ├── analytics.js
 │   ├── app.js
 │   ├── constants.js
 │   ├── engine.js
 │   ├── storage.js
 │   └── units.js
 ├── package.json
-├── README.md
-├── ROADMAP.md
 ├── tests/
 │   └── audit.js
 └── uploads/
@@ -42,6 +43,7 @@ Fitness/
 | `ROADMAP.md` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/ROADMAP.md |
 | `css/styles.css` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/css/styles.css |
 | `index.html` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/index.html |
+| `js/analytics.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/analytics.js |
 | `js/app.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/app.js |
 | `js/constants.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/constants.js |
 | `js/engine.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/engine.js |

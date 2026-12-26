@@ -163,3 +163,14 @@ export function getIssueWarning(issues) {
 export function profileSummary(profile) {
   return `${GOAL_LABELS[profile.goal]||'Fitness'} · ${EXPERIENCE_LABELS[profile.experience]||'Beginner'} · ${EQUIPMENT_LABELS[profile.equipment]||'Full gym'}`;
 }
+
+
+export function getExerciseLibrary(profile = {}) {
+  const equipment = profile.equipment || 'gym';
+  const permitted = EQUIPMENT_COMPAT[equipment] || EQUIPMENT_COMPAT.gym;
+  const issues = Array.isArray(profile.issues) ? profile.issues : [];
+  return EXERCISES
+    .filter(exercise => permitted.includes(exercise.equipment) && !exercise.avoid.some(tag => issues.includes(tag)))
+    .map(exercise => ({ ...exercise, avoid: [...exercise.avoid] }))
+    .sort((a, b) => a.muscle.localeCompare(b.muscle) || a.name.localeCompare(b.name));
+}

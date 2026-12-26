@@ -21,31 +21,35 @@
   - [x] Preserve existing history/backups in canonical kg/cm when units change.
   - [x] Audit unit conversions and retain the gated GitHub Pages artifact/deploy stages.
 
+- [x] **v0.0.3 — Training analytics and routine customization**
+  - [x] Eight-week logged working-set trend chart and 30-day workload summaries.
+  - [x] Seven-day muscle-group set distribution from completed sessions.
+  - [x] Per-exercise history with session, set, top-load, RPE and estimated 1RM records.
+  - [x] Multi-day custom routine builder with ordered exercises, editable sets/reps/rest, saved templates, edit, use and delete controls.
+  - [x] Persist custom templates inside the existing routines storage key without breaking v0.0.2 backups.
+  - [x] Screen custom exercise choices using current equipment and issue flags.
+
 ## Planned enhancements
 
-- [ ] **v0.0.3 — Analytics and training history**
-  - [ ] Advanced analytics charts for volume, estimated 1RM, frequency and body-weight trend.
-  - [ ] Per-exercise history and personal-best timeline.
-  - [ ] Weekly adherence and muscle-group volume summaries.
-  - [ ] Configurable exercise substitutions and equipment inventory.
-- [ ] **v0.0.4 — Routine customization**
-  - [ ] Custom routine builder with drag/reorder, exercise search and editable sets/reps/rest.
-  - [ ] Save multiple routine templates and schedule rotation.
-  - [ ] Superset, drop-set and warm-up-set support.
-  - [ ] Rest-day / training calendar and session templates.
+- [ ] **v0.0.4 — Routine depth and exercise controls**
+  - [ ] Configurable exercise substitutions and user-managed equipment inventory.
+  - [ ] Superset, drop-set and warm-up-set support in the workout logger.
+  - [ ] Rest-day and training calendar with reusable session schedules.
+  - [ ] Template rotation and weekly plan scheduling.
 - [ ] **v0.0.5 — Recovery and coaching signals**
   - [ ] Body-part recovery heatmap based on logged set volume and user-reported soreness.
   - [ ] Readiness, fatigue and deload review controls.
   - [ ] Better exercise substitution explanations and explicit exclusion review.
-  - [ ] Accessible movement instructions and form-cue library authored locally.
+  - [ ] Accessible movement instructions and locally authored form-cue library.
 - [ ] **v0.0.6 — Offline and portability**
   - [ ] PWA manifest and service-worker offline caching.
   - [ ] Install prompt / app icons and offline update messaging.
   - [ ] Backup schema migrations and backup integrity checks.
   - [ ] Optional CSV export for workout and body measurement data.
 - [ ] **v0.1.0 — Quality and extensibility**
-  - [ ] Expanded automated tests for workout progression, energy formulas and backup round-trips.
+  - [ ] Expanded automated tests for progression, energy formulas and backup round-trips.
   - [ ] Accessibility review, keyboard-only workout logging and screen-reader announcements.
+  - [ ] User-configurable plate inventory and calorie estimate assumptions.
   - [ ] Performance and browser-compatibility review.
 
 ## Product guardrails
