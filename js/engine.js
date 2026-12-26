@@ -68,27 +68,68 @@ function pickForFocus(focus, equipment, issues, limit) {
   return chosen.slice(0,limit);
 }
 
-export function estimateNextTarget(exerciseId, sessions, goal) {
-  const completed = (sessions?.history || []).filter(session => session.exercises?.some(ex => ex.id === exerciseId)).slice(-2);
-  const logs = completed.flatMap(session => session.exercises.filter(ex => ex.id === exerciseId).flatMap(ex => ex.logs || []));
-  const valid = logs.filter(log => Number.isFinite(log.weight) && log.weight > 0);
-  if (!valid.length) return {weight:0, note:'Start light and establish a repeatable baseline.', volumeDelta:0};
-  const last = valid.slice(-4);
-  const latest = last[last.length-1];
+export function estimateNextTarget(exerciseId, sessions, goal, settings = {}) {
+  const style = ['balanced', 'hypertrophy', 'conservative'].includes(settings.progressionStyle) ? settings.progressionStyle : 'balanced';
+  const effortCap = Number(settings.effortCap) === 7 ? 7 : 8;
+  const completed = (sessions?.history || [])
+    .filter(session => session?.exercises?.some(ex => ex.id === exerciseId))
+    .sort((a, b) => new Date(a.finishedAt || a.startedAt) - new Date(b.finishedAt || b.startedAt))
+    .slice(-3);
+  const logs = completed.flatMap(session => session.exercises.find(ex => ex.id === exerciseId)?.logs || []);
+  const valid = logs.filter(log => Number.isFinite(Number(log.weight)) && Number(log.weight) > 0);
   const latestSessionLogs = completed.at(-1)?.exercises.find(ex => ex.id === exerciseId)?.logs || [];
-  if (latestSessionLogs.some(log => log.pain)) return {weight:Math.max(0,latest.weight*.9), note:'Pain was reported in the latest session: do not push through it. Stop or modify the movement and seek qualified guidance.', volumeDelta:-1};
-  const averageRpe = last.reduce((sum, log) => sum + (Number(log.rpe) || 7),0)/last.length;
-  if (averageRpe >= 9) return {weight:latest.weight*.95, note:'High effort recorded: reduce load slightly and prioritize recovery.', volumeDelta:-1};
+  const latestExercise = completed.at(-1)?.exercises.find(ex => ex.id === exerciseId);
+
+  if (settings.deloadNext) {
+    const lastLoad = valid.at(-1)?.weight || 0;
+    return { weight: lastLoad ? lastLoad * 0.92 : 0, note: 'Lighter week scheduled: use approximately 8% less load and one fewer working set while keeping technique comfortable.', volumeDelta: -1, deload: true };
+  }
+  if (!valid.length) return { weight: 0, note: 'Start with a repeatable baseline. Leave a few reps in reserve and record your effort.', volumeDelta: 0 };
+
+  const latest = valid.at(-1);
+  if (latestSessionLogs.some(log => log.pain)) {
+    return { weight: Math.max(0, latest.weight * 0.9), note: 'Pain was reported in the latest session. Stop or replace the painful movement and seek qualified guidance; do not use this load suggestion as clearance.', volumeDelta: -1, caution: true };
+  }
+
   const recentSessions = completed.slice(-2);
-  const hitTop = recentSessions.length === 2 && recentSessions.every(session => {
-    const ex = session.exercises.find(item => item.id === exerciseId);
-    return ex && ex.logs?.length >= Math.max(1,ex.sets-1) && ex.logs.every(log => log.reps >= ex.repsMax && (Number(log.rpe)||8) <= 8 && !log.pain);
+  const sessionStats = recentSessions.map(session => {
+    const exercise = session.exercises.find(item => item.id === exerciseId);
+    const sessionLogs = exercise?.logs || [];
+    return {
+      exercise,
+      averageRpe: sessionLogs.length ? sessionLogs.reduce((sum, log) => sum + (Number(log.rpe) || 7), 0) / sessionLogs.length : 0,
+      allTop: Boolean(exercise && sessionLogs.length >= Math.max(1, exercise.sets) && sessionLogs.every(log => log.reps >= exercise.repsMax && (Number(log.rpe) || 8) <= effortCap && !log.pain)),
+      fatigue: Boolean(exercise && sessionLogs.length && (sessionLogs.some(log => (Number(log.rpe) || 0) >= 9) || sessionLogs.some(log => log.reps < exercise.repsMin)))
+    };
   });
-  if (hitTop) return {weight:latest.weight*(goal === 'strength' ? 1.025 : 1.05), note:'Rep target met in two logged sessions: try a small load increase.', volumeDelta:0};
-  return {weight:latest.weight, note:'Repeat the last successful load and build reps with consistent form.', volumeDelta:0};
+  const latestStats = sessionStats.at(-1);
+  const repeatedFatigue = sessionStats.length === 2 && sessionStats.every(item => item.fatigue || item.averageRpe >= 8.5);
+  if ((latestStats && latestStats.averageRpe >= 9) || repeatedFatigue) {
+    return { weight: latest.weight * 0.95, note: 'Effort has been repeatedly high or reps fell below target. Reduce load around 5%, remove one working set, and reassess recovery before progressing.', volumeDelta: -1, deload: repeatedFatigue };
+  }
+
+  const hitTopTwice = sessionStats.length === 2 && sessionStats.every(item => item.allTop);
+  if (hitTopTwice) {
+    const increment = style === 'conservative' ? 0.01 : style === 'hypertrophy' ? 0.02 : (goal === 'strength' ? 0.02 : 0.025);
+    const nextWeight = Math.round((latest.weight + Math.max(0.5, latest.weight * increment)) * 2) / 2;
+    const addSet = style === 'hypertrophy' && sessionStats.every(item => item.averageRpe <= 7.5) && (latestExercise?.sets || 0) < 4;
+    return {
+      weight: nextWeight,
+      note: addSet
+        ? 'Two sessions reached the top of the rep range with controlled effort. Add one working set before increasing load further.'
+        : `Top reps completed in two sessions at RPE ${effortCap} or lower. Try a small ${style === 'conservative' ? 'conservative' : 'progressive'} load increase.`,
+      volumeDelta: addSet ? 1 : 0
+    };
+  }
+
+  const latestAverageRpe = latestSessionLogs.length ? latestSessionLogs.reduce((sum, log) => sum + (Number(log.rpe) || 7), 0) / latestSessionLogs.length : 0;
+  if (latestAverageRpe > effortCap) {
+    return { weight: latest.weight, note: `Effort exceeded your RPE ${effortCap} progression cap. Keep the load steady and build cleaner reps before increasing it.`, volumeDelta: 0 };
+  }
+  return { weight: latest.weight, note: 'Keep the current load and add reps within the prescribed range. Increase weight only after two successful sessions.', volumeDelta: 0 };
 }
 
-export function generateRoutine(profile, sessions) {
+export function generateRoutine(profile, sessions, settings = {}) {
   const days = Math.min(6,Math.max(2,Number(profile.days)||4));
   const split = SPLIT_NAMES[days] || SPLIT_NAMES[4];
   const prescription = goalPrescription(profile.goal,profile.experience);
@@ -97,12 +138,12 @@ export function generateRoutine(profile, sessions) {
   const sessionsOut = split.map(([name,focus],index) => {
     const picked = pickForFocus(focus,profile.equipment,issues,exerciseLimit);
     const exercises = picked.map(item => {
-      const target = estimateNextTarget(item.id,sessions,profile.goal);
+      const target = estimateNextTarget(item.id,sessions,profile.goal,settings);
       return { ...item, sets:Math.max(2,prescription.sets+target.volumeDelta), repsMin:prescription.min, repsMax:prescription.max, restSec:prescription.rest, targetWeightKg:Math.round(target.weight*2)/2, progressionNote:target.note };
     });
     return { id:`day-${index+1}`, name, focus, exercises };
   });
-  return { version:1, generatedAt:new Date().toISOString(), goal:profile.goal, experience:profile.experience, equipment:profile.equipment, days, issues:[...issues], sessions:sessionsOut };
+  return { version:1, generatedAt:new Date().toISOString(), goal:profile.goal, experience:profile.experience, equipment:profile.equipment, days, issues:[...issues], deloadApplied:Boolean(settings.deloadNext), progressionStyle:settings.progressionStyle||'balanced', sessions:sessionsOut };
 }
 
 export function makeActiveWorkout(day) {

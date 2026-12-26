@@ -90,6 +90,15 @@
 
     <section class="page-view" id="pagePlan" data-page="plan">
       <div class="page-heading"><div><div class="eyebrow">BUILT AROUND YOUR BASELINE</div><h1>Training <em>plan.</em></h1><p class="muted">A starting structure that adapts as you log real sessions.</p></div><button class="button button-primary" id="generateRoutineBtn">↻ Recalculate plan</button></div>
+      <article class="panel progression-controls-panel" aria-labelledby="progressionHeading">
+        <div class="panel-header"><div><div class="panel-kicker">BODYBUILDING PROGRESSION</div><h2 id="progressionHeading">How should your plan progress?</h2><p class="muted">Adjust how quickly load and volume targets advance.</p></div><span class="subtle-label">LOCAL PREFERENCE</span></div>
+        <div class="progression-controls-grid">
+          <label class="field"><span>Progression style</span><select id="progressionStyleSelect"><option value="balanced">Balanced · double progression</option><option value="hypertrophy">Hypertrophy · reps, then volume / load</option><option value="conservative">Conservative · smaller load increases</option></select></label>
+          <label class="field"><span>Effort cap for load increases</span><select id="effortCapSelect"><option value="7">RPE 7 · more reps in reserve</option><option value="8">RPE 8 · standard cap</option></select></label>
+          <div class="progression-deload-control"><div><strong>Next-plan deload</strong><small id="deloadStatus">No lighter week scheduled.</small></div><button class="button button-secondary" type="button" id="deloadNextButton">Schedule lighter week</button></div>
+        </div>
+        <div id="progressionGuidance" class="progression-guidance">Load increases require two successful logged sessions. Pain and repeated high effort stop automatic progression.</div>
+      </article>
       <div class="panel plan-summary" id="planSummary"><div class="empty-state"><span>▦</span><h2>Your plan starts here.</h2><p>Complete your profile, then generate a structured routine matched to your equipment and screening flags.</p></div></div>
       <div class="routine-header"><div><div class="panel-kicker">YOUR WEEKLY STRUCTURE</div><h2>Training split</h2></div><span class="subtle-label" id="equipmentHint">Based on your equipment</span></div>
       <div class="routine-days" id="routineDays"><div class="empty-placeholder">No routine generated yet.</div></div>
@@ -120,6 +129,37 @@
 
     <section class="page-view" id="pageProgress" data-page="progress">
       <div class="page-heading"><div><div class="eyebrow">LOOK BACK TO MOVE FORWARD</div><h1>Your <em>progress.</em></h1><p class="muted">Track measurements, body-weight changes and visual check-ins privately.</p></div></div>
+      <section class="recovery-section" aria-labelledby="recoveryHeading">
+        <div class="section-heading-inline"><div><div class="panel-kicker">RECOVERY & READINESS</div><h2 id="recoveryHeading">Check in before you train.</h2><p>Track your sleep, energy, stress and muscle soreness. This is a self-reported trend, not medical clearance.</p></div><span class="subtle-label">STORED ON THIS DEVICE</span></div>
+        <div class="recovery-top-grid">
+          <article class="panel recovery-checkin-panel">
+            <div class="section-title"><span class="section-number">R1</span><div><h2>Daily readiness check-in</h2><p>One check-in per day. Saving again updates today's entry.</p></div></div>
+            <form id="readinessForm" class="readiness-form">
+              <div class="field-grid three-col">
+                <label class="field"><span>Sleep last night</span><div class="input-wrap"><input type="number" name="sleepHours" min="0" max="12" step="0.5" value="7.5" required><small>hours</small></div></label>
+                <label class="field"><span>Energy</span><select name="energy" required><option value="1">1 · Very low</option><option value="2">2 · Low</option><option value="3" selected>3 · Fair</option><option value="4">4 · Good</option><option value="5">5 · High</option></select></label>
+                <label class="field"><span>Stress</span><select name="stress" required><option value="1">1 · Very low</option><option value="2">2 · Low</option><option value="3" selected>3 · Moderate</option><option value="4">4 · High</option><option value="5">5 · Very high</option></select></label>
+              </div>
+              <div class="soreness-heading"><strong>Muscle soreness</strong><small>0 = none · 10 = very sore</small></div>
+              <div class="soreness-grid" id="sorenessGrid"></div>
+              <button class="button button-primary" type="submit">Save today's check-in</button>
+            </form>
+          </article>
+          <article class="panel readiness-result-panel" aria-live="polite">
+            <div class="panel-kicker">TODAY'S SELF-REPORT</div>
+            <h2>Readiness snapshot</h2>
+            <div id="readinessSummary" class="readiness-summary"><div class="empty-placeholder">Save a daily check-in to see your readiness trend.</div></div>
+            <div class="readiness-history" id="readinessHistory"></div>
+            <p class="analytics-footnote">The score summarizes your own entries. It does not measure physiology, diagnose fatigue or determine whether exercise is safe.</p>
+          </article>
+        </div>
+        <article class="panel recovery-heatmap-panel">
+          <div class="panel-header"><div><div class="panel-kicker">BODY-PART LOAD & SORENESS</div><h2>Recovery heatmap</h2><p class="muted">Recent logged sets and your latest soreness report (up to four days old).</p></div><span class="subtle-label">LAST 7 DAYS</span></div>
+          <div class="recovery-legend"><span><i class="heat-dot heat-quiet"></i>Little recent exposure</span><span><i class="heat-dot heat-light"></i>Light</span><span><i class="heat-dot heat-moderate"></i>Moderate</span><span><i class="heat-dot heat-high"></i>High soreness</span></div>
+          <div id="recoveryHeatmap" class="recovery-heatmap"><div class="empty-placeholder">Complete workouts and log soreness to populate this view.</div></div>
+          <p class="analytics-footnote">This is a workload and soreness journal, not a biological recovery indicator. Training volume and soreness alone cannot confirm that a muscle is recovered.</p>
+        </article>
+      </section>
       <div class="progress-layout"><article class="panel form-panel"><div class="section-title"><span class="section-number">01</span><div><h2>Log a check-in</h2><p>Record a weigh-in, measurements or a progress note.</p></div></div><form id="progressForm" class="field-grid two-col"><label class="field"><span>Body weight</span><div class="input-wrap"><input name="weight" type="number" min="30" max="350" step="0.1" placeholder="Optional"><small id="progressWeightUnit">kg</small></div></label><label class="field"><span>Waist</span><div class="input-wrap"><input name="waist" type="number" min="30" max="250" step="0.1" placeholder="Optional"><small id="progressLengthUnit">cm</small></div></label><label class="field"><span>Chest</span><div class="input-wrap"><input name="chest" type="number" min="30" max="250" step="0.1" placeholder="Optional"><small class="progressLengthUnit">cm</small></div></label><label class="field"><span>Arm</span><div class="input-wrap"><input name="arm" type="number" min="10" max="100" step="0.1" placeholder="Optional"><small class="progressLengthUnit">cm</small></div></label><label class="field full-span"><span>Appearance / training notes</span><textarea name="notes" rows="3" placeholder="Energy, strength, fit of clothing, measurements context…"></textarea></label><div class="full-span"><button class="button button-primary" type="submit">Save check-in</button></div></form></article>
       <article class="panel history-panel"><div class="panel-header"><div><div class="panel-kicker">RECENT CHECK-INS</div><h2>Measurement log</h2></div></div><div id="weightLogList" class="weight-log-list"><div class="empty-placeholder">No check-ins recorded yet.</div></div></article></div>
       <section class="analytics-section"><div class="section-heading-inline"><div><div class="panel-kicker">TRAINING DATA</div><h2>Performance analytics</h2><p>Only completed workouts and logged working sets are counted.</p></div><span class="subtle-label">LOCAL HISTORY</span></div><div class="analytics-top-grid"><article class="panel analytics-chart-panel"><div class="panel-header"><div><div class="panel-kicker">WORKLOAD TREND</div><h2>Working sets per week</h2></div><span class="chart-period">LAST 8 WEEKS</span></div><div class="analytics-kpis"><div><strong id="analyticsSessionCount">0</strong><small>SESSIONS · 30 DAYS</small></div><div><strong id="analyticsSetCount">0</strong><small>SETS · 30 DAYS</small></div><div><strong id="analyticsWorkVolume">0 kg·reps</strong><small>LOAD × REPS · 30 DAYS</small></div></div><canvas id="volumeChart" height="170" aria-label="Weekly logged working set chart"></canvas></article><article class="panel muscle-volume-panel"><div class="panel-kicker">MUSCLE DISTRIBUTION</div><h2>Logged sets by muscle</h2><p class="muted">Last 7 days. This is a workload summary, not a recovery or readiness score.</p><div id="muscleVolumeList" class="muscle-volume-list"><div class="empty-placeholder">No training data yet.</div></div></article></div><article class="panel exercise-history-panel"><div class="panel-header"><div><div class="panel-kicker">LIFT-BY-LIFT TRACKING</div><h2>Exercise history</h2><p class="muted">Compare logged sets and estimated strength over time.</p></div><label class="field exercise-history-picker"><span>Exercise</span><select id="exerciseHistorySelect"><option value="">No logged exercises yet</option></select></label></div><div id="exerciseHistorySummary" class="exercise-history-summary"><div class="empty-placeholder">Complete a workout to start an exercise history.</div></div><div id="exerciseHistoryTable" class="exercise-history-table"></div><p class="analytics-footnote">Estimated 1RM uses the Epley equation for logged sets of 1–12 reps. It is an estimate, not a recommendation to attempt a maximal lift.</p></article></section>
@@ -132,7 +172,7 @@
       <div class="safety-notice backup-notice"><span>ⓘ</span><p><strong>Local-first storage:</strong> Nothing is synced to an account or cloud. Your browser is the only storage location. Export a backup before clearing browser data or switching devices.</p></div><div class="backup-status" id="backupStatus" aria-live="polite"></div>
     </section>
 
-    <footer class="app-footer"><span>FORM / FITNESS <b>v0.0.3</b></span><span>BUILT FOR CONSISTENCY · STORED LOCALLY</span></footer>
+    <footer class="app-footer"><span>FORM / FITNESS <b>v0.0.4</b></span><span>BUILT FOR CONSISTENCY · STORED LOCALLY</span></footer>
   </main>
 </div>
 <div class="toast-region" id="toastRegion" aria-live="polite" aria-atomic="true"></div>

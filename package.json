@@ -1,7 +1,7 @@
 {
   "name": "fitness-client-app",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "private": true,
   "type": "module",
-  "description": "Zero-dependency browser fitness tracker with analytics and custom routines"
+  "description": "Zero-dependency client-side fitness tracker with training analytics, recovery journaling and adaptive progression"
 }

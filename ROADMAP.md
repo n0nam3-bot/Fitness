@@ -29,18 +29,27 @@
   - [x] Persist custom templates inside the existing routines storage key without breaking v0.0.2 backups.
   - [x] Screen custom exercise choices using current equipment and issue flags.
 
+## Release v0.0.4 — Recovery, readiness and bodybuilding progression
+
+- [x] Daily self-reported check-in for sleep, energy, stress and muscle soreness.
+- [x] Persistent history with one editable entry per day and backup compatibility.
+- [x] Ten-part body workload / soreness heatmap built from the last seven days of logged sets and recent self-reports.
+- [x] Transparent readiness summary with visible component scores and a separate recent-pain caution.
+- [x] Fatigue trend review across recent completed sessions.
+- [x] Selectable balanced, hypertrophy and conservative progression strategies.
+- [x] User-selected RPE cap for load progression.
+- [x] Double progression requires two successful sessions; hypertrophy mode may add one set when effort remains controlled.
+- [x] Repeated high effort suggests load / set reduction; optional one-time lighter week is user-controlled.
+- [x] Audit tests recovery scoring, heatmap aggregation, fatigue review, RPE cap and deload behavior.
+
 ## Planned enhancements
 
-- [ ] **v0.0.4 — Routine depth and exercise controls**
+- [ ] **v0.0.5 — Routine depth and exercise controls**
   - [ ] Configurable exercise substitutions and user-managed equipment inventory.
   - [ ] Superset, drop-set and warm-up-set support in the workout logger.
   - [ ] Rest-day and training calendar with reusable session schedules.
   - [ ] Template rotation and weekly plan scheduling.
-- [ ] **v0.0.5 — Recovery and coaching signals**
-  - [ ] Body-part recovery heatmap based on logged set volume and user-reported soreness.
-  - [ ] Readiness, fatigue and deload review controls.
   - [ ] Better exercise substitution explanations and explicit exclusion review.
-  - [ ] Accessible movement instructions and locally authored form-cue library.
 - [ ] **v0.0.6 — Offline and portability**
   - [ ] PWA manifest and service-worker offline caching.
   - [ ] Install prompt / app icons and offline update messaging.

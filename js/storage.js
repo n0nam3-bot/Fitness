@@ -13,11 +13,14 @@ export function loadState() {
   const settings = safeParse(localStorage.getItem(STORAGE_KEYS.settings), DEFAULT_STATE.settings);
   const mergedSettings = { ...structuredClone(DEFAULT_STATE.settings), ...settings };
   mergedSettings.unit = mergedSettings.unit === 'lb' ? 'lb' : 'kg';
+  mergedSettings.progressionStyle = ['balanced', 'hypertrophy', 'conservative'].includes(mergedSettings.progressionStyle) ? mergedSettings.progressionStyle : 'balanced';
+  mergedSettings.effortCap = Number(mergedSettings.effortCap) === 7 ? 7 : 8;
+  mergedSettings.deloadNext = Boolean(mergedSettings.deloadNext);
   return {
     profile: { ...structuredClone(DEFAULT_STATE.profile), ...profile, issues: Array.isArray(profile?.issues) ? profile.issues : [] },
     routines,
     sessions: { ...structuredClone(DEFAULT_STATE.sessions), ...sessions, history: Array.isArray(sessions?.history) ? sessions.history : [] },
-    progress: { ...structuredClone(DEFAULT_STATE.progress), ...progress, weightLogs: Array.isArray(progress?.weightLogs) ? progress.weightLogs : [], measurements: Array.isArray(progress?.measurements) ? progress.measurements : [] },
+    progress: { ...structuredClone(DEFAULT_STATE.progress), ...progress, weightLogs: Array.isArray(progress?.weightLogs) ? progress.weightLogs : [], measurements: Array.isArray(progress?.measurements) ? progress.measurements : [], readinessChecks: Array.isArray(progress?.readinessChecks) ? progress.readinessChecks : [] },
     settings: mergedSettings
   };
 }

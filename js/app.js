@@ -2,6 +2,7 @@ import { APP_VERSION, DEFAULT_STATE, GOAL_LABELS, EQUIPMENT_LABELS, ISSUE_LABELS
 import { loadState, saveState, clearState, getPhotos, savePhoto, deletePhoto, clearPhotos, compressImage, blobToDataUrl, dataUrlToBlob } from './storage.js';
 import { generateRoutine, makeActiveWorkout, calculateEnergy, estimateWorkoutCalories, calculateWarmup, estimateOneRm, calculatePlates, getIssueWarning, profileSummary, getExerciseLibrary } from './engine.js';
 import { buildTrainingAnalytics, getExerciseHistory } from './analytics.js';
+import { RECOVERY_MUSCLES, calculateReadiness, buildRecoveryHeatmap, recentPainFlag, assessFatigueTrend } from './recovery.js';
 import { kgToLb, lbToKg, cmToIn, inToCm, feetInchesToCm, cmToFeetInches } from './units.js';
 
 let state = loadState();
@@ -35,7 +36,7 @@ function navigate(view) {
   $$('.page-view').forEach(item=>item.classList.toggle('active',item===page));
   $$('.nav-item[data-view]').forEach(item=>item.classList.toggle('active',item.dataset.view===view));
   $('#viewTitle').textContent=({overview:'Overview',profile:'My profile',plan:'Training plan',workout:'Workout',nutrition:'Nutrition',tools:'Training tools',progress:'Progress',backup:'Data & backup'})[view]||'Overview';
-  if(view==='overview')renderOverview();if(view==='plan')renderPlan();if(view==='workout')renderWorkout();if(view==='nutrition')renderNutrition();if(view==='progress')renderProgress();
+  if(view==='overview')renderOverview();if(view==='plan'){renderPlan();renderProgressionControls();}if(view==='workout')renderWorkout();if(view==='nutrition')renderNutrition();if(view==='progress')renderProgress();
   window.scrollTo({top:0,behavior:'smooth'});
 }
 function progressTask(label,task) {
@@ -155,7 +156,7 @@ function drawWeightChart() {
 function renderPlan() {
   const plan=state.routines;const summary=$('#planSummary'),days=$('#routineDays');
   if(!plan||!Array.isArray(plan.sessions)||!plan.sessions.length){summary.innerHTML='<div class="empty-state"><span>▦</span><h2>Your plan starts here.</h2><p>Generate a suggested split or build a custom routine below.</p></div>';days.innerHTML='<div class="empty-placeholder">No routine generated yet.</div>';renderSavedRoutines();return;}
-  const exerciseCount=plan.sessions.reduce((sum,day)=>sum+day.exercises.length,0);summary.innerHTML=`<div class="plan-overview"><div><div class="panel-kicker">${plan.customTemplateId?'CUSTOM ROUTINE':'GENERATED '+dateLabel(plan.generatedAt).toUpperCase()}</div><h2>${escapeHtml(plan.name||GOAL_LABELS[plan.goal]||'Training')} split</h2><p>${plan.customTemplateId?'Built and saved on this device.':`${profileSummary(state.profile)} · ${plan.issues?.length?`${plan.issues.length} screening flag(s) applied`:'No issue flags selected'}`}</p></div><div class="plan-stat"><strong>${plan.sessions.length}</strong><small>DAYS / WEEK</small></div><div class="plan-stat"><strong>${exerciseCount}</strong><small>EXERCISES</small></div><div class="plan-stat"><strong>${plan.sessions.reduce((n,day)=>n+day.exercises.reduce((a,ex)=>a+ex.sets,0),0)}</strong><small>PLANNED SETS</small></div></div>`;
+  const exerciseCount=plan.sessions.reduce((sum,day)=>sum+day.exercises.length,0);summary.innerHTML=`<div class="plan-overview"><div><div class="panel-kicker">${plan.customTemplateId?'CUSTOM ROUTINE':'GENERATED '+dateLabel(plan.generatedAt).toUpperCase()}</div><h2>${escapeHtml(plan.name||GOAL_LABELS[plan.goal]||'Training')} split</h2><p>${plan.customTemplateId?'Built and saved on this device.':`${profileSummary(state.profile)} · ${plan.issues?.length?`${plan.issues.length} screening flag(s) applied`:'No issue flags selected'}`} · ${plan.progressionStyle||state.settings.progressionStyle||'balanced'} progression${plan.deloadApplied?' · LIGHTER WEEK APPLIED':''}</p></div><div class="plan-stat"><strong>${plan.sessions.length}</strong><small>DAYS / WEEK</small></div><div class="plan-stat"><strong>${exerciseCount}</strong><small>EXERCISES</small></div><div class="plan-stat"><strong>${plan.sessions.reduce((n,day)=>n+day.exercises.reduce((a,ex)=>a+ex.sets,0),0)}</strong><small>PLANNED SETS</small></div></div>`;
   $('#equipmentHint').textContent=EQUIPMENT_LABELS[plan.equipment]||'Custom equipment';days.innerHTML=plan.sessions.map((day,index)=>`<article class="panel routine-card"><div class="routine-card-top"><div><h3>${escapeHtml(day.name)}</h3><small>${escapeHtml(day.focus)} · ${day.exercises.length} movements</small></div><span class="day-tag">DAY ${index+1}</span></div>${day.exercises.map(ex=>`<div class="exercise-row"><div><strong>${escapeHtml(ex.name)}</strong><small>${escapeHtml(ex.muscle)}</small></div><div class="exercise-meta">${ex.sets} × ${ex.repsMin}–${ex.repsMax}</div></div>`).join('')}<button class="button button-secondary start-day" data-day-index="${index}">Start this session ↗</button></article>`).join('');
   renderSavedRoutines();
 }
@@ -256,9 +257,60 @@ function renderNutrition() {
   $('#bmrValue').textContent=fmt(values.bmr);$('#tdeeValue').textContent=fmt(values.tdee);$('#calorieTargetValue').textContent=fmt(values.calories);$('#proteinTargetValue').textContent=fmt(values.protein);$('#proteinRange').textContent=`${values.proteinLow}–${values.proteinHigh} g`;
   const direction=values.adjustment<0?'a modest deficit':values.adjustment>0?'a modest surplus':'near estimated maintenance';$('#nutritionGuidance').textContent=`Your ${GOAL_LABELS[state.profile.goal]?.toLowerCase()||'fitness'} target is estimated at ${fmt(values.calories)} kcal/day (${direction}). These calculations are estimates, not a prescription; adjust using trends, recovery and professional guidance where appropriate.`;
 }
+function todayKey(){const date=new Date();return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;}
+function mountSorenessInputs(){
+  const host=$('#sorenessGrid');if(!host||host.dataset.ready==='true')return;
+  host.innerHTML=RECOVERY_MUSCLES.map(muscle=>`<label class="soreness-row"><span>${muscle.label}</span><input type="range" min="0" max="10" step="1" value="0" name="soreness-${muscle.id}" data-soreness="${muscle.id}"><output data-soreness-value="${muscle.id}">0</output></label>`).join('');
+  host.dataset.ready='true';
+}
+function hydrateReadinessForm(){
+  mountSorenessInputs();
+  const today=state.progress.readinessChecks.find(item=>item.dayKey===todayKey());
+  const form=$('#readinessForm');if(!form)return;
+  if(today){form.elements.sleepHours.value=today.sleepHours;form.elements.energy.value=today.energy;form.elements.stress.value=today.stress;}
+  else {form.elements.sleepHours.value='7.5';form.elements.energy.value='3';form.elements.stress.value='3';}
+  RECOVERY_MUSCLES.forEach(muscle=>{
+    const input=form.querySelector(`[data-soreness="${muscle.id}"]`);const output=form.querySelector(`[data-soreness-value="${muscle.id}"]`);
+    const value=today?.soreness?.[muscle.id] ?? 0;input.value=String(value);output.value=String(value);
+  });
+}
+function renderRecovery(){
+  mountSorenessInputs();
+  const checks=[...state.progress.readinessChecks].sort((a,b)=>new Date(b.date)-new Date(a.date));
+  const today=checks.find(item=>item.dayKey===todayKey());
+  const summary=$('#readinessSummary');
+  const pain=recentPainFlag([...state.sessions.history,...(state.sessions.active?[state.sessions.active]:[])]);
+  if(today){
+    const report=calculateReadiness(today);
+    summary.innerHTML=`<div class="readiness-score-wrap"><div class="readiness-score"><strong>${report.score}</strong><span>/ 100</span></div><div class="readiness-status">${report.status}</div></div><div class="readiness-components"><div><span>Sleep</span><strong>${report.components.sleep}</strong></div><div><span>Energy</span><strong>${report.components.energy}</strong></div><div><span>Stress</span><strong>${report.components.stress}</strong></div><div><span>Soreness</span><strong>${report.components.soreness}</strong></div></div>${pain?'<div class="readiness-caution">A pain flag was logged in the last 72 hours. Do not use this score to override pain; stop or modify the movement and seek qualified guidance.</div>':''}`;
+  }else{
+    summary.innerHTML='<div class="empty-placeholder">No check-in saved today. Enter your sleep, energy, stress and soreness to build a personal trend.</div>'+(pain?'<div class="readiness-caution">A pain flag was logged in the last 72 hours. Do not use a readiness score to override pain.</div>':'');
+  }
+  $('#readinessHistory').innerHTML=checks.length?`<div class="readiness-history-title">RECENT CHECK-INS</div>${checks.slice(0,5).map(item=>{const score=calculateReadiness(item).score;return `<div class="readiness-history-row"><span>${dateLabel(item.date)}</span><strong>${score}/100</strong></div>`;}).join('')}`:'';
+  const heatmap=buildRecoveryHeatmap(state.sessions.history,checks);
+  $('#recoveryHeatmap').innerHTML=heatmap.map(item=>`<article class="recovery-muscle-card heat-${item.heatLevel}"><div class="recovery-muscle-top"><strong>${item.label}</strong><span class="heat-pill">${item.heatLevel==='quiet'?'QUIET':item.heatLevel.toUpperCase()}</span></div><div class="recovery-muscle-stats"><span>${item.sets7d} sets / 7d</span><span>${item.soreness===null?'Soreness —':`Soreness ${item.soreness}/10`}</span></div><small>${item.daysSinceLastTrained===null?'No logged session in 7 days':`Last trained ${item.daysSinceLastTrained===0?'today':`${item.daysSinceLastTrained}d ago`}`} · ${item.sorenessLabel}</small></article>`).join('');
+}
+function renderProgressionControls(){
+  const style=$('#progressionStyleSelect');if(!style)return;
+  style.value=state.settings.progressionStyle||'balanced';$('#effortCapSelect').value=String(state.settings.effortCap===7?7:8);
+  const queued=Boolean(state.settings.deloadNext);$('#deloadNextButton').textContent=queued?'Cancel lighter week':'Schedule lighter week';$('#deloadStatus').textContent=queued?'A lighter session is queued for the next generated plan.':'No lighter week scheduled.';
+  const fatigue=assessFatigueTrend(state.sessions.history);
+  $('#progressionGuidance').textContent=fatigue.message+(fatigue.repeatedHighEffort&&!queued?' You can schedule a lighter next plan above.':'');
+  $('#progressionGuidance').classList.toggle('progression-warning',fatigue.repeatedHighEffort||fatigue.painReported);
+}
+function saveReadinessCheckin(){
+  const form=$('#readinessForm');const data=new FormData(form);const soreness=Object.fromEntries(RECOVERY_MUSCLES.map(muscle=>[muscle.id,Number(data.get(`soreness-${muscle.id}`)||0)]));
+  const sleepHours=Number(data.get('sleepHours')),energy=Number(data.get('energy')),stress=Number(data.get('stress'));
+  if(!Number.isFinite(sleepHours)||sleepHours<0||sleepHours>12){toast('Enter sleep between 0 and 12 hours.',true);return;}
+  const now=new Date();const record={dayKey:todayKey(),date:now.toISOString(),sleepHours,energy,stress,soreness};
+  const index=state.progress.readinessChecks.findIndex(item=>item.dayKey===record.dayKey);
+  if(index>=0)state.progress.readinessChecks[index]=record;else state.progress.readinessChecks.push(record);
+  state.progress.readinessChecks=state.progress.readinessChecks.slice(-180);
+  persist();renderRecovery();toast('Readiness check-in saved locally.');
+}
 function renderProgress() {
   const logs=[...state.progress.weightLogs].sort((a,b)=>b.date.localeCompare(a.date));$('#weightLogList').innerHTML=logs.length?logs.slice(0,12).map(row=>{const measures=[['Waist',row.waist],['Chest',row.chest],['Arm',row.arm]].filter(([,value])=>Number(value)>0).map(([label,value])=>`${label} ${fmt(lengthToDisplay(value))} ${lengthUnit()}`).join(' · ');return `<div class="weight-log-item"><div><strong>${row.weight?`${fmt(weightToDisplay(row.weight))} ${weightUnit()}`:'Check-in'}</strong><small>${dateLabel(row.date)}${row.notes?` · ${escapeHtml(row.notes)}`:''}</small></div><span>${measures}</span></div>`;}).join(''):'<div class="empty-placeholder">No check-ins recorded yet.</div>';
-  renderPhotoGallery();drawWeightChart();renderAnalytics();
+  renderPhotoGallery();drawWeightChart();renderAnalytics();renderRecovery();renderProgressionControls();
 }
 function drawVolumeChart(weekly){
   const canvas=$('#volumeChart');if(!canvas)return;const rect=canvas.getBoundingClientRect();const ratio=window.devicePixelRatio||1;canvas.width=Math.max(1,Math.round(rect.width*ratio));canvas.height=Math.max(1,Math.round(170*ratio));const ctx=canvas.getContext('2d');ctx.setTransform(ratio,0,0,ratio,0,0);const width=rect.width,height=170;ctx.clearRect(0,0,width,height);
@@ -302,17 +354,22 @@ function updateRestLabel(){const minutes=String(Math.floor(restSeconds/60)).padS
 function stopRest(){if(restInterval)clearInterval(restInterval);restInterval=null;}
 function notifyRestComplete(){$('#restTimerLabel').textContent='READY';try{if('vibrate'in navigator)navigator.vibrate([150,80,150]);const AudioCtx=window.AudioContext||window.webkitAudioContext;if(AudioCtx){const audio=new AudioCtx();const oscillator=audio.createOscillator();const gain=audio.createGain();oscillator.connect(gain);gain.connect(audio.destination);oscillator.frequency.value=660;gain.gain.value=.035;oscillator.start();oscillator.stop(audio.currentTime+.18);}}catch{}toast('Rest complete. Next set when ready.');}
 function exportJson(){return getPhotos().then(async photos=>{const photoData=await Promise.all(photos.map(async photo=>({id:photo.id,createdAt:photo.createdAt,note:photo.note,dataUrl:await blobToDataUrl(photo.blob)})));const backup={app:'Fitness',version:APP_VERSION,exportedAt:new Date().toISOString(),state,photos:photoData};const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=`fitness-backup-${isoDay(new Date())}.json`;a.click();URL.revokeObjectURL(url);$('#backupStatus').textContent='Backup downloaded. Keep the JSON file somewhere private.';});}
-async function importJson(file){const data=JSON.parse(await file.text());if(data.app!=='Fitness'||!data.state?.profile||!data.state?.sessions)throw new Error('This file is not a valid Fitness backup.');if(!confirm('Import this backup and replace the current data on this device?'))return;const incoming=data.state;state={profile:{...structuredClone(DEFAULT_STATE.profile),...incoming.profile,issues:Array.isArray(incoming.profile.issues)?incoming.profile.issues:[]},routines:incoming.routines??null,sessions:{...structuredClone(DEFAULT_STATE.sessions),...incoming.sessions,history:Array.isArray(incoming.sessions.history)?incoming.sessions.history:[]},progress:{...structuredClone(DEFAULT_STATE.progress),...incoming.progress,weightLogs:Array.isArray(incoming.progress?.weightLogs)?incoming.progress.weightLogs:[],measurements:Array.isArray(incoming.progress?.measurements)?incoming.progress.measurements:[]},settings:{...structuredClone(DEFAULT_STATE.settings),...incoming.settings,unit:incoming.settings?.unit==='lb'?'lb':'kg'}};persist();await clearPhotos();for(const photo of (Array.isArray(data.photos)?data.photos:[])){if(photo.dataUrl)await savePhoto({id:photo.id||crypto.randomUUID(),createdAt:photo.createdAt||new Date().toISOString(),note:String(photo.note||''),blob:dataUrlToBlob(photo.dataUrl)});}hydrateProfileForm();updateSidebarProfile();refreshExercisePicker();renderOverview();renderNutrition();renderPlan();renderProgress();navigate('overview');$('#backupStatus').textContent='Backup restored successfully.';toast('Backup restored on this device.');}
-async function resetAll(){if(!confirm('Permanently delete this app\'s saved data and progress photos from this browser? Export a backup first if needed.'))return;clearState();await clearPhotos();state=structuredClone(DEFAULT_STATE);persist();routineDraftDays=[];routineDraftExercises=[];editingRoutineId=null;hydrateProfileForm();updateSidebarProfile();refreshExercisePicker();renderDraftBuilder();renderOverview();renderPlan();renderNutrition();renderProgress();navigate('overview');$('#backupStatus').textContent='Local data reset completed.';toast('Local workspace reset.');}
+async function importJson(file){const data=JSON.parse(await file.text());if(data.app!=='Fitness'||!data.state?.profile||!data.state?.sessions)throw new Error('This file is not a valid Fitness backup.');if(!confirm('Import this backup and replace the current data on this device?'))return;const incoming=data.state;state={profile:{...structuredClone(DEFAULT_STATE.profile),...incoming.profile,issues:Array.isArray(incoming.profile.issues)?incoming.profile.issues:[]},routines:incoming.routines??null,sessions:{...structuredClone(DEFAULT_STATE.sessions),...incoming.sessions,history:Array.isArray(incoming.sessions.history)?incoming.sessions.history:[]},progress:{...structuredClone(DEFAULT_STATE.progress),...incoming.progress,weightLogs:Array.isArray(incoming.progress?.weightLogs)?incoming.progress.weightLogs:[],measurements:Array.isArray(incoming.progress?.measurements)?incoming.progress.measurements:[],readinessChecks:Array.isArray(incoming.progress?.readinessChecks)?incoming.progress.readinessChecks:[]},settings:{...structuredClone(DEFAULT_STATE.settings),...incoming.settings,unit:incoming.settings?.unit==='lb'?'lb':'kg',progressionStyle:['balanced','hypertrophy','conservative'].includes(incoming.settings?.progressionStyle)?incoming.settings.progressionStyle:'balanced',effortCap:Number(incoming.settings?.effortCap)===7?7:8,deloadNext:Boolean(incoming.settings?.deloadNext)}};persist();await clearPhotos();for(const photo of (Array.isArray(data.photos)?data.photos:[])){if(photo.dataUrl)await savePhoto({id:photo.id||crypto.randomUUID(),createdAt:photo.createdAt||new Date().toISOString(),note:String(photo.note||''),blob:dataUrlToBlob(photo.dataUrl)});}hydrateProfileForm();updateSidebarProfile();refreshExercisePicker();hydrateReadinessForm();renderOverview();renderNutrition();renderPlan();renderProgress();navigate('overview');$('#backupStatus').textContent='Backup restored successfully.';toast('Backup restored on this device.');}
+async function resetAll(){if(!confirm('Permanently delete this app\'s saved data and progress photos from this browser? Export a backup first if needed.'))return;clearState();await clearPhotos();state=structuredClone(DEFAULT_STATE);persist();routineDraftDays=[];routineDraftExercises=[];editingRoutineId=null;hydrateProfileForm();updateSidebarProfile();refreshExercisePicker();renderDraftBuilder();hydrateReadinessForm();renderProgressionControls();renderOverview();renderPlan();renderNutrition();renderProgress();navigate('overview');$('#backupStatus').textContent='Local data reset completed.';toast('Local workspace reset.');}
 
 function bindEvents(){
   $('#navList').addEventListener('click',event=>{const button=event.target.closest('[data-view]');if(button)navigate(button.dataset.view);});
   document.addEventListener('click',event=>{const nav=event.target.closest('[data-view]');if(nav&&!nav.closest('#navList'))navigate(nav.dataset.view);const start=event.target.closest('.start-day');if(start){const day=state.routines?.sessions?.[Number(start.dataset.dayIndex)];if(day)startWorkout(day);}const log=event.target.closest('[data-action="log-set"]');if(log)logSet(Number(log.dataset.exercise),log);});
+  $('#readinessForm').addEventListener('submit',event=>{event.preventDefault();saveReadinessCheckin();});
+  $('#sorenessGrid').addEventListener('input',event=>{const id=event.target.dataset.soreness;if(id)$('#sorenessGrid').querySelector(`[data-soreness-value="${id}"]`).value=event.target.value;});
+  $('#progressionStyleSelect').addEventListener('change',event=>{state.settings.progressionStyle=event.target.value;persist();renderProgressionControls();toast('Progression preference saved.');});
+  $('#effortCapSelect').addEventListener('change',event=>{state.settings.effortCap=Number(event.target.value)===7?7:8;persist();renderProgressionControls();toast('Effort cap saved.');});
+  $('#deloadNextButton').addEventListener('click',()=>{state.settings.deloadNext=!state.settings.deloadNext;persist();renderProgressionControls();toast(state.settings.deloadNext?'A lighter next plan is scheduled.':'Lighter week schedule cancelled.');});
   $('#profileForm').addEventListener('change',event=>{if(event.target.id==='unitSystemSelect'){changeUnitSystem(event.target.value);return;}readProfileForm();refreshExercisePicker();});$('#profileForm').addEventListener('input',event=>{if(event.target.matches('input[type="number"]'))readProfileForm();});
   $('#customBuilderPanel')?.addEventListener('click',handleRoutineBuilderClick);
   $('#customBuilderPanel')?.addEventListener('change',handleRoutineBuilderChange);
   $('#exerciseHistorySelect')?.addEventListener('change',renderExerciseHistory);
-  const generate=async()=>{if(state.profile.issues.includes('cardio'))toast('Cardiovascular restriction is flagged. Follow clinician guidance before selecting training intensity.',true);const templates=savedCustomRoutines();const plan=await progressTask('Adapting exercise selection and progression…',()=>generateRoutine(state.profile,state.sessions));state.routines={...plan,customTemplates:templates};persist();renderPlan();renderOverview();toast('Training plan recalculated from your profile and recent logs.');navigate('plan');};
+  const generate=async()=>{if(state.profile.issues.includes('cardio'))toast('Cardiovascular restriction is flagged. Follow clinician guidance before selecting training intensity.',true);const templates=savedCustomRoutines();const plan=await progressTask('Adapting exercise selection and progression…',()=>generateRoutine(state.profile,state.sessions,state.settings));state.settings.deloadNext=false;state.routines={...plan,customTemplates:templates};persist();renderProgressionControls();renderPlan();renderOverview();toast('Training plan recalculated from your profile and recent logs.');navigate('plan');};
   $('#generatePlanBtn').addEventListener('click',generate);$('#generateRoutineBtn').addEventListener('click',generate);$('#startWorkoutBtn').addEventListener('click',()=>state.sessions.active?navigate('workout'):startWorkout(state.routines?.sessions?.[0]));
   $('#finishWorkoutBtn')?.addEventListener('click',finishWorkout);$('#cancelWorkoutBtn')?.addEventListener('click',cancelWorkout);
   $('#workoutContent').addEventListener('click',event=>{if(event.target.id==='finishWorkoutBtn')finishWorkout();if(event.target.id==='cancelWorkoutBtn')cancelWorkout();});
@@ -333,7 +390,7 @@ function bindEvents(){
 
 function initialize(){
   $('#currentDateLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}).toUpperCase();
-  hydrateProfileForm();updateSidebarProfile();refreshExercisePicker();renderDraftBuilder();renderOverview();renderPlan();renderNutrition();renderProgress();bindEvents();
+  hydrateProfileForm();updateSidebarProfile();refreshExercisePicker();renderDraftBuilder();hydrateReadinessForm();renderProgressionControls();renderOverview();renderPlan();renderNutrition();renderProgress();bindEvents();
   // Recovery after a refresh: an active workout remains available on this device.
   if(state.sessions.active)$('#activeWorkoutDot').hidden=false;
 }

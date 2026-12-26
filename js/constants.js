@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.0.3';
+export const APP_VERSION = '0.0.4';
 export const STORAGE_KEYS = Object.freeze({
   schema: 'fitness.v1.schema',
   profile: 'fitness.v1.profile',
@@ -11,8 +11,8 @@ export const DEFAULT_STATE = Object.freeze({
   profile: { age: 28, sex: 'male', heightCm: 175, weightKg: 80, targetWeightKg: 75, activity: 1.55, goal: 'hypertrophy', experience: 'beginner', equipment: 'gym', days: 4, issues: [] },
   routines: null,
   sessions: { active: null, history: [] },
-  progress: { weightLogs: [], measurements: [] },
-  settings: { unit: 'kg', restSeconds: 90 }
+  progress: { weightLogs: [], measurements: [], readinessChecks: [] },
+  settings: { unit: 'kg', restSeconds: 90, progressionStyle: 'balanced', effortCap: 8, deloadNext: false }
 });
 export const ISSUE_LABELS = Object.freeze({ lower_back:'Lower back', shoulder:'Shoulders / rotator cuff', knee:'Knees', wrist:'Wrists', elbow:'Elbows', neck:'Neck', cardio:'Blood pressure / cardio limits' });
 export const GOAL_LABELS = Object.freeze({ hypertrophy:'Hypertrophy / Bodybuilding', strength:'Strength', fatloss:'Fat loss / Conditioning', recomp:'Recomposition', general:'General fitness' });

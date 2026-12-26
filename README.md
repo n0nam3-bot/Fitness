@@ -1,6 +1,6 @@
-# Fitness v0.0.3
+# Fitness v0.0.4
 
-A free, browser-only strength-training and fitness tracker for GitHub Pages. It uses vanilla HTML, CSS and JavaScript, has no API keys, analytics, server, build step or runtime dependencies, and stores personal data on the device.
+A free, browser-only strength-training and fitness tracker for GitHub Pages. It uses vanilla HTML, CSS and JavaScript, has no API keys, third-party analytics, server, build step or runtime dependencies, and stores personal data on the device.
 
 ## Units
 
@@ -29,9 +29,16 @@ The Progress page calculates weekly working-set trends, 30-day session and workl
 
 The Training Plan page includes a multi-day custom routine builder. Add screened movements, set and rep targets, rest periods, reorder days and exercises, and save multiple templates locally. Choose **Use** on a saved template to make it the active plan. Custom templates are stored with the existing routines record and are included in JSON backups.
 
+
+## Recovery and progression
+
+The Progress screen includes a daily self-report for sleep, energy, stress and muscle soreness, plus a ten-part workload / soreness heatmap based on logged sessions. These are journal and training-load summaries only; they do not measure physiological recovery or provide medical clearance. Recent pain flags are shown separately.
+
+The Training Plan screen lets you select balanced, hypertrophy or conservative progression and an RPE cap of 7 or 8. Weight increases require two successful logged sessions. Repeated high effort can suggest a lighter approach, while a one-time deload is always user-scheduled. The engine does not use the readiness score to increase loads.
+
 ## Privacy and data
 
-Profile, plans, workouts, measurements and settings are saved in this browser's `localStorage`. Progress photos are compressed in-browser and stored in IndexedDB. They are not uploaded. Clearing browser site data removes this information, so use **Data & backup → Export backup** regularly. A JSON backup is a sensitive file; store it privately.
+Profile, plans, workouts, measurements, daily readiness check-ins and settings are saved in this browser's `localStorage`. Progress photos are compressed in-browser and stored in IndexedDB. They are not uploaded. Clearing browser site data removes this information, so use **Data & backup → Export backup** regularly. A JSON backup is a sensitive file; store it privately.
 
 Weight is stored internally in kilograms and height/body measurements in centimeters regardless of the selected display units. Conversion happens at the interface boundary. Switching units does not change stored training history or energy calculations.
 
