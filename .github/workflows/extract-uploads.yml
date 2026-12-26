@@ -2,18 +2,18 @@ name: Extract Fitness ZIP uploads
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
-      - '*.zip'
-      - '**/*.zip'
+      - "*.zip"
+      - "**/*.zip"
+      - ".github/workflows/extract-uploads.yml"
+  workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: fitness-zip-upload-${{ github.ref 
-}}
+  group: fitness-zip-upload-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -28,109 +28,103 @@ jobs:
 
       - name: Set up Node.js 24
         uses: actions/setup-node@v5
-        
-with:
+        with:
           node-version: 24
 
       - name: Extract ZIP from the correct location
         id: extract
         shell: bash
         run: |
-          python3 - <<'PY'
+          python3 - <<'PYTHON'
           import os
           import shutil
           import stat
           import zipfile
           from pathlib import Path, PurePosixPath
 
-          root = 
-Path.cwd().resolve()
-          uploads = root / 'uploads'
-
-          # Bootstrap rule:
-          # - Before uploads/ exists, accept one ZIP from the repository root.
-          # - Once uploads/ exists, ONLY inspect uploads/; never fall back to root.
+          root = Path.cwd().resolve()
+          uploads = root / "uploads"
           source_dir = uploads if uploads.is_dir() else root
-          candidates = sorted(
-              (p for p in source_dir.iterdir() if p.is_file() and p.suffix.lower() == '.zip'),
-              key=lambda p: 
-p.name.lower()
+          archives = sorted(
+              (item for item in source_dir.iterdir()
+               if item.is_file() and item.suffix.lower() == ".zip"),
+              key=lambda item: item.name.lower()
           )
 
-          if not candidates:
-              print(f'No ZIP found in {source_dir.relative_to(root) if source_dir != root else "."}; nothing to do.')
-              with open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:
-                  out.write('has_upload=false\n')
+          if not archives:
+              location = "uploads/" if uploads.is_dir() else "repository root"
+              print(f"No ZIP found in {location}; nothing to process.")
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                  output.write("has_upload=false\n")
               raise SystemExit(0)
 
-          if len(candidates) != 1:
-              names = ', '.join(p.name 
-for p in candidates)
-              raise SystemExit(f'Expected exactly one ZIP in {source_dir}; found {len(candidates)}: {names}. Upload one archive per commit.')
+          if len(archives) != 1:
+              names = ", ".join(item.name for item in archives)
+              raise SystemExit(
+                  f"Expected exactly one ZIP in {source_dir}; found {len(archives)}: {names}. "
+                  "Upload one ZIP per commit."
+              )
 
-          archive = candidates[0]
-          print(f'Processing {archive.relative_to(root)}')
+          archive = archives[0]
+          print(f"Processing {archive.relative_to(root)}")
 
-          with zipfile.ZipFile(archive, 'r') as zf:
-              for member in zf.infolist():
-                  raw = 
-member.filename.replace('\\', '/')
-                  rel = PurePosixPath(raw)
-                  if not raw or rel.is_absolute() or '..' in rel.parts or any(part in ('', '.') for part in rel.parts):
-                      raise SystemExit(f'Unsafe ZIP path rejected: {member.filename!r}')
-                  if rel.parts[0].endswith(':') or any(part == '.git' for part in rel.parts):
-                      raise SystemExit(f'Protected ZIP path rejected: 
-{member.filename!r}')
-                  mode = (member.external_attr >> 16) & 0o170000
-                  if mode == stat.S_IFLNK:
-                      raise SystemExit(f'Symbolic links are not allowed in ZIP uploads: {member.filename!r}')
-
-                  target = (root / Path(*rel.parts)).resolve()
-                  if target != root and root not in target.parents:
-                      raise SystemExit(f'ZIP path escapes 
-repository: {member.filename!r}')
-
-                  if member.is_dir():
-                      target.mkdir(parents=True, exist_ok=True)
+          with zipfile.ZipFile(archive, "r") as bundle:
+              for entry in bundle.infolist():
+                  name = entry.filename.replace(chr(92), "/")
+                  relative = PurePosixPath(name)
+                  if not name or relative.is_absolute() or ".." in relative.parts or not relative.parts:
+                      raise SystemExit(f"Unsafe ZIP path rejected: {entry.filename!r}")
+                  if any(part == ".git" for part in relative.parts):
+                      raise SystemExit(f"Protected ZIP path rejected: {entry.filename!r}")
+                  # Keep the already-running bootstrap workflow during the first
+                  # root-level import. Later uploads/ archives may update it.
+                  if source_dir == root and relative.as_posix() == ".github/workflows/extract-uploads.yml":
+                      print("Preserving the active bootstrap workflow during first import.")
                       continue
-                  target.parent.mkdir(parents=True, exist_ok=True)
-                  with zf.open(member, 'r') as src, target.open('wb') as dst:
-                      shutil.copyfileobj(src, dst)
+                  mode = (entry.external_attr >> 16) & 0o170000
+                  if mode == stat.S_IFLNK:
+                      raise SystemExit(f"ZIP symbolic links are not allowed: {entry.filename!r}")
 
-          # Read the delete list from the newly extracted HANDOFF.md.
-          handoff = root / 'HANDOFF.md'
+                  destination = (root / Path(*relative.parts)).resolve()
+                  if destination != root and root not in destination.parents:
+                      raise SystemExit(f"ZIP path escapes repository: {entry.filename!r}")
+                  if entry.is_dir() or name.endswith("/"):
+                      destination.mkdir(parents=True, exist_ok=True)
+                  else:
+                      destination.parent.mkdir(parents=True, exist_ok=True)
+                      with bundle.open(entry, "r") as source_file, destination.open("wb") as destination_file:
+                          shutil.copyfileobj(source_file, destination_file)
+
+          handoff = root / "HANDOFF.md"
           delete_targets = []
           if handoff.is_file():
-              lines = handoff.read_text(encoding='utf-8').splitlines()
-              in_section = False
-              for line in lines:
-                  stripped = line.strip()
-                  if stripped == '## FILES TO DELETE':
-                      in_section = 
-True
+              in_delete_section = False
+              for line in handoff.read_text(encoding="utf-8").splitlines():
+                  value = line.strip()
+                  if value == "## FILES TO DELETE":
+                      in_delete_section = True
                       continue
-                  if in_section and stripped.startswith('## '):
+                  if in_delete_section and value.startswith("## "):
                       break
-                  if not in_section or not stripped or stripped.startswith('<!--') or stripped.startswith('-->'):
+                  if not in_delete_section or not value or value.startswith("<!--") or value.startswith("-->"):
                       continue
-                  if stripped.startswith(('-', '*')):
-                      stripped = stripped[1:].strip()
-                  if len(stripped) >= 2 and stripped[0] == '`' and stripped[-1] == 
-'`':
-                      stripped = stripped[1:-1].strip()
-                  if not stripped or stripped.startswith('#'):
+                  if value.startswith(("-", "*")):
+                      value = value[1:].strip()
+                  if value.startswith(chr(96)) and value.endswith(chr(96)):
+                      value = value[1:-1].strip()
+                  if not value or value.startswith("#"):
                       continue
-                  rel = PurePosixPath(stripped.replace('\\', '/'))
-                  if rel.is_absolute() or '..' in rel.parts or not rel.parts or any(part in ('', '.') for part in rel.parts):
-                      raise SystemExit(f'Unsafe deletion path rejected: {stripped!r}')
-                  if any(part == '.git' 
-for part in rel.parts) or stripped == '.github/workflows/extract-uploads.yml' or rel.parts[0] == 'uploads':
-                      raise SystemExit(f'Protected path cannot be deleted: {stripped!r}')
-                  target = (root / Path(*rel.parts)).resolve()
+                  relative = PurePosixPath(value.replace(chr(92), "/"))
+                  if relative.is_absolute() or ".." in relative.parts or not relative.parts:
+                      raise SystemExit(f"Unsafe deletion path rejected: {value!r}")
+                  if any(part == ".git" for part in relative.parts):
+                      raise SystemExit(f"Protected deletion path rejected: {value!r}")
+                  if relative.parts[0] == "uploads" or value == ".github/workflows/extract-uploads.yml":
+                      raise SystemExit(f"Protected deletion path rejected: {value!r}")
+                  target = (root / Path(*relative.parts)).resolve()
                   if target == root or root not in target.parents:
-                      raise SystemExit(f'Deletion path escapes repository: {stripped!r}')
-                  
-delete_targets.append(target)
+                      raise SystemExit(f"Deletion path escapes repository: {value!r}")
+                  delete_targets.append(target)
 
           for target in delete_targets:
               if target.is_symlink() or target.is_file():
@@ -140,16 +134,14 @@ delete_targets.append(target)
 
           processed_name = archive.name
           archive.unlink(missing_ok=True)
-          with 
-open(os.environ['GITHUB_OUTPUT'], 'a', encoding='utf-8') as out:
-              out.write('has_upload=true\n')
-              out.write(f'upload_name={processed_name}\n')
-          print(f'Extracted {processed_name}; processed {len(delete_targets)} deletion path(s).')
-          PY
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+              output.write("has_upload=true\n")
+              output.write(f"upload_name={processed_name}\n")
+          print(f"Extracted {processed_name}; applied {len(delete_targets)} deletion entry/entries.")
+          PYTHON
 
       - name: Run zero-dependency repository audit
-        if: 
-steps.extract.outputs.has_upload == 'true'
+        if: steps.extract.outputs.has_upload == 'true'
         run: node tests/audit.js
 
       - name: Commit extracted project
@@ -157,8 +149,7 @@ steps.extract.outputs.has_upload == 'true'
         shell: bash
         run: |
           git config user.name "github-actions[bot]"
-          git config user.email 
-"41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -A
           if git diff --cached --quiet; then
             echo "The upload produced no repository changes."
