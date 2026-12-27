@@ -119,13 +119,14 @@
 - [x] **v0.12.0: Easy logging**
   - [x] One row per set, timer only while resting, screen awake, finish summary.
 
+- [x] **v0.13.0: Easy start**
+  - [x] Quick setup, four phone tabs, one Start button, plan before settings, no placeholder body data.
+
 ## Planned Enhancements
 
 - [ ] **v0.10.1: Demonstrations, batch 2**
   - [ ] Fuller figures and a correct animation for every exercise.
   - [ ] Flyes and side planks.
-- [ ] **v0.13.0: Easy start**
-  - [ ] Three-question setup, four tabs, one Start button, plan before settings, no placeholder body data.
 - [ ] **v0.14.0: Reasons to return**
   - [ ] Weekly streak, records page, strength charts, monthly summary.
   - [ ] Calendar reminder file, import from Strong or Hevy.

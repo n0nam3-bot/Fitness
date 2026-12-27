@@ -197,3 +197,16 @@ input[type=checkbox]{accent-color:var(--crimson)}
 .set-list .set-line.set-line-done{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .set-list .set-line-done .set-done{flex:1;min-width:150px}
 .set-list .set-line-done .button{width:auto;min-height:44px;margin:0;padding:0 10px;background:none;text-decoration:underline;font-size:13px}
+/* v0.13.0 easy start */
+#generatePlanBtn,#startGuide,.nav-item[data-more]{display:none!important}
+.setup{display:grid;gap:12px}
+.setup label{display:grid;gap:4px}
+.setup select{min-height:48px;width:100%;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel-2);color:var(--text)}
+.setup .button{min-height:48px}
+.link-button{background:none;border:0;padding:8px 0;color:inherit;font:inherit;text-decoration:underline}
+@media(max-width:760px){
+  .nav-list{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:1fr}
+  .nav-item[data-view="profile"],.nav-item[data-view="workout"],.nav-item[data-view="nutrition"],.nav-item[data-view="tools"],.nav-item[data-view="backup"]{display:none!important}
+  body.training .nav-item[data-view="workout"]{display:flex!important}
+  .nav-item[data-more]{display:flex!important}
+}

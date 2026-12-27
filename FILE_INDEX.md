@@ -36,6 +36,7 @@ Fitness/
 │   ├── records.js
 │   ├── recovery.js
 │   ├── schedule.js
+│   ├── setup.js
 │   ├── storage.js
 │   ├── theme.js
 │   └── units.js
@@ -91,3 +92,4 @@ Fitness/
 | `js/coach.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/coach.js |
 | `tests/guides.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/tests/guides.js |
 | `tests/boot.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/tests/boot.js |
+| `js/setup.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/setup.js |

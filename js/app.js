@@ -7,6 +7,7 @@ import { applyTheme, bindThemeControls } from './theme.js';
 import './guides.js';
 import './directory.js';
 import './programs.js';
+import { openSetup } from './setup.js';
 import { registerCustomExercises } from './engine.js';
 import { coachPanel, blockWeek, lighten } from './coach.js';
 import { lastSets, bestSet, isRecord, sessionSummary } from './records.js';
@@ -156,15 +157,19 @@ document.addEventListener('click',event=>{
   if(action==='start')state.routines.block={startedAt:new Date().toISOString()};else delete state.routines.block;
   persist();renderOverview();
 });
+function bodyKnown(){
+  const example=DEFAULT_STATE.profile,p=state.profile;
+  return Boolean(state.settings.bodyConfirmed||state.progress.weightLogs.length||['age','heightCm','weightKg','targetWeightKg'].some(key=>Math.abs(Number(p[key])-example[key])>0.5));
+}
 function renderOverview() {
   $('#coachPanel').innerHTML=coachPanel(state);
-  const p=state.profile;$('#overviewCurrentWeight').textContent=p.weightKg?`${fmt(weightToDisplay(p.weightKg))} ${weightUnit()}`:'n/a';$('#overviewTargetWeight').textContent=p.targetWeightKg?`${fmt(weightToDisplay(p.targetWeightKg))} ${weightUnit()}`:'n/a';
+  const p=state.profile;$('#overviewCurrentWeight').textContent=bodyKnown()&&p.weightKg?`${fmt(weightToDisplay(p.weightKg))} ${weightUnit()}`:'Not set';$('#overviewTargetWeight').textContent=bodyKnown()&&p.targetWeightKg?`${fmt(weightToDisplay(p.targetWeightKg))} ${weightUnit()}`:'Not set';
   const since=Date.now()-7*86400000;const recent=state.sessions.history.filter(session=>new Date(session.finishedAt||session.startedAt).getTime()>=since);
   const volume=recent.reduce((sum,session)=>sum+session.exercises.reduce((inner,ex)=>inner+ex.logs.filter(log=>log.kind!=='warmup').length,0),0);$('#overviewVolume').innerHTML=`${volume} <small>sets</small>`;
   $('#overviewStreak').innerHTML=`${calculateStreak()} <small>days</small>`;
   $('#startGuide').hidden=state.sessions.history.length>0;$('#startGuide').dataset.step=state.routines?.sessions?.length?3:1;
   const next=state.routines?.sessions?.[0];$('#nextWorkoutName').textContent=state.sessions.active?`${state.sessions.active.routineName} in progress`:next?.name||'Build your first plan';$('#nextWorkoutMeta').textContent=state.sessions.active?'Your active session is saved on this device.':next?`${next.exercises.length} exercises · ${profileSummary(p)}`:'Set your goal and equipment to create a tailored routine.';
-  $('#startWorkoutBtn').textContent=state.sessions.active?'Resume workout':'Start workout';$('#activeWorkoutDot').hidden=!state.sessions.active;
+  $('#startWorkoutBtn').textContent=state.sessions.active?'Resume workout':next?'Start workout':'Set up my plan';document.body.classList.toggle('training',Boolean(state.sessions.active));$('#activeWorkoutDot').hidden=!state.sessions.active;
   renderWeekly();drawWeightChart();
 }
 function calculateStreak() {
@@ -376,7 +381,7 @@ function renderNutritionInputs(){$('#proteinPerKg').value=state.settings.energy?
 function renderNutrition() {renderNutritionInputs();
   const values=calculateEnergy(state.profile,state.settings.energy);if(!values){['bmrValue','tdeeValue','calorieTargetValue','proteinTargetValue','proteinRange'].forEach(id=>$('#'+id).textContent='n/a');return;}
   $('#bmrValue').textContent=fmt(values.bmr);$('#tdeeValue').textContent=fmt(values.tdee);$('#calorieTargetValue').textContent=fmt(values.calories);$('#proteinTargetValue').textContent=fmt(values.protein);$('#proteinRange').textContent=`${values.proteinLow}–${values.proteinHigh} g`;
-  const direction=values.adjustment<0?'a modest deficit':values.adjustment>0?'a modest surplus':'near estimated maintenance';$('#nutritionGuidance').textContent=`Your ${GOAL_LABELS[state.profile.goal]?.toLowerCase()||'fitness'} target is estimated at ${fmt(values.calories)} kcal/day (${direction}). These calculations are estimates, not a prescription; adjust using trends, recovery and professional guidance where appropriate.`;
+  const direction=values.adjustment<0?'a modest deficit':values.adjustment>0?'a modest surplus':'near estimated maintenance';$('#nutritionGuidance').textContent=`Your ${GOAL_LABELS[state.profile.goal]?.toLowerCase()||'fitness'} target is estimated at ${fmt(values.calories)} kcal/day (${direction}). These calculations are estimates, not a prescription; adjust using trends, recovery and professional guidance where appropriate.`;if(!bodyKnown())$('#nutritionGuidance').textContent='These are example numbers. Add your own age, height and weight in Profile.';
 }
 function todayKey(){const date=new Date();return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;}
 function mountSorenessInputs(){
@@ -505,14 +510,14 @@ function bindEvents(){
   $('#progressionStyleSelect').addEventListener('change',event=>{state.settings.progressionStyle=event.target.value;persist();renderProgressionControls();toast('Progression preference saved.');});
   $('#effortCapSelect').addEventListener('change',event=>{state.settings.effortCap=Number(event.target.value)===7?7:8;persist();renderProgressionControls();toast('Effort cap saved.');});
   $('#deloadNextButton').addEventListener('click',()=>{state.settings.deloadNext=!state.settings.deloadNext;persist();renderProgressionControls();toast(state.settings.deloadNext?'A lighter next plan is scheduled.':'Lighter week schedule cancelled.');});
-  $('#profileForm').addEventListener('change',event=>{if(event.target.id==='unitSystemSelect'){changeUnitSystem(event.target.value);return;}readProfileForm();if(event.target.name==='equipment'){state.profile.equipmentInventory=[...(EQUIPMENT_PRESETS[state.profile.equipment]||EQUIPMENT_PRESETS.gym)];persist();hydrateProfileForm();}refreshExercisePicker();renderDraftBuilder();if(currentView==='plan')renderPlan();});$('#profileForm').addEventListener('input',event=>{if(event.target.matches('input[type="number"]'))readProfileForm();});
+  $('#profileForm').addEventListener('change',event=>{if(event.target.id==='unitSystemSelect'){changeUnitSystem(event.target.value);return;}readProfileForm();if(['age','height','heightCm','weightKg','targetWeightKg'].includes(event.target.name))state.settings.bodyConfirmed=true;if(event.target.name==='equipment'){state.profile.equipmentInventory=[...(EQUIPMENT_PRESETS[state.profile.equipment]||EQUIPMENT_PRESETS.gym)];persist();hydrateProfileForm();}refreshExercisePicker();renderDraftBuilder();if(currentView==='plan')renderPlan();});$('#profileForm').addEventListener('input',event=>{if(event.target.matches('input[type="number"]'))readProfileForm();});
   $('#customBuilderPanel')?.addEventListener('click',handleRoutineBuilderClick);
   $('#customBuilderPanel')?.addEventListener('change',handleRoutineBuilderChange);
   $('#routineDays')?.addEventListener('change',event=>{const target=event.target;if(target.matches('[data-plan-substitute]'))applyPlanExerciseChange(target);else if(target.matches('[data-plan-warmup]'))applyPlanSetOptions(target,'planWarmup');else if(target.matches('[data-plan-superset]'))applyPlanSetOptions(target,'planSuperset');});
   $('#saveWeeklyScheduleBtn')?.addEventListener('click',saveWeeklySchedule);
   $('#exerciseHistorySelect')?.addEventListener('change',renderExerciseHistory);
   const generate=async()=>{if(!state.profile.equipmentInventory?.length){toast('Select at least one available item in My profile. Bodyweight / floor space is valid equipment.',true);navigate('profile');return;}if(!getExerciseLibrary(state.profile).length){toast('No movements match your current equipment and issue filters. Review them in My profile.',true);navigate('profile');return;}if(state.profile.issues.includes('cardio'))toast('Cardiovascular restriction is flagged. Follow clinician guidance before selecting training intensity.',true);const templates=savedCustomRoutines();const plan=await progressTask('Adapting exercise selection and progression…',()=>generateRoutine(state.profile,state.sessions,state.settings));state.settings.deloadNext=false;state.routines={...plan,customTemplates:templates,weekSchedule:null};persist();renderProgressionControls();renderPlan();renderOverview();toast('Training plan recalculated from your profile and recent logs.');navigate('plan');};
-  $('#generatePlanBtn').addEventListener('click',generate);$('#generateRoutineBtn').addEventListener('click',generate);$('#startWorkoutBtn').addEventListener('click',()=>state.sessions.active?navigate('workout'):startWorkout(state.routines?.sessions?.[0]?{...state.routines.sessions[0],dayIndex:0}:null));
+  $('#generatePlanBtn').addEventListener('click',generate);$('#generateRoutineBtn').addEventListener('click',generate);$('#startWorkoutBtn').addEventListener('click',()=>state.sessions.active?navigate('workout'):!state.routines?.sessions?.length?openSetup():startWorkout(state.routines?.sessions?.[0]?{...state.routines.sessions[0],dayIndex:0}:null));
   $('#finishWorkoutBtn')?.addEventListener('click',finishWorkout);$('#cancelWorkoutBtn')?.addEventListener('click',cancelWorkout);
   $('#workoutContent').addEventListener('click',event=>{if(event.target.id==='finishWorkoutBtn')finishWorkout();if(event.target.id==='cancelWorkoutBtn')cancelWorkout();});
   $('#startRestBtn').addEventListener('click',()=>startRest(clampRest(state.settings.restSeconds)));$('#skipRestBtn').addEventListener('click',()=>{stopRest();restSeconds=0;updateRestLabel();});
