@@ -122,14 +122,16 @@
 - [x] **v0.13.0: Easy start**
   - [x] Quick setup, four phone tabs, one Start button, plan before settings, no placeholder body data.
 
+- [x] **v0.14.0: Streak, records, more exercises**
+  - [x] Weekly streak, records list, gym and home variations.
+
 ## Planned Enhancements
 
 - [ ] **v0.10.1: Demonstrations, batch 2**
   - [ ] Fuller figures and a correct animation for every exercise.
   - [ ] Flyes and side planks.
-- [ ] **v0.14.0: Reasons to return**
-  - [ ] Weekly streak, records page, strength charts, monthly summary.
-  - [ ] Calendar reminder file, import from Strong or Hevy.
+- [ ] **v0.14.1: More reasons to return**
+  - [ ] Strength charts, monthly summary, calendar reminder file, import from Strong or Hevy.
 - [ ] **v0.15.0: Beyond lifting**
   - [ ] Warm-up, mobility and cardio sessions.
 - [ ] **v1.0.0: Reliability**

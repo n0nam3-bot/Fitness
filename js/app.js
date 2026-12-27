@@ -10,7 +10,7 @@ import './programs.js';
 import { openSetup } from './setup.js';
 import { registerCustomExercises } from './engine.js';
 import { coachPanel, blockWeek, lighten } from './coach.js';
-import { lastSets, bestSet, isRecord, sessionSummary } from './records.js';
+import { lastSets, bestSet, isRecord, sessionSummary, weekStreak, allRecords } from './records.js';
 import { generateRoutine, makeActiveWorkout, calculateEnergy, estimateWorkoutCalories, calculateWarmup, estimateOneRm, calculatePlates, getIssueWarning, profileSummary, getExerciseLibrary, getExerciseSubstitutions, getExerciseLibraryReview, getExerciseGearLabel } from './engine.js';
 import { buildTrainingAnalytics, getExerciseHistory } from './analytics.js';
 import { RECOVERY_MUSCLES, calculateReadiness, buildRecoveryHeatmap, recentPainFlag, assessFatigueTrend } from './recovery.js';
@@ -166,16 +166,11 @@ function renderOverview() {
   const p=state.profile;$('#overviewCurrentWeight').textContent=bodyKnown()&&p.weightKg?`${fmt(weightToDisplay(p.weightKg))} ${weightUnit()}`:'Not set';$('#overviewTargetWeight').textContent=bodyKnown()&&p.targetWeightKg?`${fmt(weightToDisplay(p.targetWeightKg))} ${weightUnit()}`:'Not set';
   const since=Date.now()-7*86400000;const recent=state.sessions.history.filter(session=>new Date(session.finishedAt||session.startedAt).getTime()>=since);
   const volume=recent.reduce((sum,session)=>sum+session.exercises.reduce((inner,ex)=>inner+ex.logs.filter(log=>log.kind!=='warmup').length,0),0);$('#overviewVolume').innerHTML=`${volume} <small>sets</small>`;
-  $('#overviewStreak').innerHTML=`${calculateStreak()} <small>days</small>`;
+  $('#overviewStreak').innerHTML=`${weekStreak(state.sessions.history)} <small>weeks</small>`;
   $('#startGuide').hidden=state.sessions.history.length>0;$('#startGuide').dataset.step=state.routines?.sessions?.length?3:1;
   const next=state.routines?.sessions?.[0];$('#nextWorkoutName').textContent=state.sessions.active?`${state.sessions.active.routineName} in progress`:next?.name||'Build your first plan';$('#nextWorkoutMeta').textContent=state.sessions.active?'Your active session is saved on this device.':next?`${next.exercises.length} exercises · ${profileSummary(p)}`:'Set your goal and equipment to create a tailored routine.';
   $('#startWorkoutBtn').textContent=state.sessions.active?'Resume workout':next?'Start workout':'Set up my plan';document.body.classList.toggle('training',Boolean(state.sessions.active));$('#activeWorkoutDot').hidden=!state.sessions.active;
   renderWeekly();drawWeightChart();
-}
-function calculateStreak() {
-  const dates=new Set(state.sessions.history.map(session=>isoDay(session.finishedAt||session.startedAt)));let count=0;const cursor=new Date();
-  if(!dates.has(isoDay(cursor)))cursor.setDate(cursor.getDate()-1);
-  while(dates.has(isoDay(cursor))&&count<365){count++;cursor.setDate(cursor.getDate()-1);}return count;
 }
 function renderWeekly() {
   const container=$('#weekDays');container.innerHTML='';const days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];const now=new Date();const mondayOffset=(now.getDay()+6)%7;const monday=new Date(now);monday.setDate(now.getDate()-mondayOffset);let count=0;
@@ -434,7 +429,12 @@ function saveReadinessCheckin(){
   state.progress.readinessChecks=state.progress.readinessChecks.slice(-180);
   persist();renderRecovery();toast('Readiness check-in saved locally.');
 }
+function renderRecords(){
+  const records=allRecords(state.sessions.history),weeks=weekStreak(state.sessions.history);
+  $('#recordsPanel').innerHTML=`<h2>Records</h2><p>Streak: <strong>${weeks} week${weeks===1?'':'s'}</strong> in a row with a workout.</p>${records.length?`<ul class="records-list">${records.map(r=>`<li><strong>${escapeHtml(r.name)}</strong><span>${r.weight?`${fmt(weightToDisplay(r.weight))} ${weightUnit()} × `:''}${r.reps}${r.weight?'':' reps'}</span><small>${dateLabel(r.date)}</small></li>`).join('')}</ul>`:'<p class="muted">Finish a workout and your best sets appear here.</p>'}`;
+}
 function renderProgress() {
+  renderRecords();
   const logs=[...state.progress.weightLogs].sort((a,b)=>b.date.localeCompare(a.date));$('#weightLogList').innerHTML=logs.length?logs.slice(0,12).map(row=>{const measures=[['Waist',row.waist],['Chest',row.chest],['Arm',row.arm]].filter(([,value])=>Number(value)>0).map(([label,value])=>`${label} ${fmt(lengthToDisplay(value))} ${lengthUnit()}`).join(' · ');return `<div class="weight-log-item"><div><strong>${row.weight?`${fmt(weightToDisplay(row.weight))} ${weightUnit()}`:'Check-in'}</strong><small>${dateLabel(row.date)}${row.notes?` · ${escapeHtml(row.notes)}`:''}</small></div><span>${measures}</span></div>`;}).join(''):'<div class="empty-placeholder">No check-ins recorded yet.</div>';
   renderWorkoutHistory();renderPhotoGallery();drawWeightChart();renderAnalytics();renderRecovery();renderProgressionControls();
 }

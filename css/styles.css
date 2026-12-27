@@ -210,3 +210,7 @@ input[type=checkbox]{accent-color:var(--crimson)}
   body.training .nav-item[data-view="workout"]{display:flex!important}
   .nav-item[data-more]{display:flex!important}
 }
+/* v0.14.0 records */
+.records-list{list-style:none;padding:0;margin:0;max-height:320px;overflow-y:auto}
+.records-list li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line)}
+.records-list small{color:var(--muted)}

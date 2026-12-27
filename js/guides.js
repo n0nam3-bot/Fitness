@@ -235,8 +235,9 @@ if (typeof document !== 'undefined') {
       note.addEventListener('close', () => note.remove());
       return note.showModal();
     }
-    const [pattern, setup] = GUIDES[ex.id] || [GUIDES[ex.base][0], ex.setup], g = PATTERNS[pattern];
-    [key, id, clock, view, rate] = [pattern, ex.id, 0, [30, 10], 1];
+    const look = ex.look || ex.id;
+    const [pattern, setup] = ex.look ? [(GUIDES[look] || GUIDES[ex.base])[0], ex.setup] : GUIDES[ex.id] || [GUIDES[ex.base][0], ex.setup], g = PATTERNS[pattern];
+    [key, id, clock, view, rate] = [pattern, look, 0, [30, 10], 1];
     if (!dialog) {
       dialog = document.body.appendChild(document.createElement('dialog'));
       dialog.className = 'guide-dialog';

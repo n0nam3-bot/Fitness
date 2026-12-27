@@ -24,3 +24,22 @@ export function sessionSummary(history, session) {
   return { minutes: Math.max(1, Math.round((Date.parse(session.finishedAt) - Date.parse(session.startedAt)) / 6e4)),
     sets: work.length, volume: work.reduce((sum, log) => sum + log.weight * log.reps, 0), records };
 }
+// Weeks in a row (Monday start) with at least one workout, so rest days never break it.
+export function weekStreak(history, now = new Date()) {
+  const week = value => { const d = new Date(value); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return Math.round(d.getTime() / 6048e5); };
+  const trained = new Set(history.map(s => week(s.finishedAt || s.startedAt)));
+  let at = week(now), count = 0;
+  if (!trained.has(at)) at--;
+  while (trained.has(at - count)) count++;
+  return count;
+}
+// The best set of every exercise ever logged, newest record first.
+export function allRecords(history) {
+  const best = new Map();
+  for (const session of history) for (const ex of session.exercises) for (const log of ex.logs || []) {
+    if (!counts(log)) continue;
+    const held = best.get(ex.id);
+    if (!held || score(log) > score(held)) best.set(ex.id, { name: ex.name, weight: log.weight, reps: log.reps, date: session.finishedAt || session.startedAt });
+  }
+  return [...best.values()].sort((a, b) => String(b.date).localeCompare(String(a.date)));
+}

@@ -61,7 +61,7 @@
         <article class="metric-card"><div class="metric-top"><span>Current weight</span></div><div class="metric-value" id="overviewCurrentWeight">n/a</div><div class="metric-foot">Your latest logged body weight</div></article>
         <article class="metric-card"><div class="metric-top"><span>Target weight</span></div><div class="metric-value" id="overviewTargetWeight">n/a</div><div class="metric-foot">The direction you are working toward</div></article>
         <article class="metric-card"><div class="metric-top"><span>Weekly volume</span></div><div class="metric-value" id="overviewVolume">0 <small>sets</small></div><div class="metric-foot">Logged working sets · last 7 days</div></article>
-        <article class="metric-card"><div class="metric-top"><span>Training streak</span></div><div class="metric-value" id="overviewStreak">0 <small>days</small></div><div class="metric-foot">Consecutive days with a session</div></article>
+        <article class="metric-card"><div class="metric-top"><span>Weekly streak</span></div><div class="metric-value" id="overviewStreak">0 <small>weeks</small></div><div class="metric-foot">Weeks in a row with a workout</div></article>
       </div>
       <div class="bottom-grid"><article class="panel weekly-panel"><div class="panel-header"><div><h2>This week</h2></div><span class="subtle-label" id="weeklyActivity">0 sessions logged</span></div><div class="week-days" id="weekDays"></div></article><article class="panel principle-panel"><div><h2>Your next weights</h2><p>Log each set to get your next load suggestion.</p></div></article></div>
     </section>
@@ -153,6 +153,7 @@
 
     <section class="page-view" id="pageProgress" data-page="progress">
       <div class="page-heading"><div><h1>Progress</h1><p class="muted">Track measurements, body-weight changes and visual check-ins privately.</p></div></div>
+      <section class="panel" id="recordsPanel" aria-label="Records"></section>
       <section class="recovery-section" aria-labelledby="recoveryHeading">
         <div class="section-heading-inline"><div><h2 id="recoveryHeading">Daily check-in</h2><p>Track your sleep, energy, stress and muscle soreness. This is a self-reported trend, not medical clearance.</p></div><span class="subtle-label">STORED ON THIS DEVICE</span></div>
         <div class="recovery-top-grid">
@@ -198,7 +199,7 @@
       <div class="safety-notice backup-notice"><span>ⓘ</span><p><strong>Local-first storage:</strong> Nothing is synced to an account or cloud. Your browser is the only storage location. Export a backup before clearing browser data or switching devices.</p></div><div class="backup-status" id="backupStatus" aria-live="polite"></div>
     </section>
 
-    <footer class="app-footer"><span>FORM Fitness <b>v0.13.0</b></span><span>Your data stays on this device.</span></footer>
+    <footer class="app-footer"><span>FORM Fitness <b>v0.14.0</b></span><span>Your data stays on this device.</span></footer>
   </main>
 </div>
 <div class="sr-only" id="srStatus" role="status"></div>

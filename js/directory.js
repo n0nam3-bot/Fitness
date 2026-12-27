@@ -14,7 +14,7 @@ export function exerciseStatus(ex, profile) {
   if (missing.length) reasons.push(`Needs ${missing.join(' and ')}`);
   const flags = ex.avoid.filter(a => (profile.issues || []).includes(a));
   if (flags.length) reasons.push(`Screened out for: ${flags.map(f => ISSUE_LABELS[f] || f).join(', ')}`);
-  const level = LEVELS[HARDER[ex.id] || 0];
+  const level = LEVELS[HARDER[ex.id] ?? HARDER[ex.look] ?? 0];
   if (LEVELS.indexOf(level) > Math.max(0, LEVELS.indexOf(profile.experience))) reasons.push('Above your experience level');
   return { level, reasons };
 }

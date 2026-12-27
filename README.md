@@ -1,11 +1,12 @@
-# Fitness v0.13.0
+# Fitness v0.14.0
 
 A free, private strength-training tracker that runs in your browser and works offline. No account, ads, API keys or dependencies.
 
 ## What it does
 
 - Generated plans, 8 ready-made programs and a custom routine builder.
-- 70 exercises with star ratings, filters and checks against your equipment, injuries and level.
+- Weekly streak and a records list.
+- 163 exercises with star ratings, filters and checks against your equipment, injuries and level.
 - Setup in a few taps, four phone tabs and one Start button.
 - A coach card: weekly review, five-week blocks with a lighter week, and a recommended program.
 - Favorites and your own exercises.
@@ -67,3 +68,7 @@ node tests/audit.js
 ```
 
 The audit uses Node.js built-ins only, plus in-repository unit conversion, exercise-library, scheduling, progression and recovery modules. The browser app itself does not require Node.js.
+
+## Credits
+
+Many exercise variation names come from [talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises), MIT License, Copyright (c) 2026 Mustafa Cihat Aykaş.

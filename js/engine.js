@@ -90,6 +90,75 @@ for (const row of MORE.split('\n')) {
   const avoid = id === 'front-squat' ? [...like.avoid,'wrist'] : [...like.avoid];
   EXERCISES.push({ ...like, id, name, base, setup, gear:list, rating:Number(rating), equipment, avoid, extra:true });
 }
+// Variations grouped under the exercise they move like. Names from talktofit-3d-exercises (MIT). copy of|gear|stars|names
+const VARIATIONS = `squat|barbell rack|4|Pause Squat;Barbell Box Squats
+squat|machines|4|Machine Hack Squat
+goblet|dumbbells|4|Dumbbell Squat;Dumbbell Sumo Squat;Dumbbell Front Squat
+bw-squat|bodyweight bench|3|Bodyweight Box Squat
+smith-squat|machines|3|Smith Machine Front Squat
+split-squat|barbell rack|4|Barbell Split Squat;Barbell Reverse Lunge;Barbell Walking Lunge
+split-squat|dumbbells|4|Dumbbell Goblet Split Squat;Dumbbell Reverse Lunge;Dumbbell Walking Lunges;Dumbbell Alternating Forward Lunge
+split-squat|bodyweight|3|Forward Lunge;Walking Lunge
+leg-press|machines|4|Machine Horizontal Leg Press
+rdl|barbell|4|Sumo Deadlift;Barbell Stiff Leg Deadlifts;Snatch-Grip Deadlift
+rdl|barbell rack|4|Barbell Rack Pull
+db-rdl|dumbbells|4|Dumbbell Stiff Leg Deadlift;Dumbbell Deadlift;Dumbbell Good Morning
+band-good-morning|bands|3|Band Romanian Deadlift
+pull-through|bands|3|Band Pull Through
+glute-bridge|barbell|4|Barbell Glute Bridge
+glute-bridge|bands bodyweight|3|Band Glute Bridge
+hip-thrust|machines|5|Machine Hip Thrust
+calf|machines|4|Smith Machine Calf Raise;Standing Calf Raise (Machine)
+calf|bodyweight|3|Single-Leg Standing Calf Raise
+bench|barbell bench rack|3|Wide-Grip Barbell Bench Press;Reverse-Grip Barbell Bench Press
+bench|machines bench|4|Smith Machine Bench Press
+close-grip-bench|machines bench|3|Smith Machine Close Grip Bench Press
+db-floor-press|barbell rack|3|Barbell Floor Press
+db-bench|dumbbells bench|4|Neutral-Grip Dumbbell Bench Press;Dumbbell Single Arm Chest Press
+bench|cables bench|3|Cable Bench Press
+incline-bb|machines bench|4|Smith Machine Incline Bench Press
+incline-bb|barbell bench rack|3|Barbell High Incline Bench Press
+incline-db|cables bench|3|Cable Incline Bench Press
+close-pushup|bodyweight|4|Diamond Push Ups
+ohp|barbell rack bench|4|Seated Barbell Military Press
+machine-ohp|machines bench|4|Smith Machine Seated Overhead Press
+db-ohp|dumbbells|4|Dumbbell Seated Overhead Press;Standing Neutral Grip Dumbbell Overhead Press;Single-Arm Dumbbell Overhead Press
+ohp|cables|3|Cable Overhead Press
+lateral|dumbbells bench|4|Dumbbell Seated Lateral Raises
+cable-lateral|cables|4|Cable Low Single Arm Lateral Raise
+band-lateral|bands|3|Band Single Arm Lateral Raise
+bb-curl|barbell|4|Close-Grip Barbell Curl;Wide-Grip Barbell Curl;Reverse Grip Barbell Curl
+curl|dumbbells|4|Seated Dumbbell Curl
+hammer-curl|dumbbells|4|Alternating Hammer Curl;Cross-Body Hammer Curl;Zottman Curl
+cable-curl|cables|4|Cable Bar Curl;Cable Bar Reverse Grip Curl;Cable Rope Hammer Curl
+pressdown|cables|4|Cable Bar Pushdown;Reverse-Grip Tricep Pushdown;Cable Single Arm Rope Pushdown
+db-extension|dumbbells bench|4|Dumbbell Seated Overhead Tricep Extension
+cable-extension|cables|4|Cable Overhead Straight Bar Extensions;Single-Arm Overhead Cable Extension
+bb-row|barbell|4|Underhand Barbell Row;Pendlay Row;Yates Row
+bb-row|machines|4|Smith Machine Bent-Over Row
+bb-row|dumbbells|4|Dumbbell Row Bilateral
+cable-row|cables|4|Wide-Grip Seated Cable Row;Cable Seated Single Arm Row
+machine-row|machines|4|Machine Neutral Row;Machine Underhand Row;Hammer Strength Iso-Lateral Row
+band-face-pull|bands|3|Band High Face Pull
+pull-up|bodyweight rack|5|Wide-Grip Pull-Up;Neutral-Grip Pull-Up;Chin Ups
+pull-up|bands rack|4|Band Assisted Pull-Up
+pull-up|machines|4|Machine Assisted Pull Up
+lat-pulldown|cables|4|Wide-Grip Lat Pulldown;Neutral-Grip Lat Pulldown;Single-Arm Lat Pulldown
+lat-pulldown|machines|4|Machine Pulldown
+band-pulldown|bands|3|Band Kneeling Pulldown
+deadbug|dumbbells|3|Dead Bug Weighted
+plank|bodyweight|4|RKC Plank`;
+for (const row of VARIATIONS.split('\n')) {
+  const [copy, gear, stars, names] = row.split('|');
+  const like = EXERCISES.find(e => e.id === copy), list = gear.split(' ');
+  for (const name of names.split(';')) {
+    const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
+    if (EXERCISES.some(e => e.id === id || e.name.toLowerCase() === name.toLowerCase())) continue;
+    const equipment = list.every(g => g === 'bodyweight') ? 'home' : list.every(g => g === 'dumbbells' || g === 'bench') ? 'dumbbells' : 'gym';
+    EXERCISES.push({ ...like, id, name, gear: list, equipment, avoid: [...like.avoid], rating: Number(stars), base: like.base || like.id, look: like.id, extra: true,
+      setup: `Set up as for the ${like.name.toLowerCase()}, then adjust as the name says.` });
+  }
+}
 const GEAR_LABELS = { barbell:'Barbell', dumbbells:'Dumbbells', machines:'Machines', cables:'Cables', bench:'Bench', rack:'Rack', bands:'Bands', bodyweight:'Bodyweight' };
 for (const exercise of EXERCISES) exercise.gear = exercise.gear || REQUIRED_GEAR[exercise.id] || (exercise.equipment==='gym'?['machines']:exercise.equipment==='dumbbells'?['dumbbells']:['bodyweight']);
 
