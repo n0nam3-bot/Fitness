@@ -82,6 +82,11 @@ machine-calf|Machine calf raise|calf|machines|5|Shoulders under the pads, balls 
 pull-up|Pull-up|lat-pulldown|bodyweight rack|5|Grip a little wider than your shoulders.
 bb-row|Barbell bent-over row|chest-row|barbell|5|Bar over mid foot.
 hip-thrust|Barbell hip thrust|glute-bridge|barbell bench|5|Bench at about knee height.
+leg-extension|Leg extension|leg-press|machines|4|Pad just above your ankles.
+bb-shrug|Barbell shrug|lateral|barbell|3|Grip just outside your thighs.
+db-shrug|Dumbbell shrug|lateral|dumbbells|3|Weights at your sides.
+db-front-raise|Dumbbell front raise|lateral|dumbbells|3|Palms down.
+cable-front-raise|Cable front raise|lateral|cables|3|Face away from a low pulley.
 band-pallof|Band Pallof press|pallof|bands|4|Anchor at chest height and stand side-on.`;
 for (const row of MORE.split('\n')) {
   const [id,name,base,gear,rating,setup] = row.split('|');
@@ -100,7 +105,8 @@ split-squat|barbell rack|4|Barbell Split Squat;Barbell Reverse Lunge;Barbell Wal
 split-squat|dumbbells|4|Dumbbell Goblet Split Squat;Dumbbell Reverse Lunge;Dumbbell Walking Lunges;Dumbbell Alternating Forward Lunge
 split-squat|bodyweight|3|Forward Lunge;Walking Lunge
 leg-press|machines|4|Machine Horizontal Leg Press
-rdl|barbell|4|Sumo Deadlift;Barbell Stiff Leg Deadlifts;Snatch-Grip Deadlift
+rdl|barbell|4|Barbell Stiff Leg Deadlifts
+deadlift|barbell|4|Sumo Deadlift;Snatch-Grip Deadlift
 rdl|barbell rack|4|Barbell Rack Pull
 db-rdl|dumbbells|4|Dumbbell Stiff Leg Deadlift;Dumbbell Deadlift;Dumbbell Good Morning
 band-good-morning|bands|3|Band Romanian Deadlift
@@ -147,7 +153,10 @@ lat-pulldown|cables|4|Wide-Grip Lat Pulldown;Neutral-Grip Lat Pulldown;Single-Ar
 lat-pulldown|machines|4|Machine Pulldown
 band-pulldown|bands|3|Band Kneeling Pulldown
 deadbug|dumbbells|3|Dead Bug Weighted
-plank|bodyweight|4|RKC Plank`;
+plank|bodyweight|4|RKC Plank
+db-shrug|bands|2|Band Shrug
+bb-shrug|machines|3|Smith Machine Standing Shrugs
+db-front-raise|barbell|3|Barbell Front Raise`;
 for (const row of VARIATIONS.split('\n')) {
   const [copy, gear, stars, names] = row.split('|');
   const like = EXERCISES.find(e => e.id === copy), list = gear.split(' ');

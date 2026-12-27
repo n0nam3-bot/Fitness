@@ -125,6 +125,9 @@
 - [x] **v0.14.0: Streak, records, more exercises**
   - [x] Weekly streak, records list, gym and home variations.
 
+- [x] **v0.15.0: Correct placements, more workouts**
+  - [x] Equipment and posture fixes, new exercises and three programs.
+
 ## Planned Enhancements
 
 - [ ] **v0.10.1: Demonstrations, batch 2**
@@ -132,7 +135,7 @@
   - [ ] Flyes and side planks.
 - [ ] **v0.14.1: More reasons to return**
   - [ ] Strength charts, monthly summary, calendar reminder file, import from Strong or Hevy.
-- [ ] **v0.15.0: Beyond lifting**
+- [ ] **v0.16.0: Beyond lifting**
   - [ ] Warm-up, mobility and cardio sessions.
 - [ ] **v1.0.0: Reliability**
   - [ ] Real-device Safari and Firefox checks, performance and accessibility review.

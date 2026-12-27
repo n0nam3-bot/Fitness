@@ -1,12 +1,12 @@
-# Fitness v0.14.0
+# Fitness v0.15.0
 
 A free, private strength-training tracker that runs in your browser and works offline. No account, ads, API keys or dependencies.
 
 ## What it does
 
-- Generated plans, 8 ready-made programs and a custom routine builder.
+- Generated plans, 11 ready-made programs and a custom routine builder.
 - Weekly streak and a records list.
-- 163 exercises with star ratings, filters and checks against your equipment, injuries and level.
+- 171 exercises with star ratings, filters and checks against your equipment, injuries and level.
 - Setup in a few taps, four phone tabs and one Start button.
 - A coach card: weekly review, five-week blocks with a lighter week, and a recommended program.
 - Favorites and your own exercises.

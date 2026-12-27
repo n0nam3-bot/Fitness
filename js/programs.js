@@ -32,6 +32,16 @@ const PROGRAMS = [
   ['bands', 'Bands at home', 3, 'beginner', 'Two full-body days with a band and your bodyweight.', {
     A: 'bw-squat 3 12-20,band-row 3 12-20,pushup 3 6-20,band-curl 2 12-20,band-pallof 2 10-15',
     B: 'band-good-morning 3 12-20,band-ohp 3 10-15,band-pulldown 3 12-20,reverse-lunge 3 8-15,band-pressdown 2 12-20' }],
+  ['machines', 'Machines only', 4, 'beginner', 'Three gym days with guided movements, easy to learn.', {
+    A: 'leg-press 3 10-12,machine-press 3 8-12,machine-row 3 8-12,leg-extension 2 12-15,machine-calf 3 10-15',
+    B: 'smith-squat 3 8-12,machine-ohp 3 8-12,lat-pulldown 3 8-12,leg-curl 3 10-15,rope-pressdown 2 10-15',
+    C: 'leg-press 3 12-15,incline-machine 3 8-12,cable-row 3 10-12,machine-lateral 3 12-20,cable-curl 2 10-15' }],
+  ['express', 'Short sessions', 4, 'beginner', 'Four moves a day for busy weeks.', {
+    A: 'goblet 3 8-12,pushup 3 8-20,db-row 3 8-12,deadbug 2 8-12',
+    B: 'db-rdl 3 8-12,db-ohp 3 8-12,lat-pulldown 3 8-12,plank 2 1-1' }],
+  ['arms', 'Arms and shoulders', 4, 'intermediate', 'An extra day to add to another program.', {
+    A: 'db-ohp 3 8-12,cable-lateral 3 12-20,bb-curl 3 8-12,rope-pressdown 3 10-15,db-shrug 2 10-15',
+    B: 'machine-ohp 3 8-12,db-front-raise 2 12-15,hammer-curl 3 10-12,cable-extension 3 10-15,face-pull 3 12-15' }],
   ['glutes', 'Glutes and legs', 4, 'intermediate', 'Two lower-body days. Pair with an upper-body program.', {
     A: 'squat 4 6-10,rdl 4 8-10,split-squat 3 8-12,glute-bridge 3 12-15',
     B: 'deadlift 3 5-6,leg-press 3 10-15,reverse-lunge 3 10-12,pull-through 3 12-15,leg-curl 3 10-15' }]
