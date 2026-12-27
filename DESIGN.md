@@ -2,14 +2,15 @@
 
 A working notebook used between sets, often one-handed, sweaty and in bad light. Numbers come first; decoration has no job here. Dark ground is chosen to cut glare on a gym floor.
 
-## Color (competition plate colors)
+## Color (graphite)
 | Token | Value | Use |
 |---|---|---|
-| `--bg` / `--panel` / `--panel-2` | `#0e1322` / `#171f36` / `#1e2845` | Page, cards, active area |
-| `--line` / `--text` / `--muted` | `#2d3a61` / `#f4f6fb` / `#aab5d0` | Borders and text |
-| `--accent` yellow | `#ffc83d` | Main action and current state |
-| `--blue` | `#2449c9` | The up next card and step numbers |
-| `--green` / `--red` | `#3ecf7a` / `#ff7b72` | Done / pain and delete, with words or numbers |
+| `--bg` / `--panel` / `--panel-2` | `#111214` / `#191b1e` / `#212429` | Page, cards, active area |
+| `--line` / `--text` / `--muted` | `#30343a` / `#f3f4f5` / `#a8adb4` | Borders and text |
+| `--accent` white | `#f3f4f5` | Main action and current state |
+| `--red` | `#e5837c` | Pain and delete only, with words |
+
+No yellow, bright blue or colored first letters (owner decision).
 
 ## Type and space
 - System font stack; no web fonts. Sizes: 12 label, 14 body, 16 input, 20 card title, 28 page title. Bottom-nav labels are 11.
@@ -27,4 +28,4 @@ One row per set: number, weight, reps, effort, pain. Units sit beside values. Ta
 ## Motion
 Only in response to a tap; off under reduced motion.
 
-Dials (1 to 3): energy 2, rhythm 2, motion 1. One bold card per screen; a new user should know what to tap first.
+Dials (1 to 3): energy 1, rhythm 2, motion 1. One bold card per screen; a new user should know what to tap first.

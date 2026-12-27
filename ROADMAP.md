@@ -71,12 +71,15 @@
 - [x] **v0.4.0: Visual refresh**
   - [x] Plate color theme, three-step start guide, clearer nav icons, up next card first.
 
+- [x] **v0.4.1: Graphite colors**
+  - [x] Neutral gray and white theme; removed yellow, bright blue and colored first letters.
+
 ## Planned Enhancements
 
-- [ ] **v0.4.1**
+- [ ] **v0.4.2**
   - [ ] Performance and browser-compatibility review (carried from v0.1.0).
   - [ ] Real-device Safari and Firefox checks (carried from v0.1.1).
-  - [ ] New app icons in the plate colors.
+  - [ ] New app icons to match the graphite theme.
   - [ ] Screen-by-screen layout pass for Plan, Workout and Progress.
 
 ## Product guardrails
