@@ -2,6 +2,9 @@
 // Pose: head, shoulder, elbow, hand, hip, knee, foot as x,y pairs. hot: t torso, u upper arm, f forearm, q thigh, c shin.
 const P = (hot, joint, start, finish, steps, avoid, second) => ({ hot, joint, start, finish, steps, avoid, second });
 export const PATTERNS = {
+  pullup: P('tu', 'shoulder', '45,30 48,40 49,24 50,8 48,66 50,80 42,92', '43,9 46,20 60,22 50,8 46,46 48,64 38,76', ['Hang with straight arms and brace.', 'Pull your elbows down toward your ribs until your chin clears the bar.', 'Lower all the way under control.'], 'Do not swing or kick.'),
+  bbrow: P('tu', 'back', '77,38 66,42 65,57 64,72 42,56 52,72 50,92', '77,38 66,42 52,42 58,53 42,56 52,72 50,92', ['Hinge to a flat back with soft knees.', 'Pull the bar to your lower ribs.', 'Lower until your arms are straight.'], 'Do not stand up to move the weight.'),
+  thrust: P('qt', 'hip', '14,60 24,66 34,76 46,80 46,84 66,68 72,90', '14,60 24,66 36,66 49,61 50,66 70,68 72,90', ['Rest your upper back on the bench, bar across your hips.', 'Drive through your heels until your torso is level.', 'Lower your hips with control.'], 'Do not arch your lower back at the top.'),
   squat: P('qt', 'knee', '50,15 50,27 58,36 54,27 50,52 52,72 50,92', '58,33 52,43 62,50 58,42 36,68 60,70 50,92', ['Inhale and brace, then sit hips back and down.', 'Keep knees tracking over toes and feet flat.', 'Exhale as you drive up through the whole foot.'], ['Knees caving inward', 'Lower back rounding or heels lifting'], 'Glutes, core'),
   legpress: P('qu', 'knee', '18,42 24,52 30,66 36,74 40,78 54,56 74,50', '18,42 24,52 30,66 36,74 40,78 62,66 84,54', ['Lower the platform under control while inhaling.', 'Stop before your hips curl off the pad.', 'Exhale and press without locking your knees hard.'], ['Hips lifting off the seat', 'Knees snapping straight'], 'Glutes, hamstrings'),
   lunge: P('q', 'knee', '50,17 50,29 50,42 50,54 50,54 62,72 68,92', '50,30 50,42 50,55 50,67 50,68 68,72 68,92', ['Inhale and drop the back knee straight down.', 'Keep your front foot flat and torso tall.', 'Exhale and push through the front foot.'], ['Front knee collapsing inward', 'Bouncing the back knee on the floor'], 'Hamstrings, core'),
@@ -21,10 +24,13 @@ export const PATTERNS = {
   calf: P('c', 'knee', '50,16 50,28 52,42 52,55 50,54 50,73 50,92', '50,9 50,21 52,35 52,48 50,47 50,66 52,85', ['Stand tall and hold support if needed.', 'Exhale and rise onto the balls of your feet.', 'Pause, then inhale and lower slowly.'], ['Bouncing', 'Ankles rolling outward'], 'Feet'),
   deadbug: P('t', 'hip', '18,82 30,84 30,70 30,56 56,84 56,66 72,66', '18,82 30,84 18,76 6,72 56,84 74,78 92,76', ['Press your lower back gently into the floor.', 'Exhale and extend the opposite arm and leg.', 'Inhale, return and switch sides.'], ['Lower back lifting', 'Holding your breath'], 'Hip flexors'),
   pallof: P('t', 'elbow', '50,16 50,28 46,42 56,40 50,54 50,73 50,92', '50,16 50,28 64,38 80,38 50,54 50,73 50,92', ['Stand side-on to the cable and brace.', 'Exhale and press your hands straight out.', 'Resist turning, then return and breathe.'], ['Hips or shoulders rotating', 'Shrugging'], 'Glutes, shoulders'),
-  plank: P('t', 'shoulder', '18,66 28,72 28,90 42,90 56,77 72,83 88,90', '18,66 28,72 28,90 42,90 56,77 72,83 88,90', ['Stack elbows under shoulders.', 'Squeeze glutes and hold a straight line.', 'Breathe slowly; end the set when form slips.'], ['Hips sagging or piking', 'Holding your breath'], 'Shoulders, glutes')
+  plank: P('t', 'shoulder', '18,66 28,72 28,90 14,91 56,77 72,83 88,90', '18,66 28,72 28,90 14,91 56,77 72,83 88,90', ['Stack elbows under shoulders.', 'Squeeze glutes and hold a straight line.', 'Breathe slowly; end the set when form slips.'], ['Hips sagging or piking', 'Holding your breath'], 'Shoulders, glutes')
 };
 // id: [pattern, setup]
 export const GUIDES = {
+  'pull-up': ['pullup', 'Grip a little wider than your shoulders.'],
+  'bb-row': ['bbrow', 'Bar over mid foot, hands just outside your knees.'],
+  'hip-thrust': ['thrust', 'Bench at about knee height, bar padded over your hips.'],
   bench: ['hpush', 'Lie with eyes under the bar, feet planted, grip just wider than shoulders, shoulder blades back.'],
   'machine-press': ['hpush', 'Set the seat so handles meet mid chest; back on the pad, feet flat.'],
   'db-floor-press': ['hpush', 'Lie on the floor, knees bent, weights over your chest, wrists stacked.'],
@@ -69,7 +75,7 @@ export const CUES = {
   pallof: ['Press straight out. Breathe out.', 'Bring your hands back in. Breathe in.'], plank: ['Hold still and breathe slowly.', 'Hold still and breathe slowly.']
 };
 // Equipment drawn per exercise.
-const BAR = ['bench', 'squat', 'ohp', 'rdl', 'close-grip-bench', 'incline-bb', 'front-squat', 'smith-squat', 'deadlift', 'good-morning', 'bb-curl'];
+const BAR = ['bb-row', 'hip-thrust', 'bench', 'squat', 'ohp', 'rdl', 'close-grip-bench', 'incline-bb', 'front-squat', 'smith-squat', 'deadlift', 'good-morning', 'bb-curl'];
 const BELLS = ['db-bench', 'db-lunge', 'db-ohp', 'arnold-press', 'hammer-curl', 'db-calf', 'db-floor-press', 'incline-db', 'db-row', 'lateral', 'goblet', 'split-squat', 'db-rdl', 'curl', 'db-extension'];
 // Fixed point each cable or band pulls from.
 const CABLE = { 'close-pulldown': [56, 0], 'band-pulldown': [56, 0], 'cable-row': [92, 46], 'band-face-pull': [92, 24], 'cable-lateral': [30, 95], 'band-lateral': [50, 95], 'band-curl': [50, 95], 'band-ohp': [50, 95], 'band-good-morning': [50, 95], 'pull-through': [8, 90], 'rope-pressdown': [70, 2], 'band-pressdown': [70, 2], 'cable-extension': [15, 80], 'band-extension': [30, 95], 'band-pallof': [8, 40], 'lat-pulldown': [56, 0], 'face-pull': [92, 24], 'cable-curl': [82, 92], pressdown: [70, 2], pallof: [8, 40], 'band-row': [92, 46] };
@@ -80,12 +86,35 @@ function project([x, y, z], [turn, tilt]) {
   const x1 = X * Math.cos(a) + z * Math.sin(a), z1 = z * Math.cos(a) - X * Math.sin(a);
   return [+x1.toFixed(1), +(Y * Math.cos(t) + z1 * Math.sin(t)).toFixed(1), z1 * Math.cos(t) - Y * Math.sin(t)];
 }
-const BACK_LEG = ['40,72 30,92', '42,86 28,92'];
+const BACK_LEG = ['40,72 30,92', '44,88 24,92'];
+const PRESS = ['pushup', 'hpush', 'incline', 'vpush', 'vpull', 'hpull', 'pallof', 'pullup', 'bbrow', 'thrust'];
+const polar = (a, b) => [Math.hypot(b[0] - a[0], b[1] - a[1]), Math.atan2(b[1] - a[1], b[0] - a[0])];
+const lerp = (a, b, k) => a + (b - a) * k;
+// Rotates a limb segment from its start angle to its finish angle.
+function swing(root, a0, a1, b0, b1, k) {
+  const [l0, t0] = polar(a0, a1), [l1, t1] = polar(b0, b1);
+  const turn = Math.atan2(Math.sin(t1 - t0), Math.cos(t1 - t0)), l = lerp(l0, l1, k), t = t0 + turn * k;
+  return [root[0] + l * Math.cos(t), root[1] + l * Math.sin(t)];
+}
+// Places an elbow or knee between two known ends without changing limb lengths.
+function joint(root, end, from, to, i, k) {
+  const l1 = lerp(polar(from[i[0]], from[i[1]])[0], polar(to[i[0]], to[i[1]])[0], k);
+  const l2 = lerp(polar(from[i[1]], from[i[2]])[0], polar(to[i[1]], to[i[2]])[0], k);
+  const bend = p => (p[i[2]][0] - p[i[0]][0]) * (p[i[1]][1] - p[i[0]][1]) - (p[i[2]][1] - p[i[0]][1]) * (p[i[1]][0] - p[i[0]][0]);
+  const sign = Math.sign(Math.abs(bend(from)) > Math.abs(bend(to)) ? bend(from) : bend(to)) || 1;
+  const [d, angle] = polar(root, end);
+  const inner = Math.acos(Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d || 1))));
+  return [root[0] + l1 * Math.cos(angle + sign * inner), root[1] + l1 * Math.sin(angle + sign * inner)];
+}
 // Builds both sides of the body with depth. Lateral raise is drawn from the front, so it is mirrored instead.
 function body(key, k) {
   const g = PATTERNS[key], from = points(g.start), to = points(g.finish);
   const mix = (a, b, n) => a.map((v, i) => v + (b[i] - v) * n);
   const p = from.map((v, i) => mix(v, to[i], k));
+  if (PRESS.includes(key)) p[2] = joint(p[1], p[3], from, to, [1, 2, 3], k);
+  else { p[2] = swing(p[1], from[1], from[2], to[1], to[2], k); p[3] = swing(p[2], from[2], from[3], to[2], to[3], k); }
+  if (['deadbug', 'legcurl'].includes(key)) { p[5] = swing(p[4], from[4], from[5], to[4], to[5], k); p[6] = swing(p[5], from[5], from[6], to[5], to[6], k); }
+  else p[5] = joint(p[4], p[6], from, to, [4, 5, 6], k);
   const side = s => {
     const q = key === 'deadbug' && s < 0 ? from : p;
     const at = (i, w) => key === 'raise' ? [50 + s * (q[i][0] - 50 + w), q[i][1], 0] : [q[i][0], q[i][1], s * w];
@@ -120,12 +149,21 @@ export function diagram(key, at, id, view = [0, 0]) {
   }
   if (key === 'legpress') line([near.foot[0] + 5, near.foot[1], -16], [near.foot[0] + 5, near.foot[1], 16], 'text', 4);
   for (const s of sides) {
-    for (const [n, a, b, w] of [['q', s.hip, s.knee, 8], ['c', s.knee, s.foot, 6], ['u', s.shoulder, s.elbow, 6], ['f', s.elbow, s.hand, 4.5]]) line(a, b, g.hot.includes(n) ? 'accent' : 'muted', w);
+    for (const [n, a, b, w] of [['q', s.hip, s.knee, 10], ['c', s.knee, s.foot, 7.5], ['u', s.shoulder, s.elbow, 7], ['f', s.elbow, s.hand, 5.5]]) line(a, b, g.hot.includes(n) ? 'accent' : 'muted', w);
+    dot(s.hand, 3, 'muted');
+    if (['squat', 'lunge', 'hinge', 'raise', 'curl', 'pushdown', 'ext', 'vpush', 'pallof', 'calf', 'bbrow', 'thrust'].includes(key)) {
+      const [x, y, z] = s.foot;
+      line(s.foot, key === 'raise' ? [x, y, z + 7] : [x + 7, key === 'calf' ? 93 : y, z], 'muted', 5);
+    }
     if (BELLS.includes(id)) line([s.hand[0] - 6, s.hand[1], s.hand[2]], [s.hand[0] + 6, s.hand[1], s.hand[2]], 'text', 5, 1);
   }
   const torso = g.hot.includes('t') ? 'accent' : 'muted';
-  for (const [a, b] of [[near.shoulder, far.shoulder], [near.hip, far.hip], [near.shoulder, near.hip], [far.shoulder, far.hip]]) line(a, b, torso, 6);
+  const chest = [near.shoulder, far.shoulder, far.hip, near.hip].map(c => project(c, view));
+  parts.push([chest.reduce((sum, c) => sum + c[2], 0) / 4, `<path d="M${chest.map(c => `${c[0]},${c[1]}`).join('L')}Z" fill="var(--${torso})" stroke="var(--${torso})" stroke-width="9" stroke-linejoin="round"/>`]);
+  line([(near.shoulder[0] + far.shoulder[0]) / 2, near.shoulder[1], (near.shoulder[2] + far.shoulder[2]) / 2], head, 'muted', 5);
   dot(head, 7, 'muted');
+  if (id === 'pull-up') line([near.hand[0], near.hand[1], -26], [near.hand[0], near.hand[1], 26], 'text', 3);
+  if (id === 'hip-thrust') { line([from[1][0], from[1][1] + 8, -16], [from[1][0], from[1][1] + 8, 16], 'line', 8, -30); line([from[1][0], 74, 0], [from[1][0], 95, 0], 'line', 3, -30); }
   if (BAR.includes(id)) {
     const [x, y] = ['squat', 'smith-squat', 'good-morning'].includes(id) ? [near.shoulder[0] - 3, near.shoulder[1] - 1] : near.hand;
     line([x, y, -24], [x, y, 24], 'text', 2.5);

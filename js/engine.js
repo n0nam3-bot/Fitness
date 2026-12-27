@@ -79,6 +79,9 @@ cable-extension|Cable overhead extension|db-extension|cables|5|Face away from th
 band-extension|Band overhead extension|db-extension|bands|3|Anchor low behind you.
 db-calf|Dumbbell calf raise|calf|dumbbells|4|Weights at your sides.
 machine-calf|Machine calf raise|calf|machines|5|Shoulders under the pads, balls of feet on the step.
+pull-up|Pull-up|lat-pulldown|bodyweight rack|5|Grip a little wider than your shoulders.
+bb-row|Barbell bent-over row|chest-row|barbell|5|Bar over mid foot.
+hip-thrust|Barbell hip thrust|glute-bridge|barbell bench|5|Bench at about knee height.
 band-pallof|Band Pallof press|pallof|bands|4|Anchor at chest height and stand side-on.`;
 for (const row of MORE.split('\n')) {
   const [id,name,base,gear,rating,setup] = row.split('|');

@@ -103,11 +103,15 @@
 - [x] **v0.9.0: Coaching**
   - [x] Weekly review, five-week blocks with a lighter week, recommended program.
 
+- [x] **v0.10.0: Demonstrations, batch 1**
+  - [x] Plank arms fixed, steady limb lengths, fuller figure.
+  - [x] Pull-up, bent-over row and hip thrust.
+
 ## Planned Enhancements
 
-- [ ] **v0.10.0: Better demonstrations**
+- [ ] **v0.10.1: Demonstrations, batch 2**
   - [ ] Fuller figures and a correct animation for every exercise.
-  - [ ] Pull-ups, bent-over rows, hip thrusts, flyes, side planks.
+  - [ ] Flyes and side planks.
 - [ ] **v0.11.0: Faster workouts**
   - [ ] Swap an exercise mid-session, repeat last set, per-exercise notes.
   - [ ] Custom exercises and favorites.
