@@ -1,4 +1,4 @@
-# Fitness v0.11.1
+# Fitness v0.11.2
 
 A free, private strength-training tracker that runs in your browser and works offline. No account, ads, API keys or dependencies.
 

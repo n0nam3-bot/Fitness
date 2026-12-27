@@ -43,8 +43,9 @@ Fitness/
 ├── package.json
 ├── sw.js
 ├── tests/
-│   └── audit.js
-│   ├── guides.js
+│   ├── audit.js
+│   ├── boot.js
+│   └── guides.js
 └── uploads/
     └── .gitkeep
 ```
@@ -89,3 +90,4 @@ Fitness/
 | `js/records.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/records.js |
 | `js/coach.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/coach.js |
 | `tests/guides.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/tests/guides.js |
+| `tests/boot.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/tests/boot.js |

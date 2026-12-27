@@ -45,5 +45,6 @@ export function coachPanel(state) {
     plan = `<p><strong>Week ${week} of 5.</strong> ${lighter ? 'Lighter week: new workouts use one set fewer and less weight.' : 'Build week. Week 5 is lighter.'}</p><button type="button" class="button button-secondary" data-block="end">End training block</button>`;
   } else if (state.routines?.sessions?.length) plan = '<p>A training block runs four build weeks, then one lighter week, and repeats.</p><button type="button" class="button button-secondary" data-block="start">Start training block</button>';
   const body = state.sessions.history.length ? `<p>${review.sessions} workout${review.sessions === 1 ? '' : 's'} in the last 7 days.</p>${row('Improved', review.improved)}${row('Stalled', review.stalled, 'Lower the weight about 5% and build reps back up, or swap the exercise.')}${row('Pain reported', review.pain, 'Swap it for now, and get it checked if it continues.')}` : '<p>Finish a workout to get your first weekly review.</p>';
+  if (!state.sessions.history.length && !state.routines?.sessions?.length) return '';
   return `<h2>Coach</h2>${body}${plan}`;
 }

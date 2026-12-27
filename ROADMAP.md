@@ -113,6 +113,9 @@
 - [x] **v0.11.1: Your own exercises**
   - [x] Custom exercises and favorites.
 
+- [x] **v0.11.2: Startup crash fix**
+  - [x] Saved plans load again; page titles back above the added buttons; startup test.
+
 ## Planned Enhancements
 
 - [ ] **v0.10.1: Demonstrations, batch 2**
