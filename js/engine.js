@@ -39,8 +39,56 @@ const REQUIRED_GEAR = {
   'glute-bridge':['bodyweight'], 'leg-curl':['machines'], calf:['bodyweight'], curl:['dumbbells'], 'cable-curl':['cables'], pressdown:['cables'], 'db-extension':['dumbbells'],
   deadbug:['bodyweight'], pallof:['cables'], plank:['bodyweight']
 };
+const STARS = {'bench':5,'machine-press':4,'db-floor-press':3,'pushup':4,'incline-db':5,'lat-pulldown':5,'chest-row':5,'db-row':5,'band-row':3,'ohp':5,'lateral':4,'face-pull':4,'squat':5,'leg-press':4,'goblet':4,'split-squat':4,'sit-stand':3,'rdl':5,'db-rdl':5,'glute-bridge':3,'leg-curl':4,'calf':3,'curl':4,'cable-curl':4,'pressdown':4,'db-extension':4,'deadbug':4,'pallof':4,'plank':3};
+for (const e of EXERCISES) e.rating = STARS[e.id];
+// New entries copy muscle, focus and issue screening from a similar exercise. id|name|copy of|gear|stars|setup
+const MORE = `db-bench|Dumbbell bench press|bench|dumbbells bench|5|Lie on the bench, weights over your chest, feet planted.
+close-grip-bench|Close-grip bench press|bench|barbell bench rack|4|Grip about shoulder width, elbows close.
+incline-bb|Incline barbell press|incline-db|barbell bench rack|4|Bench at about 30 degrees, bar over your upper chest.
+incline-machine|Incline machine press|incline-db|machines|4|Set the seat so handles meet your upper chest.
+close-pushup|Close-grip push-up|pushup|bodyweight|4|Hands just inside shoulder width.
+wide-pushup|Wide push-up|pushup|bodyweight|3|Hands a little wider than a normal push-up.
+front-squat|Front squat|squat|barbell rack|5|Bar across the front of your shoulders, elbows high.
+bw-squat|Bodyweight squat|goblet|bodyweight|3|Feet shoulder width, arms in front for balance.
+smith-squat|Smith machine squat|squat|machines|4|Bar on your upper back, feet slightly forward.
+single-leg-press|Single-leg press|leg-press|machines|4|One foot mid platform, hips flat.
+reverse-lunge|Reverse lunge|split-squat|bodyweight|4|Stand tall, then step one foot back.
+db-lunge|Dumbbell lunge|split-squat|dumbbells|4|Weights at your sides, long stride.
+deadlift|Barbell deadlift|rdl|barbell|5|Bar over mid foot, flat back, grip outside your legs.
+good-morning|Good morning|rdl|barbell rack|3|Bar on your upper back, knees soft. Start light.
+band-good-morning|Band good morning|rdl|bands|3|Stand on the band, loop it behind your shoulders.
+pull-through|Cable pull-through|rdl|cables|3|Face away from a low pulley, rope between your legs.
+db-ohp|Dumbbell shoulder press|ohp|dumbbells|5|Weights at shoulder height, ribs down.
+arnold-press|Arnold press|ohp|dumbbells|4|Start palms facing you and turn them as you press.
+machine-ohp|Machine shoulder press|ohp|machines|4|Back on the pad, handles at shoulder height.
+band-ohp|Band shoulder press|ohp|bands|3|Stand on the band, hands at shoulders.
+close-pulldown|Close-grip pulldown|lat-pulldown|cables|4|Thighs under the pad, narrow handle.
+band-pulldown|Band pulldown|lat-pulldown|bands|3|Anchor the band high and sit or kneel below it.
+cable-row|Seated cable row|chest-row|cables|5|Sit tall, knees soft, arms reaching forward.
+machine-row|Machine row|chest-row|machines|4|Chest on the pad, grip the handles.
+band-face-pull|Band face pull|face-pull|bands|3|Anchor at face height and step back.
+cable-lateral|Cable lateral raise|lateral|cables|5|Stand side-on to a low pulley.
+machine-lateral|Machine lateral raise|lateral|machines|4|Pads on your upper arms.
+band-lateral|Band lateral raise|lateral|bands|3|Stand on the band, ends in your hands.
+bb-curl|Barbell curl|curl|barbell|4|Palms up, elbows at your ribs.
+hammer-curl|Hammer curl|curl|dumbbells|4|Palms facing each other.
+band-curl|Band curl|curl|bands|3|Stand on the band, palms up.
+rope-pressdown|Rope pressdown|pressdown|cables|5|High pulley with a rope, elbows at your sides.
+band-pressdown|Band pressdown|pressdown|bands|3|Anchor the band high.
+cable-extension|Cable overhead extension|db-extension|cables|5|Face away from the pulley, rope behind your head.
+band-extension|Band overhead extension|db-extension|bands|3|Anchor low behind you.
+db-calf|Dumbbell calf raise|calf|dumbbells|4|Weights at your sides.
+machine-calf|Machine calf raise|calf|machines|5|Shoulders under the pads, balls of feet on the step.
+band-pallof|Band Pallof press|pallof|bands|4|Anchor at chest height and stand side-on.`;
+for (const row of MORE.split('\n')) {
+  const [id,name,base,gear,rating,setup] = row.split('|');
+  const like = EXERCISES.find(e => e.id === base), list = gear.split(' ');
+  const equipment = gear === 'bodyweight' ? 'home' : list.every(g => g === 'dumbbells' || g === 'bench') ? 'dumbbells' : 'gym';
+  const avoid = id === 'front-squat' ? [...like.avoid,'wrist'] : [...like.avoid];
+  EXERCISES.push({ ...like, id, name, base, setup, gear:list, rating:Number(rating), equipment, avoid, extra:true });
+}
 const GEAR_LABELS = { barbell:'Barbell', dumbbells:'Dumbbells', machines:'Machines', cables:'Cables', bench:'Bench', rack:'Rack', bands:'Bands', bodyweight:'Bodyweight' };
-for (const exercise of EXERCISES) exercise.gear = REQUIRED_GEAR[exercise.id] || (exercise.equipment==='gym'?['machines']:exercise.equipment==='dumbbells'?['dumbbells']:['bodyweight']);
+for (const exercise of EXERCISES) exercise.gear = exercise.gear || REQUIRED_GEAR[exercise.id] || (exercise.equipment==='gym'?['machines']:exercise.equipment==='dumbbells'?['dumbbells']:['bodyweight']);
 
 const SPLIT_NAMES = {
   2:[['Full Body A','Full body'],['Full Body B','Full body']],
@@ -58,7 +106,7 @@ function goalPrescription(goal, experience) {
 }
 
 function pickForFocus(focus, profile, limit) {
-  const pool = getExerciseLibrary(profile);
+  const pool = getExerciseLibrary(profile).sort((a, b) => Number(Boolean(a.extra)) - Number(Boolean(b.extra)));
   const groups = focus === 'Upper body' ? ['push','pull','arms'] : focus === 'Lower body' ? ['legs','core'] : focus === 'Push' ? ['push','arms'] : focus === 'Pull' ? ['pull','arms'] : focus === 'Lower' ? ['legs','core'] : focus === 'Full body' ? ['push','pull','legs','core'] : ['push','pull','legs'];
   const chosen = [];
   const seen = new Set();

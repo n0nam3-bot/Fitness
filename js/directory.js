@@ -5,7 +5,7 @@ import { EQUIPMENT_PRESETS, ISSUE_LABELS } from './constants.js';
 const GEAR = ['barbell', 'dumbbells', 'machines', 'cables', 'bench', 'rack', 'bands', 'bodyweight'];
 const LEVELS = ['beginner', 'intermediate', 'advanced'];
 // Editorial rating by skill needed. Anything not listed is beginner.
-const HARDER = { bench: 1, squat: 1, rdl: 1, ohp: 1, 'db-row': 1, 'db-rdl': 1, 'split-squat': 1, 'incline-db': 1 };
+const HARDER = { bench: 1, squat: 1, rdl: 1, ohp: 1, 'db-row': 1, 'db-rdl': 1, 'split-squat': 1, 'incline-db': 1, 'close-grip-bench': 1, 'incline-bb': 1, 'front-squat': 2, deadlift: 1, 'good-morning': 2, 'db-ohp': 1, 'arnold-press': 1, 'db-lunge': 1, 'single-leg-press': 1 };
 const cap = s => s[0].toUpperCase() + s.slice(1);
 export function exerciseStatus(ex, profile) {
   const owned = profile.equipmentInventory || EQUIPMENT_PRESETS[profile.equipment] || GEAR;
@@ -28,17 +28,17 @@ if (typeof document !== 'undefined') document.addEventListener('click', event =>
   dialog.setAttribute('aria-label', 'Exercise directory');
   dialog.innerHTML = `<form method="dialog"><h2>Exercises</h2><button class="button button-secondary">Close</button></form>
     <div class="directory-filters"><label>Search<input name="q" type="search"></label>${select('muscle', 'Body part', [...new Set(all.map(e => e.muscle))])}${select('level', 'Difficulty', LEVELS)}${select('gear', 'Equipment used', GEAR)}<label class="directory-check"><input name="ready" type="checkbox"> Only what I can do</label></div>
-    <p class="muted" role="status"></p><ul class="directory-list"></ul>`;
+    <p class="muted">Stars are this app’s opinion of value for strength and muscle: muscle worked, room to add load and stability. Highest first.</p><p class="muted" role="status"></p><ul class="directory-list"></ul>`;
   const value = name => dialog.querySelector(`[name="${name}"]`).value;
   const render = () => {
     const ready = dialog.querySelector('[name="ready"]').checked;
     const rows = all.map(ex => ({ ex, ...exerciseStatus(ex, profile) })).filter(({ ex, level, reasons }) =>
       ex.name.toLowerCase().includes(value('q').trim().toLowerCase()) && (!value('muscle') || ex.muscle === value('muscle'))
-      && (!value('level') || level === value('level')) && (!value('gear') || ex.gear.includes(value('gear'))) && (!ready || !reasons.length));
+      && (!value('level') || level === value('level')) && (!value('gear') || ex.gear.includes(value('gear'))) && (!ready || !reasons.length)).sort((a, b) => b.ex.rating - a.ex.rating || a.ex.name.localeCompare(b.ex.name));
     dialog.querySelector('[role="status"]').textContent = rows.length ? `${rows.length} of ${all.length} exercises` : 'No matches. Clear a filter to see more.';
     dialog.querySelector('ul').innerHTML = rows.map(({ ex, level, reasons }) => {
       const swap = reasons.length && getExerciseSubstitutions(ex.id, profile).find(s => !exerciseStatus(s, profile).reasons.length);
-      return `<li><strong>${ex.name}</strong><span class="muted">${ex.muscle} · ${cap(level)} · ${ex.gear.join(' + ')}</span><span>${reasons.length ? reasons.join('. ') : '✓ You can do this'}</span>${swap ? `<span>Try instead: ${swap.name}</span>` : ''}<button type="button" class="button button-secondary" data-guide="${ex.id}">How to do it</button></li>`;
+      return `<li><strong>${ex.name}</strong><span role="img" aria-label="${ex.rating} out of 5 stars">${'★'.repeat(ex.rating)}${'☆'.repeat(5 - ex.rating)}</span><span class="muted">${ex.muscle} · ${cap(level)} · ${ex.gear.join(' + ')}</span><span>${reasons.length ? reasons.join('. ') : '✓ You can do this'}</span>${swap ? `<span>Try instead: ${swap.name}</span>` : ''}<button type="button" class="button button-secondary" data-guide="${ex.id}">How to do it</button></li>`;
     }).join('');
   };
   dialog.addEventListener('input', render);

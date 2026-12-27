@@ -69,10 +69,10 @@ export const CUES = {
   pallof: ['Press straight out. Breathe out.', 'Bring your hands back in. Breathe in.'], plank: ['Hold still and breathe slowly.', 'Hold still and breathe slowly.']
 };
 // Equipment drawn per exercise.
-const BAR = ['bench', 'squat', 'ohp', 'rdl'];
-const BELLS = ['db-floor-press', 'incline-db', 'db-row', 'lateral', 'goblet', 'split-squat', 'db-rdl', 'curl', 'db-extension'];
+const BAR = ['bench', 'squat', 'ohp', 'rdl', 'close-grip-bench', 'incline-bb', 'front-squat', 'smith-squat', 'deadlift', 'good-morning', 'bb-curl'];
+const BELLS = ['db-bench', 'db-lunge', 'db-ohp', 'arnold-press', 'hammer-curl', 'db-calf', 'db-floor-press', 'incline-db', 'db-row', 'lateral', 'goblet', 'split-squat', 'db-rdl', 'curl', 'db-extension'];
 // Fixed point each cable or band pulls from.
-const CABLE = { 'lat-pulldown': [56, 0], 'face-pull': [92, 24], 'cable-curl': [82, 92], pressdown: [70, 2], pallof: [8, 40], 'band-row': [92, 46] };
+const CABLE = { 'close-pulldown': [56, 0], 'band-pulldown': [56, 0], 'cable-row': [92, 46], 'band-face-pull': [92, 24], 'cable-lateral': [30, 95], 'band-lateral': [50, 95], 'band-curl': [50, 95], 'band-ohp': [50, 95], 'band-good-morning': [50, 95], 'pull-through': [8, 90], 'rope-pressdown': [70, 2], 'band-pressdown': [70, 2], 'cable-extension': [15, 80], 'band-extension': [30, 95], 'band-pallof': [8, 40], 'lat-pulldown': [56, 0], 'face-pull': [92, 24], 'cable-curl': [82, 92], pressdown: [70, 2], pallof: [8, 40], 'band-row': [92, 46] };
 const points = s => s.split(' ').map(v => v.split(',').map(Number));
 // view is [turn, tilt] in degrees. 0,0 is the original drawing.
 function project([x, y, z], [turn, tilt]) {
@@ -127,7 +127,7 @@ export function diagram(key, at, id, view = [0, 0]) {
   for (const [a, b] of [[near.shoulder, far.shoulder], [near.hip, far.hip], [near.shoulder, near.hip], [far.shoulder, far.hip]]) line(a, b, torso, 6);
   dot(head, 7, 'muted');
   if (BAR.includes(id)) {
-    const [x, y] = id === 'squat' ? [near.shoulder[0] - 3, near.shoulder[1] - 1] : near.hand;
+    const [x, y] = ['squat', 'smith-squat', 'good-morning'].includes(id) ? [near.shoulder[0] - 3, near.shoulder[1] - 1] : near.hand;
     line([x, y, -24], [x, y, 24], 'text', 2.5);
     for (const z of [-22, 22]) dot([x, y, z], 8, 'text');
   }
@@ -189,7 +189,7 @@ if (typeof document !== 'undefined') {
     const wanted = opener.dataset.guide || document.querySelector('#builderExerciseSelect').value;
     const ex = all.find(e => e.id === wanted || e.name === wanted);
     if (!ex) return;
-    const [pattern, setup] = GUIDES[ex.id], g = PATTERNS[pattern];
+    const [pattern, setup] = GUIDES[ex.id] || [GUIDES[ex.base][0], ex.setup], g = PATTERNS[pattern];
     [key, id, clock, view, rate] = [pattern, ex.id, 0, [30, 10], 1];
     if (!dialog) {
       dialog = document.body.appendChild(document.createElement('dialog'));
@@ -199,6 +199,7 @@ if (typeof document !== 'undefined') {
     }
     const list = items => items.map(i => `<li>${i}</li>`).join('');
     dialog.innerHTML = `<form method="dialog"><h2 id="guideTitle">${ex.name}</h2><button class="button button-secondary">Close</button></form>
+      <p aria-label="${ex.rating} out of 5 stars">${'★'.repeat(ex.rating)}${'☆'.repeat(5 - ex.rating)}</p>
       <p class="guide-cue"></p><div class="guide-figure" tabindex="0" aria-label="Figure. Drag or use arrow keys to rotate."></div>
       <p class="muted">Drag the figure to rotate it.</p>
       <div class="guide-views">${Object.keys(VIEWS).map(v => `<button type="button" class="button button-secondary" data-angle="${v}">${v}</button>`).join('')}<button type="button" class="button button-secondary" data-slow aria-pressed="false">Slow</button></div>

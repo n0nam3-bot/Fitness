@@ -91,7 +91,12 @@
   - [x] Exercise directory with filters and profile checks.
   - [x] Clearer "Discard workout" button.
 
+- [x] **v0.6.0: More exercises and ratings**
+  - [x] 67 exercises, each with a 5-star rating; directory sorts by rating.
+
 ## Planned Enhancements
+
+- [ ] New animations for pull-ups, bent-over rows, hip thrusts, flyes and side planks.
 
 - [ ] **v0.5.1**
   - [ ] Performance and browser-compatibility review (carried from v0.1.0).
