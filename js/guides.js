@@ -1,0 +1,98 @@
+// Offline form guides and stick-figure diagrams. No network, no dependencies.
+// Pose: head, shoulder, elbow, hand, hip, knee, foot as x,y pairs. hot: t torso, u upper arm, f forearm, q thigh, c shin.
+const P = (hot, joint, start, finish, steps, avoid, second) => ({ hot, joint, start, finish, steps, avoid, second });
+export const PATTERNS = {
+  squat: P('qt', 'knee', '50,15 50,27 58,36 54,27 50,52 52,72 50,92', '58,33 52,43 62,50 58,42 36,68 60,70 50,92', ['Inhale and brace, then sit hips back and down.', 'Keep knees tracking over toes and feet flat.', 'Exhale as you drive up through the whole foot.'], ['Knees caving inward', 'Lower back rounding or heels lifting'], 'Glutes, core'),
+  legpress: P('qu', 'knee', '18,42 24,52 30,66 36,74 40,78 54,56 74,50', '18,42 24,52 30,66 36,74 40,78 62,66 84,54', ['Lower the platform under control while inhaling.', 'Stop before your hips curl off the pad.', 'Exhale and press without locking your knees hard.'], ['Hips lifting off the seat', 'Knees snapping straight'], 'Glutes, hamstrings'),
+  lunge: P('q', 'knee', '50,17 50,29 50,42 50,54 50,54 62,72 68,92', '50,30 50,42 50,55 50,67 50,68 68,72 68,92', ['Inhale and drop the back knee straight down.', 'Keep your front foot flat and torso tall.', 'Exhale and push through the front foot.'], ['Front knee collapsing inward', 'Bouncing the back knee on the floor'], 'Hamstrings, core'),
+  hinge: P('qt', 'hip', '50,15 50,27 52,41 53,55 50,53 51,72 50,92', '76,39 66,45 64,59 62,72 38,55 50,73 50,92', ['Inhale, brace and push hips back with soft knees.', 'Keep the weight close to your legs.', 'Exhale and drive hips forward to stand tall.'], ['Rounding the back', 'Leaning back hard at the top'], 'Glutes, back'),
+  bridge: P('q', 'hip', '14,86 24,86 36,89 48,89 52,86 66,68 74,90', '14,86 24,86 36,89 48,89 50,70 68,68 74,90', ['Exhale and lift hips by squeezing your glutes.', 'Pause with shoulders, hips and knees in line.', 'Inhale and lower slowly.'], ['Arching the lower back', 'Pushing through your toes'], 'Hamstrings, core'),
+  hpush: P('tu', 'elbow', '14,64 26,68 26,52 26,36 58,68 72,66 76,90', '14,64 26,68 38,78 32,62 58,68 72,66 76,90', ['Inhale and lower with elbows angled toward your ribs.', 'Touch or stop at a pain-free depth.', 'Exhale and press up until arms are straight.'], ['Elbows flared straight out', 'Wrists bent back'], 'Triceps, front shoulders'),
+  incline: P('tu', 'elbow', '22,36 30,46 32,32 34,18 52,70 70,68 74,92', '22,36 30,46 42,60 42,44 52,70 70,68 74,92', ['Inhale and lower the weights beside your upper chest.', 'Keep shoulder blades against the bench.', 'Exhale and press up and slightly together.'], ['Elbows flared wide', 'Bench set so steep it becomes a shoulder press'], 'Front shoulders, triceps'),
+  pushup: P('tu', 'elbow', '18,46 28,54 28,72 28,90 56,68 72,78 88,90', '18,68 28,74 42,78 28,90 56,80 72,84 88,90', ['Make one straight line from head to heels.', 'Inhale and lower your chest between your hands.', 'Exhale and push the floor away.'], ['Hips sagging', 'Elbows flared straight out'], 'Triceps, core'),
+  vpush: P('u', 'elbow', '50,19 50,31 58,42 58,28 50,56 50,74 50,92', '48,20 50,31 52,17 52,4 50,56 50,74 50,92', ['Squeeze glutes and brace.', 'Exhale and press up, moving your head through at the top.', 'Inhale and lower to your collarbone.'], ['Arching your lower back', 'Forcing a painful overhead range'], 'Triceps, upper chest'),
+  vpull: P('tu', 'elbow', '48,34 50,46 52,30 54,14 50,72 68,72 68,92', '48,34 50,46 60,58 56,42 50,72 68,72 68,92', ['Set shoulders down before you bend your arms.', 'Exhale and pull elbows toward your ribs.', 'Inhale and let the bar rise under control.'], ['Pulling behind the neck', 'Swinging your torso'], 'Biceps, rear shoulders'),
+  hpull: P('tu', 'elbow', '42,28 44,40 60,46 76,48 40,68 60,72 66,92', '42,28 44,40 32,54 50,52 40,68 60,72 66,92', ['Keep your chest tall and neck relaxed.', 'Exhale and draw elbows back.', 'Inhale and reach forward slowly.'], ['Shrugging toward your ears', 'Jerking with your lower back'], 'Biceps, rear shoulders'),
+  raise: P('u', 'shoulder', '50,18 50,30 55,44 57,58 50,56 50,74 50,92', '50,18 50,30 66,31 81,32 50,56 50,74 50,92', ['Raise arms out to the side with soft elbows, exhaling.', 'Stop about level with your shoulders.', 'Inhale and lower slowly.'], ['Swinging the weights', 'Shrugging'], 'Upper traps'),
+  curl: P('f', 'elbow', '50,16 50,28 50,43 53,57 50,54 50,73 50,92', '50,16 50,28 50,43 60,31 50,54 50,73 50,92', ['Keep elbows by your sides.', 'Exhale and curl without moving your torso.', 'Inhale and lower until arms are nearly straight.'], ['Swinging your hips', 'Wrists folding back'], 'Forearms'),
+  pushdown: P('u', 'elbow', '52,16 50,28 50,43 64,34 48,54 49,73 48,92', '52,16 50,28 50,43 53,58 48,54 49,73 48,92', ['Pin elbows to your sides.', 'Exhale and straighten your arms.', 'Inhale and return until you feel control slipping, no higher.'], ['Elbows drifting forward', 'Leaning your weight on the handle'], 'Forearms'),
+  ext: P('u', 'elbow', '50,19 50,31 54,16 42,24 50,56 50,74 50,92', '50,19 50,31 54,16 56,3 50,56 50,74 50,92', ['Brace with upper arms pointing up.', 'Inhale and lower behind your head in a comfortable range.', 'Exhale and straighten your elbows.'], ['Elbows flaring wide', 'Arching your lower back'], 'Forearms'),
+  legcurl: P('q', 'knee', '26,26 30,38 36,52 46,60 34,66 58,66 82,66', '26,26 30,38 36,52 46,60 34,66 58,66 56,90', ['Line your knees up with the machine pivot.', 'Exhale and pull your heels down and back.', 'Inhale and return slowly.'], ['Hips lifting off the seat', 'Letting the stack slam'], 'Calves'),
+  calf: P('c', 'knee', '50,16 50,28 52,42 52,55 50,54 50,73 50,92', '50,9 50,21 52,35 52,48 50,47 50,66 52,85', ['Stand tall and hold support if needed.', 'Exhale and rise onto the balls of your feet.', 'Pause, then inhale and lower slowly.'], ['Bouncing', 'Ankles rolling outward'], 'Feet'),
+  deadbug: P('t', 'hip', '18,82 30,84 30,70 30,56 56,84 56,66 72,66', '18,82 30,84 18,76 6,72 56,84 74,78 92,76', ['Press your lower back gently into the floor.', 'Exhale and extend the opposite arm and leg.', 'Inhale, return and switch sides.'], ['Lower back lifting', 'Holding your breath'], 'Hip flexors'),
+  pallof: P('t', 'elbow', '50,16 50,28 46,42 56,40 50,54 50,73 50,92', '50,16 50,28 64,38 80,38 50,54 50,73 50,92', ['Stand side-on to the cable and brace.', 'Exhale and press your hands straight out.', 'Resist turning, then return and breathe.'], ['Hips or shoulders rotating', 'Shrugging'], 'Glutes, shoulders'),
+  plank: P('t', 'shoulder', '18,66 28,72 28,90 42,90 56,77 72,83 88,90', '18,66 28,72 28,90 42,90 56,77 72,83 88,90', ['Stack elbows under shoulders.', 'Squeeze glutes and hold a straight line.', 'Breathe slowly; end the set when form slips.'], ['Hips sagging or piking', 'Holding your breath'], 'Shoulders, glutes')
+};
+// id: [pattern, setup]
+export const GUIDES = {
+  bench: ['hpush', 'Lie with eyes under the bar, feet planted, grip just wider than shoulders, shoulder blades back.'],
+  'machine-press': ['hpush', 'Set the seat so handles meet mid chest; back on the pad, feet flat.'],
+  'db-floor-press': ['hpush', 'Lie on the floor, knees bent, weights over your chest, wrists stacked.'],
+  pushup: ['pushup', 'Hands slightly wider than shoulders, feet hip width, glutes and abs tight.'],
+  'incline-db': ['incline', 'Bench at about 30 degrees, feet planted, weights over your upper chest.'],
+  'lat-pulldown': ['vpull', 'Thighs under the pad, grip just wider than shoulders, lean back slightly.'],
+  'chest-row': ['hpull', 'Chest on the pad, feet planted, grip about shoulder width.'],
+  'db-row': ['hpull', 'One hand and knee on a bench, back flat, other foot out for balance.'],
+  'band-row': ['hpull', 'Anchor the band securely at chest height; step back to light tension, knees soft.'],
+  ohp: ['vpush', 'Feet hip width, bar at collarbone, grip just outside shoulders.'],
+  lateral: ['raise', 'Stand tall, weights at your sides, elbows soft. The diagram shows one side from the front.'],
+  'face-pull': ['hpull', 'Rope at face height, step back, palms in; pull toward your eyebrows with elbows high.'],
+  squat: ['squat', 'Bar on upper back, not neck; feet shoulder width, toes slightly out. Set the rack safeties.'],
+  'leg-press': ['legpress', 'Back and hips flat on the pad, feet shoulder width mid platform.'],
+  goblet: ['squat', 'Hold one dumbbell at your chest, elbows down, feet shoulder width.'],
+  'split-squat': ['lunge', 'Long stride stance, feet hip width apart, weights at your sides.'],
+  'sit-stand': ['squat', 'Sit near the front of a sturdy chair, feet hip width and slightly back.'],
+  rdl: ['hinge', 'Stand with the bar at your thighs, hands just outside hips, feet hip width.'],
+  'db-rdl': ['hinge', 'Dumbbells in front of your thighs, feet hip width, knees soft.'],
+  'glute-bridge': ['bridge', 'Lie on your back, knees bent, heels hip width and close to your hips.'],
+  'leg-curl': ['legcurl', 'Back on the pad, thigh pad snug, ankle pad just above your heels.'],
+  calf: ['calf', 'Feet hip width, weight on the balls of your feet. Hold a wall.'],
+  curl: ['curl', 'Stand tall, palms forward, dumbbells at your sides.'],
+  'cable-curl': ['curl', 'Low pulley, stand close, palms up, elbows at your ribs.'],
+  pressdown: ['pushdown', 'High pulley, small forward lean, elbows bent at your sides.'],
+  'db-extension': ['ext', 'Hold one dumbbell overhead with both hands, ribs down.'],
+  deadbug: ['deadbug', 'Lie on your back, arms up, hips and knees at 90 degrees.'],
+  pallof: ['pallof', 'Cable at chest height, feet shoulder width, handle at your breastbone.'],
+  plank: ['plank', 'Forearms down, elbows under shoulders, legs straight. A held position, so start and finish match.']
+};
+const BONES = [['t', 1, 4], ['u', 1, 2], ['f', 2, 3], ['q', 4, 5], ['c', 5, 6]];
+const JOINTS = { elbow: [1, 2, 3], knee: [4, 5, 6], hip: [1, 4, 5], shoulder: [4, 1, 2] };
+export function diagram(key, phase) {
+  const g = PATTERNS[key], p = g[phase].split(' ').map(s => s.split(',').map(Number));
+  const [a, b, c] = JOINTS[g.joint].map(i => p[i]);
+  let deg = Math.abs(Math.atan2(a[1] - b[1], a[0] - b[0]) - Math.atan2(c[1] - b[1], c[0] - b[0])) * 180 / Math.PI;
+  if (deg > 180) deg = 360 - deg;
+  const bones = BONES.map(([k, i, j]) => `<path d="M${p[i]}L${p[j]}" stroke="var(--${g.hot.includes(k) ? 'accent' : 'muted'})" stroke-width="${g.hot.includes(k) ? 6 : 3.5}"/>`).join('');
+  const benched = ['hpush', 'incline', 'legpress', 'legcurl', 'vpull', 'hpull'].includes(key);
+  const bench = benched ? `<path d="M${p[1][0] - 2},${p[1][1] + 7}L${p[4][0] + 2},${p[4][1] + 7}" stroke="var(--line)" stroke-width="5"/>` : '';
+  const load = ['pushup', 'bridge', 'calf', 'deadbug', 'plank', 'legpress', 'legcurl'].includes(key) ? '' : `<circle cx="${p[3][0]}" cy="${p[3][1]}" r="5.5" stroke="var(--text)" stroke-width="2.5"/>`;
+  return `<svg viewBox="0 -6 100 104" role="img" aria-label="${phase} position, ${g.joint} about ${Math.round(deg / 5) * 5} degrees" fill="none" stroke-linecap="round"><path d="M4 95H96" stroke="var(--line)" stroke-width="1.5"/>${bench}${bones}${load}<circle cx="${p[0][0]}" cy="${p[0][1]}" r="6" fill="var(--muted)"/><circle cx="${b[0]}" cy="${b[1]}" r="4" stroke="var(--text)" stroke-width="1.5"/></svg><p>${g.joint[0].toUpperCase() + g.joint.slice(1)} about ${Math.round(deg / 5) * 5}°. Highlighted: working areas. Drawing is simplified.</p>`;
+}
+if (typeof document !== 'undefined') {
+  let dialog, current;
+  const show = phase => {
+    dialog.querySelector('.guide-figure').innerHTML = diagram(current, phase);
+    dialog.querySelectorAll('[data-phase]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.phase === phase)));
+  };
+  document.addEventListener('click', async event => {
+    const phase = event.target.closest('[data-phase]');
+    if (phase) return show(phase.dataset.phase);
+    const opener = event.target.closest('[data-guide]');
+    if (!opener) return;
+    const { getExerciseLibrary } = await import('./engine.js');
+    const all = getExerciseLibrary({ equipmentInventory: ['barbell', 'dumbbells', 'machines', 'cables', 'bench', 'rack', 'bands', 'bodyweight'], issues: [] });
+    const wanted = opener.dataset.guide || document.querySelector('#builderExerciseSelect').value;
+    const ex = all.find(e => e.id === wanted || e.name === wanted);
+    if (!ex) return;
+    const [key, setup] = GUIDES[ex.id], g = PATTERNS[key];
+    current = key;
+    if (!dialog) { dialog = document.body.appendChild(document.createElement('dialog')); dialog.className = 'guide-dialog'; dialog.setAttribute('aria-labelledby', 'guideTitle'); }
+    const list = items => items.map(i => `<li>${i}</li>`).join('');
+    dialog.innerHTML = `<form method="dialog"><h2 id="guideTitle">${ex.name}</h2><button class="button button-secondary">Close</button></form>
+      <div class="guide-toggle"><button type="button" class="button button-secondary" data-phase="start">Start</button><button type="button" class="button button-secondary" data-phase="finish">Finish</button></div><div class="guide-figure"></div>
+      <h3>Setup</h3><p>${setup}</p><h3>Do the rep</h3><ol>${list(g.steps)}</ol><h3>Avoid</h3><ul>${list(g.avoid)}</ul>
+      <h3>Muscles</h3><p>Primary: ${ex.muscle}. Secondary: ${g.second}.</p><p class="muted">Stop if you feel pain. This is general guidance, not medical advice.</p>`;
+    show('start');
+    dialog.showModal();
+  });
+}

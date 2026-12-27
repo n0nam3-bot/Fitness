@@ -1,3 +1,4 @@
+import { GUIDES, PATTERNS, diagram } from '../js/guides.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
@@ -74,6 +75,11 @@ for(const file of files.filter(item=>item.endsWith('.js'))){
 for(const file of files.filter(item=>item.endsWith('.css')))checkBalanced(fs.readFileSync(path.join(ROOT,file),'utf8'),file,'{','}');
 for(const key of REQUIRED_STORAGE){if(!files.some(file=>file.startsWith('js/'))||!files.some(file=>file==='js/constants.js'&&fs.readFileSync(path.join(ROOT,file),'utf8').includes(key)))fail(`Local storage schema key "${key}" is not declared in js/constants.js.`);}
 
+const exerciseIds=[...fs.readFileSync(path.join(ROOT,'js/engine.js'),'utf8').matchAll(/\bid:'([^']+)',name:'/g)].map(m=>m[1]);
+if(!exerciseIds.length)fail('Form guides: no exercises found.');
+for(const id of exerciseIds){const [key,setup]=GUIDES[id]||[];const g=PATTERNS[key];
+  if(!g||!setup||g.steps.length<2||g.steps.length>4||!g.avoid.length||!g.second){fail(`Form guide invalid for ${id}`);continue;}
+  for(const phase of ['start','finish'])if(g[phase].split(' ').length!==7||diagram(key,phase).includes('NaN'))fail(`Diagram invalid for ${id} ${phase}`);}
 const indexPath=path.join(ROOT,'FILE_INDEX.md');
 if(!fs.existsSync(indexPath))fail('FILE_INDEX.md is missing.');
 else{
@@ -129,9 +135,9 @@ if(legacyState.settings.progressionStyle!=='balanced'||legacyState.settings.effo
 if(reloadedUnitState.routines?.customTemplates?.[0]?.id!=='routine-test')fail('Saved custom routines did not survive storage reload.');
 if(originalLocalStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=originalLocalStorage;
 const constants=fs.readFileSync(path.join(ROOT,'js/constants.js'),'utf8');
-if(!constants.includes("APP_VERSION = '0.4.3'"))fail('js/constants.js: APP_VERSION must be 0.4.3 for this release.');
+if(!constants.includes("APP_VERSION = '0.4.4'"))fail('js/constants.js: APP_VERSION must be 0.4.4 for this release.');
 const packageInfo=JSON.parse(fs.readFileSync(path.join(ROOT,'package.json'),'utf8'));
-if(packageInfo.version!=='0.4.3')fail('package.json: version must match 0.4.3.');
+if(packageInfo.version!=='0.4.4')fail('package.json: version must match 0.4.4.');
 const app=fs.readFileSync(path.join(ROOT,'js/app.js'),'utf8');
 for(const marker of ['changeUnitSystem','weightFromDisplay(enteredWeight)','lengthFromDisplay(data.get(\'waist\'))','unitSystemSelect'])if(!app.includes(marker))fail(`js/app.js: unit preference behavior is missing ${marker}.`);
 const storage=fs.readFileSync(path.join(ROOT,'js/storage.js'),'utf8');
@@ -246,7 +252,7 @@ const lighter = estimateNextTarget('bench', progressionHistory, 'hypertrophy', {
 if (!lighter.deload || lighter.volumeDelta !== -1 || lighter.weight >= 80) fail('engine.js: queued deload must reduce load and one working set.');
 
 const sw=fs.readFileSync(path.join(ROOT,'sw.js'),'utf8');
-if(!sw.includes("'fitness-v0.4.3'"))fail('sw.js: cache name must match the release.');
+if(!sw.includes("'fitness-v0.4.4'"))fail('sw.js: cache name must match the release.');
 for(const file of files.filter(f=>/^(js|css|icons)\//.test(f)))if(!sw.includes(`./${file}`))fail(`sw.js: ${file} is not precached.`);
 const sealed=await sealBackup({app:'Fitness',state:{profile:{},sessions:{history:[]}},photos:[]});
 await openBackup(JSON.parse(JSON.stringify(sealed))).catch(()=>fail('Backup round-trip failed.'));

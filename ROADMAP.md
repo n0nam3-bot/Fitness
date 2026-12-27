@@ -80,9 +80,12 @@
 - [x] **v0.4.3: Your colors**
   - [x] Background and accent presets, color wheel and hex entry, including light mode.
 
+- [x] **v0.4.4: Form guides and movement visuals**
+  - [x] Setup, steps, mistakes and muscles for all 29 exercises; offline start and finish diagrams.
+
 ## Planned Enhancements
 
-- [ ] **v0.4.4**
+- [ ] **v0.4.5**
   - [ ] Performance and browser-compatibility review (carried from v0.1.0).
   - [ ] Real-device Safari and Firefox checks (carried from v0.1.1).
   - [ ] Screen-by-screen layout pass for Plan, Workout and Progress.

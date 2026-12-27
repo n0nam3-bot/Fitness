@@ -27,6 +27,7 @@ Fitness/
 │   ├── constants.js
 │   ├── editing.js
 │   ├── engine.js
+│   ├── guides.js
 │   ├── portability.js
 │   ├── pwa.js
 │   ├── recovery.js
@@ -77,3 +78,4 @@ Fitness/
 | `js/editing.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/editing.js |
 | `DESIGN.md` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/DESIGN.md |
 | `js/theme.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/theme.js |
+| `js/guides.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides.js |

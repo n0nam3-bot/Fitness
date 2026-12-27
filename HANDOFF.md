@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.4.3
+- **Version:** v0.4.4
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -55,10 +55,11 @@ The archive root must contain repository-relative paths directly (for example `i
 | v0.4.1 | Graphite colors | Replaced the plate color theme with neutral gray and white. |
 | v0.4.2 | Crimson selection | Crimson selected states and actions, current step highlight, icons. |
 | v0.4.3 | Your colors | User background and accent, light mode. |
+| v0.4.4 | Form guides | Exercise instructions and offline diagrams. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.4.3`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
+The schema marker is `fitness.v1.schema` with value `0.4.4`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
 
 | Key | Shape / purpose |
 |---|---|
@@ -177,6 +178,10 @@ Follow `DESIGN.md` for any UI change. Filter used: github.com/miqdadbadjuber/ant
 ## v0.4.3 user colors
 
 - `settings.colors` is `{ bg, accent }` hex strings; missing or invalid values use the defaults. `js/theme.js` applies them. Never hard-code hex colors in components.
+
+## v0.4.4 form guides
+
+- `js/guides.js`: `GUIDES[id]` is `[pattern, setup]`; `PATTERNS` holds poses and cues. Every new exercise needs a `GUIDES` entry or the audit fails. Any `[data-guide]` button opens the dialog.
 
 ## FILES TO DELETE
 
