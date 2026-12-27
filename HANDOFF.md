@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.4.1
+- **Version:** v0.4.2
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -53,10 +53,11 @@ The archive root must contain repository-relative paths directly (for example `i
 | v0.3.0 | Anti-slop pass | `DESIGN.md`, 44px controls, 12px text floor, contrast and copy fixes. |
 | v0.4.0 | Visual refresh | Plate colors, start guide, drawn nav icons, up next card first, roadmap restructure. |
 | v0.4.1 | Graphite colors | Replaced the plate color theme with neutral gray and white. |
+| v0.4.2 | Crimson selection | Crimson selected states and actions, current step highlight, icons. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.4.1`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
+The schema marker is `fitness.v1.schema` with value `0.4.2`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
 
 | Key | Shape / purpose |
 |---|---|
@@ -170,7 +171,7 @@ Follow `DESIGN.md` for any UI change. Filter used: github.com/miqdadbadjuber/ant
 ## v0.4.0 visual refresh
 
 - Color tokens sit near the end of `css/styles.css`; see `DESIGN.md` (graphite since v0.4.1). `#startGuide` hides after the first completed workout.
-- App icons in `icons/` still use the old green.
+- v0.4.2: crimson selection rules are at the end of `css/styles.css`; `#startGuide[data-step]` marks the current step; icons recolored.
 
 ## FILES TO DELETE
 

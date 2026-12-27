@@ -91,7 +91,7 @@ label:has(>input[type=checkbox]){min-height:44px}
 label:focus-within{outline:3px solid var(--accent);outline-offset:2px}label:has(>input:not([type=file])):focus-within{outline:none}
 
 /* v0.4.1 graphite: white = act, red = pain or delete */
-:root{--bg:#111214;--panel:#191b1e;--panel-2:#212429;--line:#30343a;--text:#f3f4f5;--muted:#a8adb4;--accent:#f3f4f5;--accent-dark:#d5d7da;--green:#f3f4f5;--red:#e5837c}
+:root{--bg:#111214;--panel:#191b1e;--panel-2:#212429;--line:#30343a;--text:#f3f4f5;--muted:#a8adb4;--accent:#ff5a6e;--accent-dark:#b5102c;--green:#ff5a6e;--crimson:#b5102c;--red:#e5837c}
 .sidebar{background:#212125}
 .field input,.field select,.field textarea,.input-wrap,.set-line input,.set-line select,.builder-inline-fields input,.builder-inline-fields select,.plan-exercise-controls select,.schedule-day-control select,.tool-output,.issue-option,.equipment-option,.builder-controls,.builder-preview,.builder-exercise-row,.saved-routine-card,.builder-day-card,.photo-tile,.calendar-day-card,.soreness-row,.readiness-components>div,.progression-deload-control,.progression-guidance,.nutrition-guidance,.recovery-muscle-card.heat-quiet{background-color:#1e1e22;border-color:var(--line);color:var(--text)}
 .button-secondary,.button-quiet,.day-tag,.builder-day-exercises span,.nav-item:hover{background:#404044;border-color:#626266;color:var(--text)}
@@ -119,3 +119,17 @@ svg.nav-icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2
 .start-guide strong{font-size:15px}.start-guide small{font-size:13px;color:var(--muted)}
 @media(max-width:760px){.sidebar{background:#212125}.hero-heading{flex-direction:column;align-items:stretch}.hero-heading .button{min-height:48px!important;font-size:15px}}
 @media(max-width:760px){.toast-region{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}}
+/* v0.4.2 crimson: fill = selected or main action */
+.button-primary,.saved-routine-card .button-primary,.nav-item.active,.day-chip.done .day-dot,.section-number,.issue-option:has(input:checked),.equipment-option:has(input:checked),.brand-mark{background:var(--crimson);border-color:var(--crimson);color:#fff}
+.issue-option:has(input:checked) small{color:#ffe3e6}.brand-mark span{background:#fff}
+input[type=checkbox]{accent-color:var(--crimson)}
+.issue-option:has(input:checked) input,.equipment-option:has(input:checked) input{accent-color:#fff}
+.field input:focus,.field select:focus,.set-line input:focus,.input-wrap:focus-within{border-color:var(--accent)}
+::selection{background:var(--crimson);color:#fff}button,label,select{-webkit-tap-highlight-color:rgba(181,16,44,.35)}
+.next-session-panel{background:var(--crimson);border:0;position:relative;overflow:hidden}
+.next-session-panel :is(p,.panel-kicker){color:#ffe3e6}
+.next-session-panel::after{content:"";position:absolute;right:-12px;top:14px;width:104px;height:56px;opacity:.22;pointer-events:none;background:linear-gradient(#fff,#fff) 0 50%/100% 6px,linear-gradient(#fff,#fff) 14px 50%/10px 56px,linear-gradient(#fff,#fff) 28px 50%/10px 40px,linear-gradient(#fff,#fff) 76px 50%/10px 56px;background-repeat:no-repeat}
+.next-session-panel .button-primary{background:#fff;color:#7d0a1e}
+.start-guide[data-step="1"] li:nth-child(1) button,.start-guide[data-step="3"] li:nth-child(3) button{border:2px solid var(--crimson);background:#2a1418}
+.start-guide[data-step="1"] li:nth-child(1) button::before,.start-guide[data-step="3"] li:nth-child(3) button::before{background:var(--crimson);border-color:var(--crimson);color:#fff}
+.start-guide[data-step="3"] li:nth-child(-n+2) button::before{content:"✓";color:var(--accent);border-color:var(--crimson)}

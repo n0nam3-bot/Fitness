@@ -2,13 +2,14 @@
 
 A working notebook used between sets, often one-handed, sweaty and in bad light. Numbers come first; decoration has no job here. Dark ground is chosen to cut glare on a gym floor.
 
-## Color (graphite)
+## Color (graphite and crimson)
 | Token | Value | Use |
 |---|---|---|
 | `--bg` / `--panel` / `--panel-2` | `#111214` / `#191b1e` / `#212429` | Page, cards, active area |
 | `--line` / `--text` / `--muted` | `#30343a` / `#f3f4f5` / `#a8adb4` | Borders and text |
-| `--accent` white | `#f3f4f5` | Main action and current state |
-| `--red` | `#e5837c` | Pain and delete only, with words |
+| `--crimson` | `#b5102c` | Fill for selected items, main actions and the up next card |
+| `--accent` | `#ff5a6e` | Crimson for text, focus rings and charts on dark |
+| `--red` | `#e5837c` | Pain and delete, always with words |
 
 No yellow, bright blue or colored first letters (owner decision).
 

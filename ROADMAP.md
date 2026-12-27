@@ -74,12 +74,14 @@
 - [x] **v0.4.1: Graphite colors**
   - [x] Neutral gray and white theme; removed yellow, bright blue and colored first letters.
 
+- [x] **v0.4.2: Crimson selection**
+  - [x] Crimson for selected items and main actions, highlighted current start step, crimson app icons.
+
 ## Planned Enhancements
 
-- [ ] **v0.4.2**
+- [ ] **v0.4.3**
   - [ ] Performance and browser-compatibility review (carried from v0.1.0).
   - [ ] Real-device Safari and Firefox checks (carried from v0.1.1).
-  - [ ] New app icons to match the graphite theme.
   - [ ] Screen-by-screen layout pass for Plan, Workout and Progress.
 
 ## Product guardrails
