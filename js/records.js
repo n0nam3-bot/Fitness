@@ -14,3 +14,13 @@ export function isRecord(history, exercise, i) {
   if (!log || !best || !counts(log)) return false;
   return [best, ...exercise.logs.slice(0, i).filter(counts)].every(other => score(log) > score(other) + 1e-9);
 }
+// Totals for the finish screen. History must not yet include the session.
+export function sessionSummary(history, session) {
+  const work = session.exercises.flatMap(ex => ex.logs.filter(log => log.kind !== 'warmup'));
+  const records = session.exercises.flatMap(ex => {
+    const i = ex.logs.reduce((found, _, n) => isRecord(history, ex, n) ? n : found, -1);
+    return i < 0 ? [] : [{ name: ex.name, weight: ex.logs[i].weight, reps: ex.logs[i].reps }];
+  });
+  return { minutes: Math.max(1, Math.round((Date.parse(session.finishedAt) - Date.parse(session.startedAt)) / 6e4)),
+    sets: work.length, volume: work.reduce((sum, log) => sum + log.weight * log.reps, 0), records };
+}

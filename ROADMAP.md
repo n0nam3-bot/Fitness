@@ -116,14 +116,20 @@
 - [x] **v0.11.2: Startup crash fix**
   - [x] Saved plans load again; page titles back above the added buttons; startup test.
 
+- [x] **v0.12.0: Easy logging**
+  - [x] One row per set, timer only while resting, screen awake, finish summary.
+
 ## Planned Enhancements
 
 - [ ] **v0.10.1: Demonstrations, batch 2**
   - [ ] Fuller figures and a correct animation for every exercise.
   - [ ] Flyes and side planks.
-- [ ] **v0.12.0: Motivation and insight**
-  - [ ] Records page, streaks, monthly summary, strength charts per lift.
-- [ ] **v0.13.0: Beyond lifting**
+- [ ] **v0.13.0: Easy start**
+  - [ ] Three-question setup, four tabs, one Start button, plan before settings, no placeholder body data.
+- [ ] **v0.14.0: Reasons to return**
+  - [ ] Weekly streak, records page, strength charts, monthly summary.
+  - [ ] Calendar reminder file, import from Strong or Hevy.
+- [ ] **v0.15.0: Beyond lifting**
   - [ ] Warm-up, mobility and cardio sessions.
 - [ ] **v1.0.0: Reliability**
   - [ ] Real-device Safari and Firefox checks, performance and accessibility review.
