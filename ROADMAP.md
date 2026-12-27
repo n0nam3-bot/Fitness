@@ -83,9 +83,12 @@
 - [x] **v0.4.4: Form guides and movement visuals**
   - [x] Setup, steps, mistakes and muscles for all 29 exercises; offline start and finish diagrams.
 
+- [x] **v0.4.5: Animated form guides**
+  - [x] Looping movement with equipment, direction arrow, changing instruction and pause.
+
 ## Planned Enhancements
 
-- [ ] **v0.4.5**
+- [ ] **v0.4.6**
   - [ ] Performance and browser-compatibility review (carried from v0.1.0).
   - [ ] Real-device Safari and Firefox checks (carried from v0.1.1).
   - [ ] Screen-by-screen layout pass for Plan, Workout and Progress.

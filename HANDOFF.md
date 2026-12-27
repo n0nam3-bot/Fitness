@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.4.4
+- **Version:** v0.4.5
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -56,10 +56,11 @@ The archive root must contain repository-relative paths directly (for example `i
 | v0.4.2 | Crimson selection | Crimson selected states and actions, current step highlight, icons. |
 | v0.4.3 | Your colors | User background and accent, light mode. |
 | v0.4.4 | Form guides | Exercise instructions and offline diagrams. |
+| v0.4.5 | Animated guides | Moving figures with equipment and plain instructions. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.4.4`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
+The schema marker is `fitness.v1.schema` with value `0.4.5`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
 
 | Key | Shape / purpose |
 |---|---|
@@ -182,6 +183,10 @@ Follow `DESIGN.md` for any UI change. Filter used: github.com/miqdadbadjuber/ant
 ## v0.4.4 form guides
 
 - `js/guides.js`: `GUIDES[id]` is `[pattern, setup]`; `PATTERNS` holds poses and cues. Every new exercise needs a `GUIDES` entry or the audit fails. Any `[data-guide]` button opens the dialog.
+
+## v0.4.5 animation
+
+- `js/guides.js` tweens `start` to `finish`; `CUES[pattern]` is the two on-screen instructions. No autoplay under reduced motion.
 
 ## FILES TO DELETE
 

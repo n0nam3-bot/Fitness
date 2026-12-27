@@ -55,28 +55,93 @@ export const GUIDES = {
   pallof: ['pallof', 'Cable at chest height, feet shoulder width, handle at your breastbone.'],
   plank: ['plank', 'Forearms down, elbows under shoulders, legs straight. A held position, so start and finish match.']
 };
-const BONES = [['t', 1, 4], ['u', 1, 2], ['f', 2, 3], ['q', 4, 5], ['c', 5, 6]];
-const JOINTS = { elbow: [1, 2, 3], knee: [4, 5, 6], hip: [1, 4, 5], shoulder: [4, 1, 2] };
-export function diagram(key, phase) {
-  const g = PATTERNS[key], p = g[phase].split(' ').map(s => s.split(',').map(Number));
-  const [a, b, c] = JOINTS[g.joint].map(i => p[i]);
-  let deg = Math.abs(Math.atan2(a[1] - b[1], a[0] - b[0]) - Math.atan2(c[1] - b[1], c[0] - b[0])) * 180 / Math.PI;
-  if (deg > 180) deg = 360 - deg;
-  const bones = BONES.map(([k, i, j]) => `<path d="M${p[i]}L${p[j]}" stroke="var(--${g.hot.includes(k) ? 'accent' : 'muted'})" stroke-width="${g.hot.includes(k) ? 6 : 3.5}"/>`).join('');
-  const benched = ['hpush', 'incline', 'legpress', 'legcurl', 'vpull', 'hpull'].includes(key);
-  const bench = benched ? `<path d="M${p[1][0] - 2},${p[1][1] + 7}L${p[4][0] + 2},${p[4][1] + 7}" stroke="var(--line)" stroke-width="5"/>` : '';
-  const load = ['pushup', 'bridge', 'calf', 'deadbug', 'plank', 'legpress', 'legcurl'].includes(key) ? '' : `<circle cx="${p[3][0]}" cy="${p[3][1]}" r="5.5" stroke="var(--text)" stroke-width="2.5"/>`;
-  return `<svg viewBox="0 -6 100 104" role="img" aria-label="${phase} position, ${g.joint} about ${Math.round(deg / 5) * 5} degrees" fill="none" stroke-linecap="round"><path d="M4 95H96" stroke="var(--line)" stroke-width="1.5"/>${bench}${bones}${load}<circle cx="${p[0][0]}" cy="${p[0][1]}" r="6" fill="var(--muted)"/><circle cx="${b[0]}" cy="${b[1]}" r="4" stroke="var(--text)" stroke-width="1.5"/></svg><p>${g.joint[0].toUpperCase() + g.joint.slice(1)} about ${Math.round(deg / 5) * 5}°. Highlighted: working areas. Drawing is simplified.</p>`;
+// Plain cue while moving start to finish, then while moving back.
+export const CUES = {
+  squat: ['Sit down and back. Breathe in.', 'Stand up. Breathe out.'], legpress: ['Push the platform away. Breathe out.', 'Bring it back slowly. Breathe in.'],
+  lunge: ['Lower your back knee. Breathe in.', 'Push up through the front foot. Breathe out.'], hinge: ['Push your hips back. Breathe in.', 'Drive your hips forward and stand. Breathe out.'],
+  bridge: ['Lift your hips. Breathe out.', 'Lower slowly. Breathe in.'], hpush: ['Lower the weight to your chest. Breathe in.', 'Press it up. Breathe out.'],
+  incline: ['Lower to your upper chest. Breathe in.', 'Press up. Breathe out.'], pushup: ['Lower your chest. Breathe in.', 'Push the floor away. Breathe out.'],
+  vpush: ['Press overhead. Breathe out.', 'Lower to your collarbone. Breathe in.'], vpull: ['Pull your elbows down. Breathe out.', 'Let the bar rise slowly. Breathe in.'],
+  hpull: ['Pull your elbows back. Breathe out.', 'Reach forward slowly. Breathe in.'], raise: ['Lift out to the side. Breathe out.', 'Lower slowly. Breathe in.'],
+  curl: ['Curl the weight up. Breathe out.', 'Lower slowly. Breathe in.'], pushdown: ['Push your hands down. Breathe out.', 'Let them rise slowly. Breathe in.'],
+  ext: ['Straighten your arms overhead. Breathe out.', 'Lower behind your head. Breathe in.'], legcurl: ['Pull your heels back. Breathe out.', 'Return slowly. Breathe in.'],
+  calf: ['Rise onto your toes. Breathe out.', 'Lower your heels. Breathe in.'], deadbug: ['Reach one arm and leg away. Breathe out.', 'Bring them back. Breathe in.'],
+  pallof: ['Press straight out. Breathe out.', 'Bring your hands back in. Breathe in.'], plank: ['Hold still and breathe slowly.', 'Hold still and breathe slowly.']
+};
+// Equipment drawn per exercise.
+const BAR = ['bench', 'squat', 'ohp', 'rdl'];
+const BELLS = ['db-floor-press', 'incline-db', 'db-row', 'lateral', 'goblet', 'split-squat', 'db-rdl', 'curl', 'db-extension'];
+// Fixed point each cable or band pulls from.
+const CABLE = { 'lat-pulldown': [56, 0], 'face-pull': [92, 24], 'cable-curl': [82, 92], pressdown: [70, 2], pallof: [8, 40], 'band-row': [92, 46] };
+const points = s => s.split(' ').map(v => v.split(',').map(Number));
+const line = (a, b, color, width, extra = '') => `<path d="M${a}L${b}" stroke="var(--${color})" stroke-width="${width}" ${extra}/>`;
+export function diagram(key, at, id) {
+  const g = PATTERNS[key], from = points(g.start), to = points(g.finish);
+  const k = at === 'start' ? 0 : at === 'finish' ? 1 : at;
+  const p = from.map((v, i) => v.map((n, j) => +(n + (to[i][j] - n) * k).toFixed(1)));
+  const [head, shoulder, elbow, hand, hip, knee, foot] = p;
+  let gear = line([4, 95], [96, 95], 'line', 2);
+  if (['hpush', 'incline'].includes(key) && id !== 'db-floor-press') {
+    const l = [shoulder[0] - 10, shoulder[1] + (key === 'incline' ? -4 : 7)], r = [hip[0] + 3, hip[1] + 7];
+    gear += line(l, r, 'line', 7) + line([r[0] - 4, r[1]], [r[0] - 4, 95], 'line', 3) + line([l[0] + 6, l[1] + 3], [l[0] + 6, 95], 'line', 3);
+  }
+  if (['vpull', 'hpull', 'legcurl', 'legpress'].includes(key) || id === 'sit-stand') {
+    const seat = id === 'sit-stand' ? [34, 72] : [from[4][0], from[4][1] + 7];
+    gear += line([seat[0] - 9, seat[1]], [seat[0] + 9, seat[1]], 'line', 6) + line(seat, [seat[0], 95], 'line', 3);
+  }
+  if (key === 'legpress') gear += line([foot[0] + 5, foot[1] - 11], [foot[0] + 5, foot[1] + 11], 'text', 4);
+  if (CABLE[id]) gear += line(CABLE[id], hand, 'text', 1.2) + `<circle cx="${CABLE[id][0]}" cy="${CABLE[id][1]}" r="3" fill="var(--line)"/>`;
+  const limbs = [['t', shoulder, hip, 11], ['q', hip, knee, 8.5], ['c', knee, foot, 6.5], ['u', shoulder, elbow, 6.5], ['f', elbow, hand, 5]]
+    .map(([n, a, b, w]) => line(a, b, g.hot.includes(n) ? 'accent' : 'muted', w)).join('');
+  let load = '';
+  if (BAR.includes(id)) {
+    const c = id === 'squat' ? [shoulder[0] - 3, shoulder[1] - 1] : hand;
+    load = `<circle cx="${c[0]}" cy="${c[1]}" r="9" stroke="var(--text)" stroke-width="3"/><circle cx="${c[0]}" cy="${c[1]}" r="2" fill="var(--text)"/>`;
+  } else if (BELLS.includes(id)) {
+    load = [-5, 5].map(d => line([hand[0] + d, hand[1] - 4], [hand[0] + d, hand[1] + 4], 'text', 4)).join('') + line([hand[0] - 5, hand[1]], [hand[0] + 5, hand[1]], 'text', 2);
+  }
+  return `<svg viewBox="-4 -8 108 108" role="img" aria-label="Movement diagram" fill="none" stroke-linecap="round">${gear}${limbs}<circle cx="${head[0]}" cy="${head[1]}" r="7" fill="var(--muted)"/>${load}</svg>`;
 }
+// Dashed path of the point that travels farthest, with an arrow toward where it is going.
+function arrow(key, back) {
+  const g = PATTERNS[key], from = points(g.start), to = points(g.finish);
+  const far = from.map((v, i) => Math.hypot(to[i][0] - v[0], to[i][1] - v[1]));
+  const i = far.indexOf(Math.max(...far));
+  if (far[i] < 4) return '';
+  const [a, b] = back ? [to[i], from[i]] : [from[i], to[i]];
+  const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
+  const wing = d => [b[0] - 7 * Math.cos(angle + d), b[1] - 7 * Math.sin(angle + d)];
+  return line(a, b, 'text', 1.5, 'stroke-dasharray="3 4"') + `<path d="M${wing(.5)}L${b}L${wing(-.5)}" stroke="var(--text)" stroke-width="2"/>`;
+}
+const MOVE = 1800, HOLD = 700, LOOP = 2 * (MOVE + HOLD);
 if (typeof document !== 'undefined') {
-  let dialog, current;
-  const show = phase => {
-    dialog.querySelector('.guide-figure').innerHTML = diagram(current, phase);
-    dialog.querySelectorAll('[data-phase]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.phase === phase)));
+  let dialog, key, id, frame = 0, clock = 0, last = null, playing = false;
+  const find = s => dialog.querySelector(s);
+  const draw = () => {
+    const time = clock % LOOP, back = time >= MOVE + HOLD;
+    const step = Math.min(1, (back ? time - MOVE - HOLD : time) / MOVE);
+    const ease = (1 - Math.cos(Math.PI * step)) / 2;
+    find('.guide-figure').innerHTML = diagram(key, back ? 1 - ease : ease, id).replace('</svg>', arrow(key, back) + '</svg>');
+    const cue = key === 'plank' ? CUES[key][0] : `${back ? 2 : 1} of 2: ${CUES[key][back ? 1 : 0]}`;
+    if (find('.guide-cue').textContent !== cue) find('.guide-cue').textContent = cue;
+  };
+  const tick = now => {
+    if (!playing) return;
+    clock += last === null ? 0 : now - last;
+    last = now;
+    draw();
+    frame = requestAnimationFrame(tick);
+  };
+  const play = on => {
+    cancelAnimationFrame(frame);
+    playing = on && key !== 'plank';
+    last = null;
+    find('[data-play]').textContent = playing ? 'Pause' : 'Play';
+    find('[data-play]').hidden = key === 'plank';
+    if (playing) frame = requestAnimationFrame(tick);
   };
   document.addEventListener('click', async event => {
-    const phase = event.target.closest('[data-phase]');
-    if (phase) return show(phase.dataset.phase);
+    if (event.target.closest('[data-play]')) return play(!playing);
     const opener = event.target.closest('[data-guide]');
     if (!opener) return;
     const { getExerciseLibrary } = await import('./engine.js');
@@ -84,15 +149,24 @@ if (typeof document !== 'undefined') {
     const wanted = opener.dataset.guide || document.querySelector('#builderExerciseSelect').value;
     const ex = all.find(e => e.id === wanted || e.name === wanted);
     if (!ex) return;
-    const [key, setup] = GUIDES[ex.id], g = PATTERNS[key];
-    current = key;
-    if (!dialog) { dialog = document.body.appendChild(document.createElement('dialog')); dialog.className = 'guide-dialog'; dialog.setAttribute('aria-labelledby', 'guideTitle'); }
+    const [pattern, setup] = GUIDES[ex.id], g = PATTERNS[pattern];
+    [key, id, clock] = [pattern, ex.id, 0];
+    if (!dialog) {
+      dialog = document.body.appendChild(document.createElement('dialog'));
+      dialog.className = 'guide-dialog';
+      dialog.setAttribute('aria-labelledby', 'guideTitle');
+      dialog.addEventListener('close', () => play(false));
+    }
     const list = items => items.map(i => `<li>${i}</li>`).join('');
     dialog.innerHTML = `<form method="dialog"><h2 id="guideTitle">${ex.name}</h2><button class="button button-secondary">Close</button></form>
-      <div class="guide-toggle"><button type="button" class="button button-secondary" data-phase="start">Start</button><button type="button" class="button button-secondary" data-phase="finish">Finish</button></div><div class="guide-figure"></div>
-      <h3>Setup</h3><p>${setup}</p><h3>Do the rep</h3><ol>${list(g.steps)}</ol><h3>Avoid</h3><ul>${list(g.avoid)}</ul>
-      <h3>Muscles</h3><p>Primary: ${ex.muscle}. Secondary: ${g.second}.</p><p class="muted">Stop if you feel pain. This is general guidance, not medical advice.</p>`;
-    show('start');
+      <p class="guide-cue"></p><div class="guide-figure"></div>
+      <p class="muted guide-key">Colored body parts are working. The arrow shows which way to move.</p>
+      <button type="button" class="button button-primary guide-play" data-play></button>
+      <h3>Get into position</h3><p>${setup}</p><h3>Do not</h3><ul>${list(g.avoid)}</ul>
+      <h3>More tips</h3><ul>${list(g.steps)}</ul>
+      <h3>Muscles</h3><p>Main: ${ex.muscle}. Also: ${g.second}.</p><p class="muted">Stop if you feel pain. This is general guidance, not medical advice.</p>`;
+    draw();
     dialog.showModal();
+    play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
   });
 }

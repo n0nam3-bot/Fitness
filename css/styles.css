@@ -153,3 +153,6 @@ input[type=checkbox]{accent-color:var(--crimson)}
 .guide-figure{background:var(--panel-2);border-radius:12px;padding:8px;text-align:center}.guide-figure svg{display:block;width:100%;max-height:240px}.guide-figure p{font-size:12px;color:var(--muted)}
 .metric-value,.rest-dock strong,.set-line input,.analytics-kpis strong,.nutrition-number-grid strong{font-variant-numeric:tabular-nums}
 .panel,.metric-card{box-shadow:0 2px 8px rgba(0,0,0,.14)}
+/* v0.4.5 animated guides */
+.guide-cue{font-size:18px;font-weight:800;line-height:1.35;min-height:2.7em;margin:4px 0 8px!important}
+.guide-figure svg{max-height:280px}.guide-key{font-size:12px}.guide-play{width:100%;margin-top:8px}.guide-play[hidden]{display:none}
