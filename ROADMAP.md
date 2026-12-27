@@ -97,17 +97,28 @@
 - [x] **v0.7.0: Ready-made programs**
   - [x] 8 rated programs adapted to equipment and issue filters.
 
+- [x] **v0.8.0: Personal bests**
+  - [x] Last-session numbers, best set, animated 🔥, README brought up to date.
+
 ## Planned Enhancements
 
-- [ ] Last-session numbers beside each set, personal record alerts.
-- [ ] Multi-week programs with scheduled lighter weeks.
-
-- [ ] New animations for pull-ups, bent-over rows, hip thrusts, flyes and side planks.
-
-- [ ] **v0.5.1**
-  - [ ] Performance and browser-compatibility review (carried from v0.1.0).
-  - [ ] Real-device Safari and Firefox checks (carried from v0.1.1).
-  - [ ] Screen-by-screen layout pass for Plan, Workout and Progress.
+- [ ] **v0.9.0: Coaching**
+  - [ ] Multi-week programs with lighter weeks.
+  - [ ] Weekly review: what improved, what stalled, what to change.
+  - [ ] Guided setup that recommends a program.
+- [ ] **v0.10.0: Better demonstrations**
+  - [ ] Fuller figures and a correct animation for every exercise.
+  - [ ] Pull-ups, bent-over rows, hip thrusts, flyes, side planks.
+- [ ] **v0.11.0: Faster workouts**
+  - [ ] Swap an exercise mid-session, repeat last set, per-exercise notes.
+  - [ ] Custom exercises and favorites.
+- [ ] **v0.12.0: Motivation and insight**
+  - [ ] Records page, streaks, monthly summary, strength charts per lift.
+- [ ] **v0.13.0: Beyond lifting**
+  - [ ] Warm-up, mobility and cardio sessions.
+- [ ] **v1.0.0: Reliability**
+  - [ ] Real-device Safari and Firefox checks, performance and accessibility review.
+  - [ ] Screen-by-screen layout pass and backup reminders.
 
 ## Product guardrails
 

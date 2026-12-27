@@ -32,3 +32,5 @@ One row per set: number, weight, reps, effort, pain. Units sit beside values. Ta
 Only in response to a tap; off under reduced motion.
 
 Dials (1 to 3): energy 1, rhythm 2, motion 1. One bold card per screen; a new user should know what to tap first.
+
+Owner exception: an animated 🔥 marks a personal best, still under reduced motion.

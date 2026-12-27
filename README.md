@@ -1,24 +1,17 @@
-# Fitness v0.3.0
+# Fitness v0.8.0
 
-Bigger controls, more readable text and plainer wording. See DESIGN.md.
+A free, private strength-training tracker that runs in your browser and works offline. No account, ads, API keys or dependencies.
 
-Edit or delete logged sets, and set your own rest lengths.
+## What it does
 
-The rest timer now stays accurate when the screen locks.
+- Generated plans, 8 ready-made programs and a custom routine builder.
+- 67 exercises with star ratings, filters and checks against your equipment, injuries and level.
+- Rotatable animated form guides.
+- Set logging with last session's numbers, personal bests (by estimated 1RM, or reps for bodyweight) and a rest timer. A workout can be discarded without saving.
+- Progress charts, recovery check-ins, photos, strength tools and nutrition estimates.
+- Installable, with JSON backup, CSV export and your own colors.
 
-Adds your own plate inventory, adjustable nutrition assumptions and keyboard set logging.
-
-Now installable and usable offline, with backup integrity checks and CSV export.
-
-A free, browser-only strength-training and fitness tracker for GitHub Pages. It uses vanilla HTML, CSS and JavaScript, has no API keys, third-party analytics, server, build step or runtime dependencies, and stores personal data on the device.
-
-## v0.0.5 — Routine controls and weekly scheduling
-
-Set an exact equipment inventory (barbell, dumbbells, machines, cables, bench, rack, bands and bodyweight / floor space). Exercise selection and substitutions are matched against that inventory and the profile's issue-screening flags. Existing plans visibly identify movements that no longer fit changed profile settings and block those sessions until corrected.
-
-Customize a plan with like-for-like exercise substitutions, zero to four ramping warm-up sets, up to two optional drop sets per exercise and superset groups. Warm-ups are retained in the workout log but excluded from working-volume analytics and load-progression checks. Drop sets contribute to logged workload but do not independently trigger load increases. A pain report on any set, including a warm-up, remains a separate caution.
-
-Assign each weekday a training day or rest day. The seven-day pattern is stored locally and repeats weekly; the calendar highlights completed workouts and offers make-up / repeat starts. It is a planning aid, not a recovery clearance.
+See `ROADMAP.md` for what is planned.
 
 ## Units
 

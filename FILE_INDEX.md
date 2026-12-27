@@ -32,6 +32,7 @@ Fitness/
 │   ├── portability.js
 │   ├── programs.js
 │   ├── pwa.js
+│   ├── records.js
 │   ├── recovery.js
 │   ├── schedule.js
 │   ├── storage.js
@@ -83,3 +84,4 @@ Fitness/
 | `js/guides.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides.js |
 | `js/directory.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/directory.js |
 | `js/programs.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/programs.js |
+| `js/records.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/records.js |
