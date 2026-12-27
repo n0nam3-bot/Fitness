@@ -1,4 +1,4 @@
-# Fitness v0.8.0
+# Fitness v0.9.0
 
 A free, private strength-training tracker that runs in your browser and works offline. No account, ads, API keys or dependencies.
 
@@ -6,6 +6,7 @@ A free, private strength-training tracker that runs in your browser and works of
 
 - Generated plans, 8 ready-made programs and a custom routine builder.
 - 67 exercises with star ratings, filters and checks against your equipment, injuries and level.
+- A coach card: weekly review, five-week blocks with a lighter week, and a recommended program.
 - Rotatable animated form guides.
 - Set logging with last session's numbers, personal bests (by estimated 1RM, or reps for bodyweight) and a rest timer. A workout can be discarded without saving.
 - Progress charts, recovery check-ins, photos, strength tools and nutrition estimates.

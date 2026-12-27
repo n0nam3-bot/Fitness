@@ -24,6 +24,7 @@ Fitness/
 ├── js/
 │   ├── analytics.js
 │   ├── app.js
+│   ├── coach.js
 │   ├── constants.js
 │   ├── directory.js
 │   ├── editing.js
@@ -85,3 +86,4 @@ Fitness/
 | `js/directory.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/directory.js |
 | `js/programs.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/programs.js |
 | `js/records.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/records.js |
+| `js/coach.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/coach.js |

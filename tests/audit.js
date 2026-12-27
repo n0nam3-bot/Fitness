@@ -80,10 +80,14 @@ if(!exerciseIds.length)fail('Form guides: no exercises found.');
 for(const id of exerciseIds){const [key,setup]=GUIDES[id]||[];const g=PATTERNS[key];
   if(!g||!setup||g.steps.length<2||g.steps.length>4||!g.avoid.length||!g.second||CUES[key]?.length!==2){fail(`Form guide invalid for ${id}`);continue;}
   for(const phase of ['start','finish'])if(g[phase].split(' ').length!==7||diagram(key,phase,id).includes('NaN'))fail(`Diagram invalid for ${id} ${phase}`);}
-if(!fs.readFileSync(path.join(ROOT,'README.md'),'utf8').startsWith('# Fitness v0.8.0'))fail('README.md: heading must name the current version.');
+if(!fs.readFileSync(path.join(ROOT,'README.md'),'utf8').startsWith('# Fitness v0.9.0'))fail('README.md: heading must name the current version.');
 const {isRecord}=await import('../js/records.js');
 const old=[{startedAt:'1',exercises:[{id:'x',logs:[{weight:50,reps:5}]}]}];
 if(!isRecord(old,{id:'x',logs:[{weight:55,reps:5}]},0)||isRecord(old,{id:'x',logs:[{weight:50,reps:5}]},0)||isRecord([],{id:'x',logs:[{weight:55,reps:5}]},0))fail('Personal best detection failed.');
+const {blockWeek,weeklyReview}=await import('../js/coach.js');
+if(!blockWeek({startedAt:'2026-01-01'},Date.parse('2026-01-30')).lighter)fail('Training block: week 5 must be lighter.');
+const lift=(day,weight)=>({startedAt:day,exercises:[{id:'x',name:'X',logs:[{weight,reps:5}]}]});
+if(weeklyReview([lift('2026-01-01',50),lift('2026-01-08',55)],Date.parse('2026-01-09')).improved[0]!=='X')fail('Weekly review failed.');
 const indexPath=path.join(ROOT,'FILE_INDEX.md');
 if(!fs.existsSync(indexPath))fail('FILE_INDEX.md is missing.');
 else{
@@ -139,9 +143,9 @@ if(legacyState.settings.progressionStyle!=='balanced'||legacyState.settings.effo
 if(reloadedUnitState.routines?.customTemplates?.[0]?.id!=='routine-test')fail('Saved custom routines did not survive storage reload.');
 if(originalLocalStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=originalLocalStorage;
 const constants=fs.readFileSync(path.join(ROOT,'js/constants.js'),'utf8');
-if(!constants.includes("APP_VERSION = '0.8.0'"))fail('js/constants.js: APP_VERSION must be 0.8.0 for this release.');
+if(!constants.includes("APP_VERSION = '0.9.0'"))fail('js/constants.js: APP_VERSION must be 0.9.0 for this release.');
 const packageInfo=JSON.parse(fs.readFileSync(path.join(ROOT,'package.json'),'utf8'));
-if(packageInfo.version!=='0.8.0')fail('package.json: version must match 0.8.0.');
+if(packageInfo.version!=='0.9.0')fail('package.json: version must match 0.9.0.');
 const app=fs.readFileSync(path.join(ROOT,'js/app.js'),'utf8');
 for(const marker of ['changeUnitSystem','weightFromDisplay(enteredWeight)','lengthFromDisplay(data.get(\'waist\'))','unitSystemSelect'])if(!app.includes(marker))fail(`js/app.js: unit preference behavior is missing ${marker}.`);
 const storage=fs.readFileSync(path.join(ROOT,'js/storage.js'),'utf8');
@@ -256,7 +260,7 @@ const lighter = estimateNextTarget('bench', progressionHistory, 'hypertrophy', {
 if (!lighter.deload || lighter.volumeDelta !== -1 || lighter.weight >= 80) fail('engine.js: queued deload must reduce load and one working set.');
 
 const sw=fs.readFileSync(path.join(ROOT,'sw.js'),'utf8');
-if(!sw.includes("'fitness-v0.8.0'"))fail('sw.js: cache name must match the release.');
+if(!sw.includes("'fitness-v0.9.0'"))fail('sw.js: cache name must match the release.');
 for(const file of files.filter(f=>/^(js|css|icons)\//.test(f)))if(!sw.includes(`./${file}`))fail(`sw.js: ${file} is not precached.`);
 const sealed=await sealBackup({app:'Fitness',state:{profile:{},sessions:{history:[]}},photos:[]});
 await openBackup(JSON.parse(JSON.stringify(sealed))).catch(()=>fail('Backup round-trip failed.'));

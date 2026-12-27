@@ -7,6 +7,7 @@ import { applyTheme, bindThemeControls } from './theme.js';
 import './guides.js';
 import './directory.js';
 import './programs.js';
+import { coachPanel, blockWeek, lighten } from './coach.js';
 import { lastSets, bestSet, isRecord } from './records.js';
 import { generateRoutine, makeActiveWorkout, calculateEnergy, estimateWorkoutCalories, calculateWarmup, estimateOneRm, calculatePlates, getIssueWarning, profileSummary, getExerciseLibrary, getExerciseSubstitutions, getExerciseLibraryReview, getExerciseGearLabel } from './engine.js';
 import { buildTrainingAnalytics, getExerciseHistory } from './analytics.js';
@@ -148,7 +149,13 @@ function changeUnitSystem(nextUnit){
   if(currentView==='workout')renderWorkout();
   toast(`Units changed to ${isImperial()?'pounds and feet / inches':'kilograms and centimeters'}.`);
 }
+document.addEventListener('click',event=>{
+  const action=event.target.closest('[data-block]')?.dataset.block;if(!action||!state.routines)return;
+  if(action==='start')state.routines.block={startedAt:new Date().toISOString()};else delete state.routines.block;
+  persist();renderOverview();
+});
 function renderOverview() {
+  $('#coachPanel').innerHTML=coachPanel(state);
   const p=state.profile;$('#overviewCurrentWeight').textContent=p.weightKg?`${fmt(weightToDisplay(p.weightKg))} ${weightUnit()}`:'n/a';$('#overviewTargetWeight').textContent=p.targetWeightKg?`${fmt(weightToDisplay(p.targetWeightKg))} ${weightUnit()}`:'n/a';
   const since=Date.now()-7*86400000;const recent=state.sessions.history.filter(session=>new Date(session.finishedAt||session.startedAt).getTime()>=since);
   const volume=recent.reduce((sum,session)=>sum+session.exercises.reduce((inner,ex)=>inner+ex.logs.filter(log=>log.kind!=='warmup').length,0),0);$('#overviewVolume').innerHTML=`${volume} <small>sets</small>`;
@@ -423,7 +430,7 @@ function escapeHtml(value){return String(value).replace(/[&<>"']/g,char=>({'&':'
 async function renderPhotoGallery() {
   const gallery=$('#photoGallery');try{const photos=await getPhotos();gallery.innerHTML='';if(!photos.length){gallery.innerHTML='<div class="empty-placeholder">No photos saved yet.</div>';return;}photos.forEach(photo=>{const tile=document.createElement('article');tile.className='photo-tile';const img=document.createElement('img');const url=URL.createObjectURL(photo.blob);img.src=url;img.alt=photo.note||'Private progress photo';img.onload=()=>URL.revokeObjectURL(url);const meta=document.createElement('div');const title=document.createElement('strong');title.textContent=photo.note||'Progress photo';const date=document.createElement('small');date.textContent=dateLabel(photo.createdAt);const remove=document.createElement('button');remove.textContent='Remove photo';remove.addEventListener('click',async()=>{if(confirm('Delete this photo from this browser?')){await deletePhoto(photo.id);renderPhotoGallery();}});meta.append(title,date,remove);tile.append(img,meta);gallery.append(tile);});}catch(error){gallery.textContent=error.message;}}
 function updateSidebarProfile(){const label=(state.profile.name||'Your profile').trim();$('#sidebarUserName').textContent=label;$('#profileBadge').textContent=label==='Your profile'?'U':label.slice(0,1).toUpperCase();}
-function startWorkout(day,scheduledFor=null) {if(state.sessions.active){navigate('workout');return;}if(!day){toast('Generate a training plan first.',true);navigate('plan');return;}if(!Array.isArray(day.exercises)||!day.exercises.length){toast('This day has no movements available. Update your equipment or issue filters, then regenerate your plan.',true);navigate('plan');return;}const availableIds=new Set(getExerciseLibrary(state.profile).map(item=>item.id));if(day.exercises.some(ex=>!availableIds.has(ex.id))){toast('This session contains movements that do not match your current profile. Replace them or regenerate your plan first.',true);navigate('plan');return;}state.sessions.active=makeActiveWorkout(day);if(scheduledFor)state.sessions.active.scheduledFor=scheduledFor;persist();navigate('workout');toast(`${day.name} started. Your session is saved locally.`);renderOverview();}
+function startWorkout(day,scheduledFor=null) {if(state.sessions.active){navigate('workout');return;}if(!day){toast('Generate a training plan first.',true);navigate('plan');return;}if(!Array.isArray(day.exercises)||!day.exercises.length){toast('This day has no movements available. Update your equipment or issue filters, then regenerate your plan.',true);navigate('plan');return;}const availableIds=new Set(getExerciseLibrary(state.profile).map(item=>item.id));if(day.exercises.some(ex=>!availableIds.has(ex.id))){toast('This session contains movements that do not match your current profile. Replace them or regenerate your plan first.',true);navigate('plan');return;}const lighter=Boolean(state.routines?.block&&blockWeek(state.routines.block).lighter);state.sessions.active=makeActiveWorkout(lighter?lighten(day,state.sessions.history):day);if(lighter)state.sessions.active.lighter=true;if(scheduledFor)state.sessions.active.scheduledFor=scheduledFor;persist();navigate('workout');toast(`${day.name} started. Your session is saved locally.`);renderOverview();}
 function logSet(index,button) {
   const active=state.sessions.active;const ex=active?.exercises[index];if(!ex)return;const card=button.closest('.set-line');const enteredWeight=Number($(`[data-field="weight"][data-exercise="${index}"]`,card)?.value||0);const weight=weightFromDisplay(enteredWeight);const reps=Number($(`[data-field="reps"][data-exercise="${index}"]`,card)?.value||0);const rpe=Number($(`[data-field="rpe"][data-exercise="${index}"]`,card)?.value||8);
   if(!Number.isFinite(weight)||weight<0||!Number.isInteger(reps)||reps<1){toast('Enter a valid weight and rep count.',true);return;}

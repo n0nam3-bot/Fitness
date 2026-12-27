@@ -100,12 +100,11 @@
 - [x] **v0.8.0: Personal bests**
   - [x] Last-session numbers, best set, animated 🔥, README brought up to date.
 
+- [x] **v0.9.0: Coaching**
+  - [x] Weekly review, five-week blocks with a lighter week, recommended program.
+
 ## Planned Enhancements
 
-- [ ] **v0.9.0: Coaching**
-  - [ ] Multi-week programs with lighter weeks.
-  - [ ] Weekly review: what improved, what stalled, what to change.
-  - [ ] Guided setup that recommends a program.
 - [ ] **v0.10.0: Better demonstrations**
   - [ ] Fuller figures and a correct animation for every exercise.
   - [ ] Pull-ups, bent-over rows, hip thrusts, flyes, side planks.

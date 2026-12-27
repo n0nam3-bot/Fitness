@@ -1,6 +1,7 @@
 // Ready-made programs, adapted to the saved equipment and issue filters.
 import { getExerciseLibrary, getExerciseSubstitutions } from './engine.js';
 import { loadState } from './storage.js';
+import { recommendProgram } from './coach.js';
 // Each exercise is "id sets reps".
 const PROGRAMS = [
   ['start', 'Beginner full body', 5, 'beginner', 'The first program to run: every main movement, three times a week.', {
@@ -61,10 +62,11 @@ if (typeof document !== 'undefined') document.addEventListener('click', event =>
   const dialog = document.body.appendChild(document.createElement('dialog'));
   dialog.className = 'guide-dialog';
   dialog.setAttribute('aria-label', 'Ready-made programs');
-  const all = PROGRAMS.map(p => ({ p, ...build(p, profile) }));
+  const best = recommendProgram(profile);
+  const all = [...PROGRAMS].sort((a, b) => Number(b[0] === best) - Number(a[0] === best)).map(p => ({ p, ...build(p, profile) }));
   dialog.innerHTML = `<form method="dialog"><h2>Programs</h2><button class="button button-secondary">Close</button></form><p class="muted">Stars are this app’s opinion of each program.</p><ul class="directory-list">${all.map(({ p, template, swaps, skipped }, i) => {
     const [, name, stars, level, about] = p, empty = template.days.some(d => !d.exercises.length);
-    return `<li><strong>${name}</strong><span role="img" aria-label="${stars} out of 5 stars">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</span><span class="muted">${template.days.length} days · ${level}</span><span>${about}</span>${swaps.length ? `<span>Swapped in for you: ${swaps.join(', ')}</span>` : ''}${skipped ? `<span>${skipped} exercises left out: nothing suitable with your settings.</span>` : ''}<details><summary>See exercises</summary>${template.days.map(d => `<p><strong>${d.name}:</strong> ${d.exercises.map(e => `${e.name} ${e.sets}×${e.repsMin === e.repsMax ? e.repsMin : `${e.repsMin}–${e.repsMax}`}`).join(', ')}</p>`).join('')}</details><button type="button" class="button button-primary" data-use="${i}" ${empty ? 'disabled' : ''}>Use this program</button></li>`;
+    return `<li>${p[0] === best ? '<span><strong>Recommended for you</strong></span>' : ''}<strong>${name}</strong><span role="img" aria-label="${stars} out of 5 stars">${'★'.repeat(stars)}${'☆'.repeat(5 - stars)}</span><span class="muted">${template.days.length} days · ${level}</span><span>${about}</span>${swaps.length ? `<span>Swapped in for you: ${swaps.join(', ')}</span>` : ''}${skipped ? `<span>${skipped} exercises left out: nothing suitable with your settings.</span>` : ''}<details><summary>See exercises</summary>${template.days.map(d => `<p><strong>${d.name}:</strong> ${d.exercises.map(e => `${e.name} ${e.sets}×${e.repsMin === e.repsMax ? e.repsMin : `${e.repsMin}–${e.repsMax}`}`).join(', ')}</p>`).join('')}</details><button type="button" class="button button-primary" data-use="${i}" ${empty ? 'disabled' : ''}>Use this program</button></li>`;
   }).join('')}</ul>`;
   dialog.addEventListener('click', e => {
     const use = e.target.closest('[data-use]');

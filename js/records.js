@@ -1,6 +1,6 @@
 // Last session and personal bests, worked out from saved logs. Nothing extra is stored.
 // Weighted sets compare by estimated 1RM (reps capped at 12); bodyweight sets compare by reps.
-const score = log => log.weight > 0 ? log.weight * (1 + Math.min(log.reps, 12) / 30) : log.reps / 1000;
+export const score = log => log.weight > 0 ? log.weight * (1 + Math.min(log.reps, 12) / 30) : log.reps / 1000;
 const counts = log => log.kind !== 'warmup' && !log.pain;
 const past = (history, id) => [...history].sort((a, b) => String(b.startedAt).localeCompare(String(a.startedAt)))
   .map(s => s.exercises.filter(e => e.id === id).flatMap(e => e.logs || []).filter(l => l.kind !== 'warmup')).filter(sets => sets.length);
