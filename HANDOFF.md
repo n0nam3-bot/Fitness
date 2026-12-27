@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.6.0
+- **Version:** v0.7.0
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -59,10 +59,11 @@ The archive root must contain repository-relative paths directly (for example `i
 | v0.4.5 | Animated guides | Moving figures with equipment and plain instructions. |
 | v0.5.0 | Rotation and directory | Rotatable form guides, `js/directory.js`, Discard workout button. |
 | v0.6.0 | More exercises and ratings | 38 exercises added in `MORE` (engine.js), 1–5 star `rating` on every exercise. Plans still prefer the original 29. |
+| v0.7.0 | Ready-made programs | `js/programs.js`: 8 programs saved as custom templates with id `program-*`; reusing one overwrites edits to that template. No new keys. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.6.0`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
+The schema marker is `fitness.v1.schema` with value `0.7.0`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
 
 | Key | Shape / purpose |
 |---|---|

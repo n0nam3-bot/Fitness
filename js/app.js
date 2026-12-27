@@ -6,6 +6,7 @@ import { loadState, saveState, clearState, getPhotos, savePhoto, deletePhoto, cl
 import { applyTheme, bindThemeControls } from './theme.js';
 import './guides.js';
 import './directory.js';
+import './programs.js';
 import { generateRoutine, makeActiveWorkout, calculateEnergy, estimateWorkoutCalories, calculateWarmup, estimateOneRm, calculatePlates, getIssueWarning, profileSummary, getExerciseLibrary, getExerciseSubstitutions, getExerciseLibraryReview, getExerciseGearLabel } from './engine.js';
 import { buildTrainingAnalytics, getExerciseHistory } from './analytics.js';
 import { RECOVERY_MUSCLES, calculateReadiness, buildRecoveryHeatmap, recentPainFlag, assessFatigueTrend } from './recovery.js';
@@ -252,6 +253,12 @@ function useCustomRoutine(id){
   state.routines={version:1,name:template.name,customTemplateId:template.id,generatedAt:template.updatedAt||template.createdAt,goal:state.profile.goal,experience:state.profile.experience,equipment:template.equipment||state.profile.equipment,days:template.days.length,issues:[...state.profile.issues],sessions:template.days.map((day,index)=>({...day,exercises:day.exercises.map(ex=>({...ex,warmupSets:Math.max(0,Math.min(4,Number(ex.warmupSets)||0)),supersetGroup:['A','B','C'].includes(ex.supersetGroup)?ex.supersetGroup:'',logs:[]}))})),weekSchedule:null,customTemplates};
   persist();renderPlan();renderOverview();navigate('plan');toast(`${template.name} is now your active training plan.`);
 }
+document.addEventListener('add-program',({detail})=>{
+  if(state.routines?.sessions?.length&&!confirm(`Replace your current plan with “${detail.name}”? Workout history is kept.`))return;
+  ensureRoutineContainer();
+  state.routines.customTemplates=[...savedCustomRoutines().filter(item=>item.id!==detail.id),detail];
+  persist();renderSavedRoutines();useCustomRoutine(detail.id);
+});
 function editCustomRoutine(id){
   const template=savedCustomRoutines().find(item=>item.id===id);if(!template)return;
   editingRoutineId=template.id;routineDraftDays=template.days.map(day=>({...day,exercises:day.exercises.map(ex=>({...ex,avoid:[...(ex.avoid||[])]}))}));routineDraftExercises=[];$('#builderRoutineName').value=template.name;$('#builderDayName').value=`Day ${routineDraftDays.length+1}`;renderDraftBuilder();$('#builderRoutineName').focus();

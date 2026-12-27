@@ -94,7 +94,13 @@
 - [x] **v0.6.0: More exercises and ratings**
   - [x] 67 exercises, each with a 5-star rating; directory sorts by rating.
 
+- [x] **v0.7.0: Ready-made programs**
+  - [x] 8 rated programs adapted to equipment and issue filters.
+
 ## Planned Enhancements
+
+- [ ] Last-session numbers beside each set, personal record alerts.
+- [ ] Multi-week programs with scheduled lighter weeks.
 
 - [ ] New animations for pull-ups, bent-over rows, hip thrusts, flyes and side planks.
 
