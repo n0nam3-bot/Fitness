@@ -2,9 +2,9 @@
 // Pose: head, shoulder, elbow, hand, hip, knee, foot as x,y pairs. hot: t torso, u upper arm, f forearm, q thigh, c shin.
 const P = (hot, joint, start, finish, steps, avoid, second) => ({ hot, joint, start, finish, steps, avoid, second });
 export const PATTERNS = {
-  pullup: P('tu', 'shoulder', '45,30 48,40 49,24 50,8 48,66 50,80 42,92', '43,9 46,20 60,22 50,8 46,46 48,64 38,76', ['Hang with straight arms and brace.', 'Pull your elbows down toward your ribs until your chin clears the bar.', 'Lower all the way under control.'], 'Do not swing or kick.'),
-  bbrow: P('tu', 'back', '77,38 66,42 65,57 64,72 42,56 52,72 50,92', '77,38 66,42 52,42 58,53 42,56 52,72 50,92', ['Hinge to a flat back with soft knees.', 'Pull the bar to your lower ribs.', 'Lower until your arms are straight.'], 'Do not stand up to move the weight.'),
-  thrust: P('qt', 'hip', '14,60 24,66 34,76 46,80 46,84 66,68 72,90', '14,60 24,66 36,66 49,61 50,66 70,68 72,90', ['Rest your upper back on the bench, bar across your hips.', 'Drive through your heels until your torso is level.', 'Lower your hips with control.'], 'Do not arch your lower back at the top.'),
+  pullup: P('tu', 'shoulder', '45,30 48,40 49,24 50,8 48,66 50,80 42,92', '43,9 46,20 60,22 50,8 46,46 48,64 38,76', ['Hang with straight arms and brace.', 'Pull your elbows down toward your ribs until your chin clears the bar.', 'Lower all the way under control.'], ['Swinging or kicking', 'Stopping short of straight arms'], 'Biceps, core'),
+  bbrow: P('tu', 'back', '77,38 66,42 65,57 64,72 42,56 52,72 50,92', '77,38 66,42 52,42 58,53 42,56 52,72 50,92', ['Hinge to a flat back with soft knees.', 'Pull the bar to your lower ribs.', 'Lower until your arms are straight.'], ['Lower back rounding', 'Standing up to move the weight'], 'Biceps, lower back'),
+  thrust: P('qt', 'hip', '14,60 24,66 34,76 46,80 46,84 66,68 72,90', '14,60 24,66 36,66 49,61 50,66 70,68 72,90', ['Rest your upper back on the bench, bar across your hips.', 'Drive through your heels until your torso is level.', 'Lower your hips with control.'], ['Arching your lower back at the top', 'Pushing through your toes'], 'Hamstrings, core'),
   squat: P('qt', 'knee', '50,15 50,27 58,36 54,27 50,52 52,72 50,92', '58,33 52,43 62,50 58,42 36,68 60,70 50,92', ['Inhale and brace, then sit hips back and down.', 'Keep knees tracking over toes and feet flat.', 'Exhale as you drive up through the whole foot.'], ['Knees caving inward', 'Lower back rounding or heels lifting'], 'Glutes, core'),
   legpress: P('qu', 'knee', '18,42 24,52 30,66 36,74 40,78 54,56 74,50', '18,42 24,52 30,66 36,74 40,78 62,66 84,54', ['Lower the platform under control while inhaling.', 'Stop before your hips curl off the pad.', 'Exhale and press without locking your knees hard.'], ['Hips lifting off the seat', 'Knees snapping straight'], 'Glutes, hamstrings'),
   lunge: P('q', 'knee', '50,17 50,29 50,42 50,54 50,54 62,72 68,92', '50,30 50,42 50,55 50,67 50,68 68,72 68,92', ['Inhale and drop the back knee straight down.', 'Keep your front foot flat and torso tall.', 'Exhale and push through the front foot.'], ['Front knee collapsing inward', 'Bouncing the back knee on the floor'], 'Hamstrings, core'),
@@ -63,6 +63,7 @@ export const GUIDES = {
 };
 // Plain cue while moving start to finish, then while moving back.
 export const CUES = {
+  pullup: ['Pull elbows to ribs', 'Lower to straight arms'], bbrow: ['Pull to lower ribs', 'Lower with a flat back'], thrust: ['Drive hips up', 'Lower with control'],
   squat: ['Sit down and back. Breathe in.', 'Stand up. Breathe out.'], legpress: ['Push the platform away. Breathe out.', 'Bring it back slowly. Breathe in.'],
   lunge: ['Lower your back knee. Breathe in.', 'Push up through the front foot. Breathe out.'], hinge: ['Push your hips back. Breathe in.', 'Drive your hips forward and stand. Breathe out.'],
   bridge: ['Lift your hips. Breathe out.', 'Lower slowly. Breathe in.'], hpush: ['Lower the weight to your chest. Breathe in.', 'Press it up. Breathe out.'],

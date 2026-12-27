@@ -107,13 +107,15 @@
   - [x] Plank arms fixed, steady limb lengths, fuller figure.
   - [x] Pull-up, bent-over row and hip thrust.
 
+- [x] **v0.11.0: Faster workouts**
+  - [x] Fixed three guides that would not open; swap, notes, Same as last.
+
 ## Planned Enhancements
 
 - [ ] **v0.10.1: Demonstrations, batch 2**
   - [ ] Fuller figures and a correct animation for every exercise.
   - [ ] Flyes and side planks.
-- [ ] **v0.11.0: Faster workouts**
-  - [ ] Swap an exercise mid-session, repeat last set, per-exercise notes.
+- [ ] **v0.11.1: Your own exercises**
   - [ ] Custom exercises and favorites.
 - [ ] **v0.12.0: Motivation and insight**
   - [ ] Records page, streaks, monthly summary, strength charts per lift.
