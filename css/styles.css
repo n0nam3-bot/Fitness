@@ -89,3 +89,33 @@ label:has(>input[type=checkbox]){min-height:44px}
 .rest-field input{background:var(--panel-2);color:var(--text);border:1px solid var(--line);border-radius:8px;text-align:center}
 @media (max-width:480px){.rest-dock{padding:8px 10px;gap:4px}.rest-dock>div:first-child{display:flex;align-items:center;gap:12px}.rest-dock-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));width:100%}.rest-dock-actions>*{padding:0 2px;min-width:0;font-size:13px}}
 label:focus-within{outline:3px solid var(--accent);outline-offset:2px}label:has(>input:not([type=file])):focus-within{outline:none}
+
+/* v0.4.0 plate colors: yellow = act, blue = up next, green = done, red = pain */
+:root{--bg:#0e1322;--panel:#171f36;--panel-2:#1e2845;--line:#2d3a61;--text:#f4f6fb;--muted:#aab5d0;--accent:#ffc83d;--accent-dark:#e0a91f;--blue:#2449c9;--green:#3ecf7a;--red:#ff7b72}
+.sidebar{background:#121930}
+.field input,.field select,.field textarea,.input-wrap,.set-line input,.set-line select,.builder-inline-fields input,.builder-inline-fields select,.plan-exercise-controls select,.schedule-day-control select,.tool-output,.issue-option,.equipment-option,.builder-controls,.builder-preview,.builder-exercise-row,.saved-routine-card,.builder-day-card,.photo-tile,.calendar-day-card,.soreness-row,.readiness-components>div,.progression-deload-control,.progression-guidance,.nutrition-guidance,.recovery-muscle-card.heat-quiet{background-color:#10172b;border-color:var(--line);color:var(--text)}
+.button-secondary,.button-quiet,.day-tag,.builder-day-exercises span,.nav-item:hover{background:#26335a;border-color:#3d4f86;color:var(--text)}
+.button-primary,.saved-routine-card .button-primary{background:var(--accent);color:#1b1402}
+.nav-item.active{background:#26335a;color:var(--accent)}
+.issue-option:has(input:checked),.equipment-option:has(input:checked){border-color:var(--accent);background:#26335a}
+.section-number{border:0;background:var(--blue);color:#fff}
+.rest-dock,.global-progress,.toast{background:var(--panel-2);border-color:var(--accent);color:var(--text)}
+.workout-progress,.muscle-volume-track{background:#2d3a61}.workout-progress span{background:var(--green)}
+.day-chip .day-dot{border-color:var(--line)}.day-chip.done .day-dot{background:var(--green);border-color:var(--green);color:#06200f}
+.set-done{color:var(--green)}
+svg.nav-icon{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.panel,.metric-card{border-radius:18px}
+.page-heading h1,.hero-heading h1{font-size:32px;font-weight:800;letter-spacing:-.02em}
+.next-session-panel{background:var(--blue);border:0;min-height:200px}
+.next-session-panel :is(p,.panel-kicker){color:#e4eaff}
+.next-session-title{font-size:30px;font-weight:800;margin-top:14px}
+.next-session-bottom .button{width:100%;min-height:52px!important;font-size:16px}
+.metric-value{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.principle-panel{background:var(--panel)}
+.start-guide{margin:0 0 14px}.start-guide[hidden]{display:none}.start-guide h2{font-size:18px;margin:0 0 8px}
+.start-guide ol{list-style:none;margin:0;padding:0;display:grid;gap:8px;counter-reset:s}
+.start-guide button{counter-increment:s;width:100%;display:grid;grid-template-columns:44px 1fr;column-gap:12px;align-items:center;text-align:left;padding:10px 12px;background:var(--panel);border:1px solid var(--line);border-radius:14px;color:var(--text)}
+.start-guide button::before{content:counter(s);grid-row:span 2;width:44px;height:44px;border-radius:50%;border:6px solid var(--red);display:grid;place-items:center;font-weight:800;font-size:16px}
+.start-guide li:nth-child(2) button::before{border-color:#5b83ff}.start-guide li:nth-child(3) button::before{border-color:var(--accent)}
+.start-guide strong{font-size:15px}.start-guide small{font-size:13px;color:var(--muted)}
+@media(max-width:760px){.sidebar{background:#121930}.hero-heading{flex-direction:column;align-items:stretch}.hero-heading .button{min-height:48px!important;font-size:15px}}

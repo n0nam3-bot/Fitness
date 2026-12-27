@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#101310">
+  <meta name="theme-color" content="#0e1322">
   <meta name="description" content="A private, browser-based strength training and fitness tracker.">
   <title>Fitness: Train with intent</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23b6f36b'/%3E%3Cpath d='M14 27h8v10h-8zm28 0h8v10h-8zM23 22h6v20h-6zm12 0h6v20h-6zM29 29h6v6h-6z' fill='%23101310'/%3E%3C/svg%3E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23ffc83d'/%3E%3Cpath d='M14 27h8v10h-8zm28 0h8v10h-8zM23 22h6v20h-6zm12 0h6v20h-6zM29 29h6v6h-6z' fill='%230e1322'/%3E%3C/svg%3E">
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
   <link rel="stylesheet" href="./css/styles.css">
@@ -21,13 +21,13 @@
     </a>
     <div class="sidebar-label">WORKSPACE</div>
     <nav class="nav-list" id="navList" aria-label="Main navigation">
-      <button class="nav-item active" data-view="overview"><span class="nav-icon" aria-hidden="true">⌂</span><span>Home</span></button>
-      <button class="nav-item" data-view="profile"><span class="nav-icon" aria-hidden="true">◉</span><span>Profile</span></button>
-      <button class="nav-item" data-view="plan"><span class="nav-icon" aria-hidden="true">▦</span><span>Plan</span></button>
-      <button class="nav-item" data-view="workout"><span class="nav-icon" aria-hidden="true">↗</span><span>Workout</span><span class="nav-count" id="activeWorkoutDot" hidden>•</span></button>
-      <button class="nav-item" data-view="nutrition"><span class="nav-icon" aria-hidden="true">◌</span><span>Food</span></button>
-      <button class="nav-item" data-view="tools"><span class="nav-icon" aria-hidden="true">⌘</span><span>Tools</span></button>
-      <button class="nav-item" data-view="progress"><span class="nav-icon" aria-hidden="true">⌁</span><span>Progress</span></button>
+      <button class="nav-item active" data-view="overview"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9h-6v-6H9v6H3z"/></svg><span>Home</span></button>
+      <button class="nav-item" data-view="profile"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-8 15-8 16 0"/></svg><span>Profile</span></button>
+      <button class="nav-item" data-view="plan"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v16H4zM4 10h16M8 3v4M16 3v4"/></svg><span>Plan</span></button>
+      <button class="nav-item" data-view="workout"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 6v12M18 6v12M21 9v6M6 12h12"/></svg><span>Workout</span><span class="nav-count" id="activeWorkoutDot" hidden>•</span></button>
+      <button class="nav-item" data-view="nutrition"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3v7a2 2 0 004 0V3M9 12v9M17 21V3c-4 2-4 10 0 11"/></svg><span>Food</span></button>
+      <button class="nav-item" data-view="tools"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h14v18H5zM8 7h8M8 12h1M12 12h1M16 12v5M8 17h5"/></svg><span>Tools</span></button>
+      <button class="nav-item" data-view="progress"><svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V4M4 20h17M7 15l4-5 3 3 5-7"/></svg><span>Progress</span></button>
     </nav>
     <div class="sidebar-spacer"></div>
     <div class="sidebar-note"><span class="status-dot"></span><div><strong>PRIVATE BY DESIGN</strong><small>Your data stays on this device.</small></div></div>
@@ -45,18 +45,19 @@
     <div class="global-progress" id="globalProgress" hidden aria-live="polite"><div class="global-progress-track"><span id="globalProgressFill"></span></div><span id="globalProgressText">Working…</span></div>
 
     <section class="page-view active" id="pageOverview" data-page="overview">
-      <div class="page-heading hero-heading"><div><h1>Overview</h1><p class="muted">Your plan, recent training and body weight.</p></div><button class="button button-primary" id="generatePlanBtn">✳ Generate my plan</button></div>
-      <div class="metric-grid">
-        <article class="metric-card"><div class="metric-top"><span>Current weight</span><span class="metric-icon">↗</span></div><div class="metric-value" id="overviewCurrentWeight">n/a</div><div class="metric-foot">Your latest logged body weight</div></article>
-        <article class="metric-card"><div class="metric-top"><span>Target weight</span><span class="metric-icon">◎</span></div><div class="metric-value" id="overviewTargetWeight">n/a</div><div class="metric-foot">The direction you are working toward</div></article>
-        <article class="metric-card"><div class="metric-top"><span>Weekly volume</span><span class="metric-icon">▥</span></div><div class="metric-value" id="overviewVolume">0 <small>sets</small></div><div class="metric-foot">Logged working sets · last 7 days</div></article>
-        <article class="metric-card"><div class="metric-top"><span>Training streak</span><span class="metric-icon">✳</span></div><div class="metric-value" id="overviewStreak">0 <small>days</small></div><div class="metric-foot">Consecutive days with a session</div></article>
-      </div>
+      <div class="page-heading hero-heading"><div><h1>Today</h1><p class="muted">Your plan, recent training and body weight.</p></div><button class="button button-primary" id="generatePlanBtn">Generate my plan</button></div>
+      <section class="start-guide" id="startGuide" aria-labelledby="startHeading"><h2 id="startHeading">New here? Three steps</h2><ol><li><button type="button" data-view="profile"><strong>Tell us about you</strong><small>Goal, gear and any injuries</small></button></li><li><button type="button" data-view="plan"><strong>Get your plan</strong><small>Built for your training days</small></button></li><li><button type="button" data-view="workout"><strong>Log your sets</strong><small>See what to lift next time</small></button></li></ol></section>
       <div class="overview-grid">
-        <article class="panel next-session-panel"><div class="panel-kicker">UP NEXT <span class="live-pill">READY</span></div><div class="next-session-title" id="nextWorkoutName">Build your first plan</div><p class="muted" id="nextWorkoutMeta">Set your goal and equipment to create a tailored routine.</p><div class="next-session-bottom"><div class="session-visual"><span>01</span><i>✳</i><span>TRAINING SESSION</span></div><button class="button button-primary" id="startWorkoutBtn">Start workout <b>↗</b></button></div></article>
+        <article class="panel next-session-panel"><div class="panel-kicker">Up next</div><div class="next-session-title" id="nextWorkoutName">Build your first plan</div><p class="muted" id="nextWorkoutMeta">Set your goal and equipment to create a tailored routine.</p><div class="next-session-bottom"><div class="session-visual"><span>01</span><i>✳</i><span>TRAINING SESSION</span></div><button class="button button-primary" id="startWorkoutBtn">Start workout</button></div></article>
         <article class="panel chart-panel"><div class="panel-header"><div><h2>Weight trend</h2></div><span class="chart-period">LAST 30 DAYS</span></div><canvas id="weightChart" height="190" aria-label="Body weight trend chart"></canvas><div class="chart-legend"><span><i class="legend-dot"></i>Body weight</span><span id="weightChartSummary">Log a weigh-in to see your trend</span></div></article>
       </div>
-      <div class="bottom-grid"><article class="panel weekly-panel"><div class="panel-header"><div><h2>This week</h2></div><span class="subtle-label" id="weeklyActivity">0 sessions logged</span></div><div class="week-days" id="weekDays"></div></article><article class="panel principle-panel"><div class="principle-icon">✳</div><div><h2></h2><p>Log each set to get your next load suggestion.</p></div></article></div>
+      <div class="metric-grid">
+        <article class="metric-card"><div class="metric-top"><span>Current weight</span></div><div class="metric-value" id="overviewCurrentWeight">n/a</div><div class="metric-foot">Your latest logged body weight</div></article>
+        <article class="metric-card"><div class="metric-top"><span>Target weight</span></div><div class="metric-value" id="overviewTargetWeight">n/a</div><div class="metric-foot">The direction you are working toward</div></article>
+        <article class="metric-card"><div class="metric-top"><span>Weekly volume</span></div><div class="metric-value" id="overviewVolume">0 <small>sets</small></div><div class="metric-foot">Logged working sets · last 7 days</div></article>
+        <article class="metric-card"><div class="metric-top"><span>Training streak</span></div><div class="metric-value" id="overviewStreak">0 <small>days</small></div><div class="metric-foot">Consecutive days with a session</div></article>
+      </div>
+      <div class="bottom-grid"><article class="panel weekly-panel"><div class="panel-header"><div><h2>This week</h2></div><span class="subtle-label" id="weeklyActivity">0 sessions logged</span></div><div class="week-days" id="weekDays"></div></article><article class="panel principle-panel"><div><h2>Your next weights</h2><p>Log each set to get your next load suggestion.</p></div></article></div>
     </section>
 
     <section class="page-view" id="pageProfile" data-page="profile">
@@ -86,7 +87,7 @@
           <label class="equipment-option"><input type="checkbox" name="equipmentInventory" value="bands"><span>Resistance bands</span></label>
           <label class="equipment-option"><input type="checkbox" name="equipmentInventory" value="bodyweight"><span>Bodyweight / floor space</span></label>
         </div></div></article>
-        <article class="panel form-panel"><div class="section-title"><span class="section-number">03</span><div><h2>Issue adjusting</h2><p>Flag areas that need conservative exercise screening.</p></div></div><div class="issue-grid" id="issueGrid">
+        <article class="panel form-panel"><div class="section-title"><span class="section-number">03</span><div><h2>Injuries and limits</h2><p>Flag areas that need conservative exercise screening.</p></div></div><div class="issue-grid" id="issueGrid">
           <label class="issue-option"><input type="checkbox" name="issues" value="lower_back"><span><b>Lower back</b><small>Back sensitivity / limitations</small></span></label>
           <label class="issue-option"><input type="checkbox" name="issues" value="shoulder"><span><b>Shoulders / rotator cuff</b><small>Overhead or pressing sensitivity</small></span></label>
           <label class="issue-option"><input type="checkbox" name="issues" value="knee"><span><b>Knees</b><small>Knee discomfort or limitations</small></span></label>
@@ -100,7 +101,7 @@
     </section>
 
     <section class="page-view" id="pagePlan" data-page="plan">
-      <div class="page-heading"><div><h1>Training plan</h1><p class="muted">Load suggestions change as you log sessions.</p></div><button class="button button-primary" id="generateRoutineBtn">↻ Recalculate plan</button></div>
+      <div class="page-heading"><div><h1>Training plan</h1><p class="muted">Load suggestions change as you log sessions.</p></div><button class="button button-primary" id="generateRoutineBtn">Recalculate plan</button></div>
       <article class="panel progression-controls-panel" aria-labelledby="progressionHeading">
         <div class="panel-header"><div><h2 id="progressionHeading">How should your plan progress?</h2><p class="muted">Adjust how quickly load and volume targets advance.</p></div><span class="subtle-label">LOCAL PREFERENCE</span></div>
         <div class="progression-controls-grid">
@@ -185,7 +186,7 @@
       <div class="safety-notice backup-notice"><span>ⓘ</span><p><strong>Local-first storage:</strong> Nothing is synced to an account or cloud. Your browser is the only storage location. Export a backup before clearing browser data or switching devices.</p></div><div class="backup-status" id="backupStatus" aria-live="polite"></div>
     </section>
 
-    <footer class="app-footer"><span>FORM Fitness <b>v0.3.0</b></span><span>Your data stays on this device.</span></footer>
+    <footer class="app-footer"><span>FORM Fitness <b>v0.4.0</b></span><span>Your data stays on this device.</span></footer>
   </main>
 </div>
 <div class="sr-only" id="srStatus" role="status"></div>

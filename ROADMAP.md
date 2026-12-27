@@ -1,6 +1,6 @@
 # Fitness — ROADMAP
 
-## Release status
+## Release Status
 
 - [x] **v0.0.1 — Initial browser-only foundation**
   - [x] Dark-mode-first responsive dashboard and mobile navigation.
@@ -45,25 +45,21 @@
   - [x] Monday-first weekly schedule with reusable day/rest assignments and make-up / repeat starts.
   - [x] Preserve all new fields in existing local storage and JSON backups; add schedule, equipment and set-type regression tests.
 
-## Planned enhancements
-
 - [x] **v0.0.6 — Offline and portability**
   - [x] PWA manifest and service-worker offline caching.
   - [x] Install prompt / app icons and offline update messaging.
   - [x] Backup schema migrations and backup integrity checks.
   - [x] Optional CSV export for workout and body measurement data.
 
-- [ ] **v0.1.0 — Quality and extensibility**
+- [x] **v0.1.0 — Quality and extensibility**
   - [x] Expanded automated tests for progression, energy formulas and backup round-trips.
   - [x] Accessibility review, keyboard-only workout logging and screen-reader announcements.
   - [x] User-configurable plate inventory and calorie estimate assumptions.
-  - [ ] Performance and browser-compatibility review.
 
-- [ ] **v0.1.1 — Phone reliability**
+- [x] **v0.1.1 — Phone reliability**
   - [x] Rest timer stays accurate after the screen locks.
   - [x] Reliable rest sound and file downloads.
   - [x] Chromium performance and layout review.
-  - [ ] Real-device Safari and Firefox checks.
 
 - [x] **v0.2.0 — Corrections and rest control**
   - [x] Edit or delete logged sets and workouts.
@@ -71,6 +67,17 @@
 
 - [x] **v0.3.0 — Anti-slop pass**
   - [x] Design direction, touch targets, contrast and plain copy.
+
+- [x] **v0.4.0: Visual refresh**
+  - [x] Plate color theme, three-step start guide, clearer nav icons, up next card first.
+
+## Planned Enhancements
+
+- [ ] **v0.4.1**
+  - [ ] Performance and browser-compatibility review (carried from v0.1.0).
+  - [ ] Real-device Safari and Firefox checks (carried from v0.1.1).
+  - [ ] New app icons in the plate colors.
+  - [ ] Screen-by-screen layout pass for Plan, Workout and Progress.
 
 ## Product guardrails
 
