@@ -25,6 +25,7 @@ Fitness/
 │   ├── analytics.js
 │   ├── app.js
 │   ├── constants.js
+│   ├── directory.js
 │   ├── editing.js
 │   ├── engine.js
 │   ├── guides.js
@@ -79,3 +80,4 @@ Fitness/
 | `DESIGN.md` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/DESIGN.md |
 | `js/theme.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/theme.js |
 | `js/guides.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides.js |
+| `js/directory.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/directory.js |

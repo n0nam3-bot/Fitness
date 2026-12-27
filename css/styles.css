@@ -156,3 +156,11 @@ input[type=checkbox]{accent-color:var(--crimson)}
 /* v0.4.5 animated guides */
 .guide-cue{font-size:18px;font-weight:800;line-height:1.35;min-height:2.7em;margin:4px 0 8px!important}
 .guide-figure svg{max-height:280px}.guide-key{font-size:12px}.guide-play{width:100%;margin-top:8px}.guide-play[hidden]{display:none}
+/* v0.5.0 rotation and directory */
+.guide-figure{touch-action:none;cursor:grab}
+.guide-views,.directory-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(64px,1fr));gap:8px}
+.directory-filters{grid-template-columns:1fr 1fr}
+.directory-check{display:flex;align-items:center;gap:8px;min-height:44px}
+.directory-check input{width:24px;height:24px}
+.directory-list{list-style:none;padding:0}
+.directory-list li{display:grid;gap:4px;padding:12px 0;border-top:1px solid var(--line)}

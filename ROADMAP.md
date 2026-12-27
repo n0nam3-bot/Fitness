@@ -86,9 +86,14 @@
 - [x] **v0.4.5: Animated form guides**
   - [x] Looping movement with equipment, direction arrow, changing instruction and pause.
 
+- [x] **v0.5.0: Rotating guides and exercise directory**
+  - [x] Drag to rotate, preset angles, slow motion; added the missing back leg in lunges.
+  - [x] Exercise directory with filters and profile checks.
+  - [x] Clearer "Discard workout" button.
+
 ## Planned Enhancements
 
-- [ ] **v0.4.6**
+- [ ] **v0.5.1**
   - [ ] Performance and browser-compatibility review (carried from v0.1.0).
   - [ ] Real-device Safari and Firefox checks (carried from v0.1.1).
   - [ ] Screen-by-screen layout pass for Plan, Workout and Progress.

@@ -74,60 +74,96 @@ const BELLS = ['db-floor-press', 'incline-db', 'db-row', 'lateral', 'goblet', 's
 // Fixed point each cable or band pulls from.
 const CABLE = { 'lat-pulldown': [56, 0], 'face-pull': [92, 24], 'cable-curl': [82, 92], pressdown: [70, 2], pallof: [8, 40], 'band-row': [92, 46] };
 const points = s => s.split(' ').map(v => v.split(',').map(Number));
-const line = (a, b, color, width, extra = '') => `<path d="M${a}L${b}" stroke="var(--${color})" stroke-width="${width}" ${extra}/>`;
-export function diagram(key, at, id) {
+// view is [turn, tilt] in degrees. 0,0 is the original drawing.
+function project([x, y, z], [turn, tilt]) {
+  const a = turn * Math.PI / 180, t = tilt * Math.PI / 180, X = x - 50, Y = y - 50;
+  const x1 = X * Math.cos(a) + z * Math.sin(a), z1 = z * Math.cos(a) - X * Math.sin(a);
+  return [+x1.toFixed(1), +(Y * Math.cos(t) + z1 * Math.sin(t)).toFixed(1), z1 * Math.cos(t) - Y * Math.sin(t)];
+}
+const BACK_LEG = ['40,72 30,92', '42,86 28,92'];
+// Builds both sides of the body with depth. Lateral raise is drawn from the front, so it is mirrored instead.
+function body(key, k) {
   const g = PATTERNS[key], from = points(g.start), to = points(g.finish);
-  const k = at === 'start' ? 0 : at === 'finish' ? 1 : at;
-  const p = from.map((v, i) => v.map((n, j) => +(n + (to[i][j] - n) * k).toFixed(1)));
-  const [head, shoulder, elbow, hand, hip, knee, foot] = p;
-  let gear = line([4, 95], [96, 95], 'line', 2);
+  const mix = (a, b, n) => a.map((v, i) => v + (b[i] - v) * n);
+  const p = from.map((v, i) => mix(v, to[i], k));
+  const side = s => {
+    const q = key === 'deadbug' && s < 0 ? from : p;
+    const at = (i, w) => key === 'raise' ? [50 + s * (q[i][0] - 50 + w), q[i][1], 0] : [q[i][0], q[i][1], s * w];
+    const [shoulder, elbow, hand, hip, knee, foot] = [at(1, 9), at(2, 11), at(3, 11), at(4, 6), at(5, 7), at(6, 7)];
+    return { shoulder, elbow, hand, hip, knee, foot };
+  };
+  return { head: [p[0][0], p[0][1], 0], sides: [side(1), side(-1)], from };
+}
+export function diagram(key, at, id, view = [0, 0]) {
+  const g = PATTERNS[key], k = at === 'start' ? 0 : at === 'finish' ? 1 : at;
+  const { head, sides, from } = body(key, k), [near, far] = sides, parts = [];
+  if (key === 'lunge') {
+    const knee = [0, 1].map(i => points(BACK_LEG[0])[0][i] + (points(BACK_LEG[1])[0][i] - points(BACK_LEG[0])[0][i]) * k);
+    const foot = [0, 1].map(i => points(BACK_LEG[0])[1][i] + (points(BACK_LEG[1])[1][i] - points(BACK_LEG[0])[1][i]) * k);
+    far.knee = [...knee, -7]; far.foot = [...foot, -7];
+  }
+  const line = (a, b, color, width, bias = 0) => {
+    const p = project(a, view), q = project(b, view);
+    parts.push([(p[2] + q[2]) / 2 + bias, `<path d="M${p[0]},${p[1]}L${q[0]},${q[1]}" stroke="var(--${color})" stroke-width="${width}"/>`]);
+  };
+  const dot = (c, r, fill) => { const p = project(c, view); parts.push([p[2], `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="var(--${fill})"/>`]); };
+  for (const z of [-24, -12, 0, 12, 24]) line([4, 95, z], [96, 95, z], 'line', .8, -200);
+  for (const x of [4, 27, 50, 73, 96]) line([x, 95, -24], [x, 95, 24], 'line', .8, -200);
   if (['hpush', 'incline'].includes(key) && id !== 'db-floor-press') {
-    const l = [shoulder[0] - 10, shoulder[1] + (key === 'incline' ? -4 : 7)], r = [hip[0] + 3, hip[1] + 7];
-    gear += line(l, r, 'line', 7) + line([r[0] - 4, r[1]], [r[0] - 4, 95], 'line', 3) + line([l[0] + 6, l[1] + 3], [l[0] + 6, 95], 'line', 3);
+    const s = [from[1][0] - 10, from[1][1] + (key === 'incline' ? -4 : 7)], h = [from[4][0] + 3, from[4][1] + 7];
+    line([...s, 0], [...h, 0], 'line', 9, -30);
+    for (const e of [s, h]) line([...e, 0], [e[0], 95, 0], 'line', 3, -30);
   }
   if (['vpull', 'hpull', 'legcurl', 'legpress'].includes(key) || id === 'sit-stand') {
-    const seat = id === 'sit-stand' ? [34, 72] : [from[4][0], from[4][1] + 7];
-    gear += line([seat[0] - 9, seat[1]], [seat[0] + 9, seat[1]], 'line', 6) + line(seat, [seat[0], 95], 'line', 3);
+    const [x, y] = id === 'sit-stand' ? [34, 72] : [from[4][0], from[4][1] + 7];
+    line([x - 9, y, 0], [x + 9, y, 0], 'line', 7, -30); line([x, y, 0], [x, 95, 0], 'line', 3, -30);
   }
-  if (key === 'legpress') gear += line([foot[0] + 5, foot[1] - 11], [foot[0] + 5, foot[1] + 11], 'text', 4);
-  if (CABLE[id]) gear += line(CABLE[id], hand, 'text', 1.2) + `<circle cx="${CABLE[id][0]}" cy="${CABLE[id][1]}" r="3" fill="var(--line)"/>`;
-  const limbs = [['t', shoulder, hip, 11], ['q', hip, knee, 8.5], ['c', knee, foot, 6.5], ['u', shoulder, elbow, 6.5], ['f', elbow, hand, 5]]
-    .map(([n, a, b, w]) => line(a, b, g.hot.includes(n) ? 'accent' : 'muted', w)).join('');
-  let load = '';
+  if (key === 'legpress') line([near.foot[0] + 5, near.foot[1], -16], [near.foot[0] + 5, near.foot[1], 16], 'text', 4);
+  for (const s of sides) {
+    for (const [n, a, b, w] of [['q', s.hip, s.knee, 8], ['c', s.knee, s.foot, 6], ['u', s.shoulder, s.elbow, 6], ['f', s.elbow, s.hand, 4.5]]) line(a, b, g.hot.includes(n) ? 'accent' : 'muted', w);
+    if (BELLS.includes(id)) line([s.hand[0] - 6, s.hand[1], s.hand[2]], [s.hand[0] + 6, s.hand[1], s.hand[2]], 'text', 5, 1);
+  }
+  const torso = g.hot.includes('t') ? 'accent' : 'muted';
+  for (const [a, b] of [[near.shoulder, far.shoulder], [near.hip, far.hip], [near.shoulder, near.hip], [far.shoulder, far.hip]]) line(a, b, torso, 6);
+  dot(head, 7, 'muted');
   if (BAR.includes(id)) {
-    const c = id === 'squat' ? [shoulder[0] - 3, shoulder[1] - 1] : hand;
-    load = `<circle cx="${c[0]}" cy="${c[1]}" r="9" stroke="var(--text)" stroke-width="3"/><circle cx="${c[0]}" cy="${c[1]}" r="2" fill="var(--text)"/>`;
-  } else if (BELLS.includes(id)) {
-    load = [-5, 5].map(d => line([hand[0] + d, hand[1] - 4], [hand[0] + d, hand[1] + 4], 'text', 4)).join('') + line([hand[0] - 5, hand[1]], [hand[0] + 5, hand[1]], 'text', 2);
+    const [x, y] = id === 'squat' ? [near.shoulder[0] - 3, near.shoulder[1] - 1] : near.hand;
+    line([x, y, -24], [x, y, 24], 'text', 2.5);
+    for (const z of [-22, 22]) dot([x, y, z], 8, 'text');
   }
-  return `<svg viewBox="-4 -8 108 108" role="img" aria-label="Movement diagram" fill="none" stroke-linecap="round">${gear}${limbs}<circle cx="${head[0]}" cy="${head[1]}" r="7" fill="var(--muted)"/>${load}</svg>`;
+  if (CABLE[id]) line([...CABLE[id], 0], [near.hand[0], near.hand[1], 0], 'text', 1.2);
+  const art = parts.sort((a, b) => a[0] - b[0]).map(x => x[1]).join('');
+  return `<svg viewBox="-60 -62 120 124" role="img" aria-label="Movement diagram" fill="none" stroke-linecap="round">${art}</svg>`;
 }
-// Dashed path of the point that travels farthest, with an arrow toward where it is going.
-function arrow(key, back) {
+// Dashed path of the point that travels farthest, pointing where it is going.
+function arrow(key, back, view) {
   const g = PATTERNS[key], from = points(g.start), to = points(g.finish);
   const far = from.map((v, i) => Math.hypot(to[i][0] - v[0], to[i][1] - v[1]));
   const i = far.indexOf(Math.max(...far));
   if (far[i] < 4) return '';
-  const [a, b] = back ? [to[i], from[i]] : [from[i], to[i]];
+  const z = key === 'raise' ? 0 : 14;
+  const [a, b] = (back ? [to[i], from[i]] : [from[i], to[i]]).map(p => project([p[0], p[1], z], view));
   const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
   const wing = d => [b[0] - 7 * Math.cos(angle + d), b[1] - 7 * Math.sin(angle + d)];
-  return line(a, b, 'text', 1.5, 'stroke-dasharray="3 4"') + `<path d="M${wing(.5)}L${b}L${wing(-.5)}" stroke="var(--text)" stroke-width="2"/>`;
+  return `<path d="M${a[0]},${a[1]}L${b[0]},${b[1]}" stroke="var(--text)" stroke-width="1.2" stroke-dasharray="3 4"/><path d="M${wing(.5)}L${b[0]},${b[1]}L${wing(-.5)}" stroke="var(--text)" stroke-width="1.8"/>`;
 }
 const MOVE = 1800, HOLD = 700, LOOP = 2 * (MOVE + HOLD);
 if (typeof document !== 'undefined') {
-  let dialog, key, id, frame = 0, clock = 0, last = null, playing = false;
+  let dialog, key, id, frame = 0, clock = 0, last = null, playing = false, view = [30, 10], rate = 1, drag = null;
+  const VIEWS = { Side: [0, 0], Angle: [40, 15], Front: [90, 0], Top: [0, 85] };
+  const turnTo = (turn, tilt) => { view = [turn % 360, Math.max(-10, Math.min(85, tilt))]; draw(); };
   const find = s => dialog.querySelector(s);
   const draw = () => {
     const time = clock % LOOP, back = time >= MOVE + HOLD;
     const step = Math.min(1, (back ? time - MOVE - HOLD : time) / MOVE);
     const ease = (1 - Math.cos(Math.PI * step)) / 2;
-    find('.guide-figure').innerHTML = diagram(key, back ? 1 - ease : ease, id).replace('</svg>', arrow(key, back) + '</svg>');
+    find('.guide-figure').innerHTML = diagram(key, back ? 1 - ease : ease, id, view).replace('</svg>', arrow(key, back, view) + '</svg>');
     const cue = key === 'plank' ? CUES[key][0] : `${back ? 2 : 1} of 2: ${CUES[key][back ? 1 : 0]}`;
     if (find('.guide-cue').textContent !== cue) find('.guide-cue').textContent = cue;
   };
   const tick = now => {
     if (!playing) return;
-    clock += last === null ? 0 : now - last;
+    clock += last === null ? 0 : (now - last) * rate;
     last = now;
     draw();
     frame = requestAnimationFrame(tick);
@@ -142,6 +178,10 @@ if (typeof document !== 'undefined') {
   };
   document.addEventListener('click', async event => {
     if (event.target.closest('[data-play]')) return play(!playing);
+    const preset = event.target.closest('[data-angle]');
+    if (preset) return turnTo(...VIEWS[preset.dataset.angle]);
+    const slow = event.target.closest('[data-slow]');
+    if (slow) { rate = rate === 1 ? .4 : 1; return slow.setAttribute('aria-pressed', rate !== 1); }
     const opener = event.target.closest('[data-guide]');
     if (!opener) return;
     const { getExerciseLibrary } = await import('./engine.js');
@@ -150,7 +190,7 @@ if (typeof document !== 'undefined') {
     const ex = all.find(e => e.id === wanted || e.name === wanted);
     if (!ex) return;
     const [pattern, setup] = GUIDES[ex.id], g = PATTERNS[pattern];
-    [key, id, clock] = [pattern, ex.id, 0];
+    [key, id, clock, view, rate] = [pattern, ex.id, 0, [30, 10], 1];
     if (!dialog) {
       dialog = document.body.appendChild(document.createElement('dialog'));
       dialog.className = 'guide-dialog';
@@ -159,12 +199,19 @@ if (typeof document !== 'undefined') {
     }
     const list = items => items.map(i => `<li>${i}</li>`).join('');
     dialog.innerHTML = `<form method="dialog"><h2 id="guideTitle">${ex.name}</h2><button class="button button-secondary">Close</button></form>
-      <p class="guide-cue"></p><div class="guide-figure"></div>
+      <p class="guide-cue"></p><div class="guide-figure" tabindex="0" aria-label="Figure. Drag or use arrow keys to rotate."></div>
+      <p class="muted">Drag the figure to rotate it.</p>
+      <div class="guide-views">${Object.keys(VIEWS).map(v => `<button type="button" class="button button-secondary" data-angle="${v}">${v}</button>`).join('')}<button type="button" class="button button-secondary" data-slow aria-pressed="false">Slow</button></div>
       <p class="muted guide-key">Colored body parts are working. The arrow shows which way to move.</p>
       <button type="button" class="button button-primary guide-play" data-play></button>
       <h3>Get into position</h3><p>${setup}</p><h3>Do not</h3><ul>${list(g.avoid)}</ul>
       <h3>More tips</h3><ul>${list(g.steps)}</ul>
       <h3>Muscles</h3><p>Main: ${ex.muscle}. Also: ${g.second}.</p><p class="muted">Stop if you feel pain. This is general guidance, not medical advice.</p>`;
+    const figure = find('.guide-figure');
+    figure.onpointerdown = e => { drag = [e.clientX, e.clientY]; figure.setPointerCapture(e.pointerId); };
+    figure.onpointerup = figure.onpointercancel = () => { drag = null; };
+    figure.onpointermove = e => { if (!drag) return; turnTo(view[0] + (e.clientX - drag[0]) * .8, view[1] + (e.clientY - drag[1]) * .5); drag = [e.clientX, e.clientY]; };
+    figure.onkeydown = e => { const d = { ArrowLeft: [-15, 0], ArrowRight: [15, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key]; if (d) { e.preventDefault(); turnTo(view[0] + d[0], view[1] + d[1]); } };
     draw();
     dialog.showModal();
     play(!matchMedia('(prefers-reduced-motion: reduce)').matches);

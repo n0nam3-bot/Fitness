@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.4.5
+- **Version:** v0.5.0
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -57,10 +57,11 @@ The archive root must contain repository-relative paths directly (for example `i
 | v0.4.3 | Your colors | User background and accent, light mode. |
 | v0.4.4 | Form guides | Exercise instructions and offline diagrams. |
 | v0.4.5 | Animated guides | Moving figures with equipment and plain instructions. |
+| v0.5.0 | Rotation and directory | Rotatable form guides, `js/directory.js`, Discard workout button. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.4.5`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
+The schema marker is `fitness.v1.schema` with value `0.5.0`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
 
 | Key | Shape / purpose |
 |---|---|
@@ -144,7 +145,12 @@ The schema marker is `fitness.v1.schema` with value `0.4.5`; the same six storag
 2. For the first project import, when `uploads/` does not exist yet, put the initial ZIP in the repository root on `main`. The workflow detects the missing folder and extracts the single root-level ZIP directly into the repository root, preserving repository-relative paths and creating directories as needed.
 3. The initial project archive creates `uploads/`. From that point onward, the workflow checks only `uploads/` and never falls back to root, even when `uploads/` is empty. Put one future ZIP at a time in `uploads/` on `main`.
 4. ZIP entries must not contain a wrapper directory, absolute paths, parent-directory traversal or symbolic links. The workflow rejects unsafe entries before writing them.
-5. After extraction, it reads the `## FILES TO DELETE` section in this file. List one repository-relative file or directory per line using backticks or a plain bullet. Empty means no deletions. The `.git` directory, upload folder and active extraction workflow are protected from deletion.
+5. After extraction, it reads the `## v0.5.0
+
+- `diagram(key, at, id, view)` projects the 2D poses with depth; `view` is `[turn, tilt]`.
+- `js/directory.js` holds difficulty ratings (`HARDER`); unlisted exercises are beginner. No storage changes.
+
+## FILES TO DELETE` section in this file. List one repository-relative file or directory per line using backticks or a plain bullet. Empty means no deletions. The `.git` directory, upload folder and active extraction workflow are protected from deletion.
 6. The workflow removes the processed ZIP, runs `node tests/audit.js`, stages and commits extracted changes using the uploaded filename, assembles `_site/`, creates an artifact named `github-pages`, then deploys it. Manual workflow runs with no new ZIP still audit and publish the current repository version.
 7. Deployment depends on successful extraction/audit/site preparation. Failed audits do not publish. The workflow uses `actions/upload-pages-artifact` and `actions/deploy-pages`.
 8. In **Settings → Pages**, choose **GitHub Actions** as the source. In **Settings → Actions → General → Workflow permissions**, select **Read and write permissions** so ZIP extraction can commit changes. The workflow explicitly declares contents, Pages and OIDC permissions by job.
@@ -187,6 +193,11 @@ Follow `DESIGN.md` for any UI change. Filter used: github.com/miqdadbadjuber/ant
 ## v0.4.5 animation
 
 - `js/guides.js` tweens `start` to `finish`; `CUES[pattern]` is the two on-screen instructions. No autoplay under reduced motion.
+
+## v0.5.0
+
+- `diagram(key, at, id, view)` projects the 2D poses with depth; `view` is `[turn, tilt]`.
+- `js/directory.js` holds difficulty ratings (`HARDER`); unlisted exercises are beginner. No storage changes.
 
 ## FILES TO DELETE
 
