@@ -3,6 +3,7 @@ import './pwa.js';
 import { upcomingKind, clampRest, deleteSet, editSetDialog } from './editing.js';
 import { APP_VERSION, DEFAULT_STATE, GOAL_LABELS, EQUIPMENT_LABELS, ISSUE_LABELS, EQUIPMENT_ITEMS, EQUIPMENT_PRESETS } from './constants.js';
 import { loadState, saveState, clearState, getPhotos, savePhoto, deletePhoto, clearPhotos, compressImage, blobToDataUrl, dataUrlToBlob } from './storage.js';
+import { applyTheme, bindThemeControls } from './theme.js';
 import { generateRoutine, makeActiveWorkout, calculateEnergy, estimateWorkoutCalories, calculateWarmup, estimateOneRm, calculatePlates, getIssueWarning, profileSummary, getExerciseLibrary, getExerciseSubstitutions, getExerciseLibraryReview, getExerciseGearLabel } from './engine.js';
 import { buildTrainingAnalytics, getExerciseHistory } from './analytics.js';
 import { RECOVERY_MUSCLES, calculateReadiness, buildRecoveryHeatmap, recentPainFlag, assessFatigueTrend } from './recovery.js';
@@ -37,7 +38,7 @@ const lengthToDisplay = value => isImperial() ? cmToIn(value) : Number(value);
 const lengthFromDisplay = value => isImperial() ? inToCm(value) : Number(value);
 const displayNumber = value => fmt(value);
 
-function persist() { try { saveState(state); } catch (error) { toast(`Could not save locally: ${error.message}`,true); } }
+function persist() {applyTheme(state.settings.colors); try { saveState(state); } catch (error) { toast(`Could not save locally: ${error.message}`,true); } }
 function toast(message,isError=false) {
   const node=document.createElement('div');node.className=`toast${isError?' error':''}`;node.textContent=message;$('#toastRegion').append(node);setTimeout(()=>node.remove(),3800);
 }
@@ -50,7 +51,7 @@ function navigate(view) {
   $('#viewTitle').focus({preventScroll:true});
   $$('.page-view').forEach(item=>item.classList.toggle('active',item===page));
   $$('.nav-item[data-view]').forEach(item=>item.classList.toggle('active',item.dataset.view===view));
-  $('#viewTitle').textContent=({overview:'Overview',profile:'My profile',plan:'Training plan',workout:'Workout',nutrition:'Nutrition',tools:'Training tools',progress:'Progress',backup:'Data & backup'})[view]||'Overview';
+  $('#viewTitle').textContent=({overview:'Overview',profile:'My profile',plan:'Training plan',workout:'Workout',nutrition:'Nutrition',tools:'Training tools',progress:'Progress',backup:'Settings'})[view]||'Overview';
   if(view==='overview')renderOverview();if(view==='plan'){renderPlan();renderProgressionControls();}if(view==='workout')renderWorkout();if(view==='nutrition')renderNutrition();if(view==='progress')renderProgress();
   window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -165,12 +166,12 @@ function renderWeekly() {
 }
 function drawWeightChart() {
   const canvas=$('#weightChart');if(!canvas)return;const rect=canvas.getBoundingClientRect();const dpr=window.devicePixelRatio||1;canvas.width=Math.max(1,Math.round(rect.width*dpr));canvas.height=Math.max(1,Math.round(145*dpr));const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);const w=rect.width,h=145;ctx.clearRect(0,0,w,h);
-  const logs=[...state.progress.weightLogs].filter(row=>Number.isFinite(Number(row.weight))).sort((a,b)=>a.date.localeCompare(b.date)).slice(-30);ctx.strokeStyle='#30343a';ctx.lineWidth=1;
+  const logs=[...state.progress.weightLogs].filter(row=>Number.isFinite(Number(row.weight))).sort((a,b)=>a.date.localeCompare(b.date)).slice(-30);ctx.strokeStyle=tone('--line');ctx.lineWidth=1;
   for(let i=0;i<4;i++){const y=15+i*(h-33)/3;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(w,y);ctx.stroke();}
-  if(!logs.length){ctx.fillStyle='#a8adb4';ctx.font='11px system-ui';ctx.fillText('Your weigh-ins will build this chart.',12,70);$('#weightChartSummary').textContent='Log a weigh-in to see your trend';return;}
+  if(!logs.length){ctx.fillStyle=tone('--muted');ctx.font='11px system-ui';ctx.fillText('Your weigh-ins will build this chart.',12,70);$('#weightChartSummary').textContent='Log a weigh-in to see your trend';return;}
   const values=logs.map(row=>weightToDisplay(Number(row.weight)));let min=Math.min(...values),max=Math.max(...values);if(max-min<1){min-=.5;max+=.5;}const points=values.map((value,index)=>({x:logs.length===1?w/2:12+index*(w-24)/(logs.length-1),y:12+(max-value)/(max-min)*(h-35)}));
   const gradient=ctx.createLinearGradient(0,0,0,h);gradient.addColorStop(0,'rgba(182,243,107,.22)');gradient.addColorStop(1,'rgba(182,243,107,0)');ctx.beginPath();points.forEach((point,index)=>index?ctx.lineTo(point.x,point.y):ctx.moveTo(point.x,point.y));ctx.lineTo(points.at(-1).x,h-15);ctx.lineTo(points[0].x,h-15);ctx.closePath();ctx.fillStyle=gradient;ctx.fill();
-  ctx.beginPath();points.forEach((point,index)=>index?ctx.lineTo(point.x,point.y):ctx.moveTo(point.x,point.y));ctx.strokeStyle='#ff5a6e';ctx.lineWidth=2;ctx.stroke();points.forEach(point=>{ctx.beginPath();ctx.arc(point.x,point.y,3,0,Math.PI*2);ctx.fillStyle='#ff5a6e';ctx.fill();});
+  ctx.beginPath();points.forEach((point,index)=>index?ctx.lineTo(point.x,point.y):ctx.moveTo(point.x,point.y));ctx.strokeStyle=tone('--accent');ctx.lineWidth=2;ctx.stroke();points.forEach(point=>{ctx.beginPath();ctx.arc(point.x,point.y,3,0,Math.PI*2);ctx.fillStyle=tone('--accent');ctx.fill();});
   $('#weightChartSummary').textContent=`${fmt(values[0])} → ${fmt(values.at(-1))} ${weightUnit()}`;
 }
 function renderPlan() {
@@ -388,7 +389,7 @@ function renderProgress() {
 function drawVolumeChart(weekly){
   const canvas=$('#volumeChart');if(!canvas)return;const rect=canvas.getBoundingClientRect();const ratio=window.devicePixelRatio||1;canvas.width=Math.max(1,Math.round(rect.width*ratio));canvas.height=Math.max(1,Math.round(170*ratio));const ctx=canvas.getContext('2d');ctx.setTransform(ratio,0,0,ratio,0,0);const width=rect.width,height=170;ctx.clearRect(0,0,width,height);
   const max=Math.max(4,...weekly.map(item=>item.sets));const gap=8;const barWidth=Math.max(10,(width-gap*(weekly.length+1))/weekly.length);
-  weekly.forEach((item,index)=>{const x=gap+index*(barWidth+gap);const barHeight=(item.sets/max)*118;ctx.fillStyle='#30343a';ctx.fillRect(x,20,barWidth,118);ctx.fillStyle='#ff5a6e';if(item.sets)ctx.fillRect(x,138-barHeight,barWidth,barHeight);ctx.fillStyle='#a8adb4';ctx.font='9px system-ui';ctx.textAlign='center';ctx.fillText(String(item.sets),x+barWidth/2,Math.max(12,132-barHeight));ctx.fillStyle='#a8adb4';ctx.fillText(item.label,x+barWidth/2,157);});
+  weekly.forEach((item,index)=>{const x=gap+index*(barWidth+gap);const barHeight=(item.sets/max)*118;ctx.fillStyle=tone('--line');ctx.fillRect(x,20,barWidth,118);ctx.fillStyle=tone('--accent');if(item.sets)ctx.fillRect(x,138-barHeight,barWidth,barHeight);ctx.fillStyle=tone('--muted');ctx.font='9px system-ui';ctx.textAlign='center';ctx.fillText(String(item.sets),x+barWidth/2,Math.max(12,132-barHeight));ctx.fillStyle=tone('--muted');ctx.fillText(item.label,x+barWidth/2,157);});
 }
 function renderExerciseHistory(){
   const select=$('#exerciseHistorySelect');if(!select)return;const id=select.value;const rows=getExerciseHistory(state.sessions.history,id);const summary=$('#exerciseHistorySummary'),table=$('#exerciseHistoryTable');
@@ -486,9 +487,12 @@ function bindEvents(){
 }
 
 function initialize(){
+  applyTheme(state.settings.colors);bindThemeControls(part=>{state.settings.colors={...state.settings.colors,...part};persist();});
   $('#currentDateLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}).toUpperCase();
   hydrateProfileForm();updateSidebarProfile();refreshExercisePicker();renderDraftBuilder();hydrateReadinessForm();renderProgressionControls();renderOverview();renderPlan();renderNutrition();renderProgress();bindEvents();
   // Recovery after a refresh: an active workout remains available on this device.
   if(state.sessions.active)$('#activeWorkoutDot').hidden=false;
 }
 initialize();
+
+function tone(name){return getComputedStyle(document.documentElement).getPropertyValue(name).trim();}

@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.4.2
+- **Version:** v0.4.3
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -54,10 +54,11 @@ The archive root must contain repository-relative paths directly (for example `i
 | v0.4.0 | Visual refresh | Plate colors, start guide, drawn nav icons, up next card first, roadmap restructure. |
 | v0.4.1 | Graphite colors | Replaced the plate color theme with neutral gray and white. |
 | v0.4.2 | Crimson selection | Crimson selected states and actions, current step highlight, icons. |
+| v0.4.3 | Your colors | User background and accent, light mode. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.4.2`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
+The schema marker is `fitness.v1.schema` with value `0.4.3`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
 
 | Key | Shape / purpose |
 |---|---|
@@ -66,7 +67,7 @@ The schema marker is `fitness.v1.schema` with value `0.4.2`; the same six storag
 | `fitness.v1.routines` | Active plan, session split and exercise prescriptions, optional `customTemplates`, and optional `weekSchedule`. The schedule is seven Monday-first integers: `-1` is a rest day; `0`–`5` reference a plan day. Target loads are in kg. |
 | `fitness.v1.sessions` | `{ active, history }`; active session survives refresh. Sessions include `dayIndex` and optional `scheduledFor`. Logs preserve set `kind` (`warmup`, `working`, or `drop`), reps, load in kg, RPE, pain and timestamp. Old logs without `kind` are treated as working sets. |
 | `fitness.v1.progress` | `{ weightLogs, measurements, readinessChecks }`; body weight, waist, chest and arm values stay in kg/cm. `readinessChecks` is an array and defaults to `[]` for older backups. |
-| `fitness.v1.settings` | `{ unit, restSeconds, progressionStyle, effortCap, deloadNext }`; unit defaults to `kg`, progression style to `balanced`, effort cap to RPE 8, and `deloadNext` to false. |
+| `fitness.v1.settings` | `{ unit, restSeconds, progressionStyle, effortCap, deloadNext, colors }`; unit defaults to `kg`, progression style to `balanced`, effort cap to RPE 8, and `deloadNext` to false. |
 
 ### Unit conversion rules
 
@@ -172,6 +173,10 @@ Follow `DESIGN.md` for any UI change. Filter used: github.com/miqdadbadjuber/ant
 
 - Color tokens sit near the end of `css/styles.css`; see `DESIGN.md` (graphite since v0.4.1). `#startGuide` hides after the first completed workout.
 - v0.4.2: crimson selection rules are at the end of `css/styles.css`; `#startGuide[data-step]` marks the current step; icons recolored.
+
+## v0.4.3 user colors
+
+- `settings.colors` is `{ bg, accent }` hex strings; missing or invalid values use the defaults. `js/theme.js` applies them. Never hard-code hex colors in components.
 
 ## FILES TO DELETE
 

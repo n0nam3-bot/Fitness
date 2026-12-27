@@ -77,9 +77,12 @@
 - [x] **v0.4.2: Crimson selection**
   - [x] Crimson for selected items and main actions, highlighted current start step, crimson app icons.
 
+- [x] **v0.4.3: Your colors**
+  - [x] Background and accent presets, color wheel and hex entry, including light mode.
+
 ## Planned Enhancements
 
-- [ ] **v0.4.3**
+- [ ] **v0.4.4**
   - [ ] Performance and browser-compatibility review (carried from v0.1.0).
   - [ ] Real-device Safari and Firefox checks (carried from v0.1.1).
   - [ ] Screen-by-screen layout pass for Plan, Workout and Progress.

@@ -13,6 +13,8 @@ A working notebook used between sets, often one-handed, sweaty and in bad light.
 
 No yellow, bright blue or colored first letters (owner decision).
 
+Users can change the background and accent (Settings). `js/theme.js` derives every token and keeps text contrast readable. The table shows the defaults. Components use tokens, not hex values.
+
 ## Type and space
 - System font stack; no web fonts. Sizes: 12 label, 14 body, 16 input, 20 card title, 28 page title. Bottom-nav labels are 11.
 - Spacing steps: 4, 8, 12, 16, 24. Radius: 8 controls, 18 panels.

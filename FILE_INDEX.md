@@ -32,6 +32,7 @@ Fitness/
 │   ├── recovery.js
 │   ├── schedule.js
 │   ├── storage.js
+│   ├── theme.js
 │   └── units.js
 ├── manifest.webmanifest
 ├── package.json
@@ -75,3 +76,4 @@ Fitness/
 | `sw.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/sw.js |
 | `js/editing.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/editing.js |
 | `DESIGN.md` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/DESIGN.md |
+| `js/theme.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/theme.js |
