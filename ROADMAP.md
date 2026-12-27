@@ -110,13 +110,14 @@
 - [x] **v0.11.0: Faster workouts**
   - [x] Fixed three guides that would not open; swap, notes, Same as last.
 
+- [x] **v0.11.1: Your own exercises**
+  - [x] Custom exercises and favorites.
+
 ## Planned Enhancements
 
 - [ ] **v0.10.1: Demonstrations, batch 2**
   - [ ] Fuller figures and a correct animation for every exercise.
   - [ ] Flyes and side planks.
-- [ ] **v0.11.1: Your own exercises**
-  - [ ] Custom exercises and favorites.
 - [ ] **v0.12.0: Motivation and insight**
   - [ ] Records page, streaks, monthly summary, strength charts per lift.
 - [ ] **v0.13.0: Beyond lifting**

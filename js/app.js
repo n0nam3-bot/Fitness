@@ -7,6 +7,7 @@ import { applyTheme, bindThemeControls } from './theme.js';
 import './guides.js';
 import './directory.js';
 import './programs.js';
+import { registerCustomExercises } from './engine.js';
 import { coachPanel, blockWeek, lighten } from './coach.js';
 import { lastSets, bestSet, isRecord } from './records.js';
 import { generateRoutine, makeActiveWorkout, calculateEnergy, estimateWorkoutCalories, calculateWarmup, estimateOneRm, calculatePlates, getIssueWarning, profileSummary, getExerciseLibrary, getExerciseSubstitutions, getExerciseLibraryReview, getExerciseGearLabel } from './engine.js';
@@ -16,6 +17,7 @@ import { kgToLb, lbToKg, cmToIn, inToCm, feetInchesToCm, cmToFeetInches } from '
 import { WEEKDAY_LABELS, defaultWeekSchedule, normalizeWeekSchedule, buildCalendarWeek } from './schedule.js';
 
 let state = loadState();
+registerCustomExercises(state.settings.customExercises);
 let currentView = 'overview';
 let restInterval = null;
 let restSeconds = 0;
@@ -43,7 +45,7 @@ const lengthToDisplay = value => isImperial() ? cmToIn(value) : Number(value);
 const lengthFromDisplay = value => isImperial() ? inToCm(value) : Number(value);
 const displayNumber = value => fmt(value);
 
-function persist() {applyTheme(state.settings.colors); try { saveState(state); } catch (error) { toast(`Could not save locally: ${error.message}`,true); } }
+function persist() {registerCustomExercises(state.settings.customExercises); applyTheme(state.settings.colors); try { saveState(state); } catch (error) { toast(`Could not save locally: ${error.message}`,true); } }
 function toast(message,isError=false) {
   const node=document.createElement('div');node.className=`toast${isError?' error':''}`;node.textContent=message;$('#toastRegion').append(node);setTimeout(()=>node.remove(),3800);
 }
@@ -196,6 +198,14 @@ function renderPlan() {
 }
 function savedCustomRoutines(){return Array.isArray(state.routines?.customTemplates)?state.routines.customTemplates:[];}
 function ensureRoutineContainer(){if(!state.routines)state.routines={sessions:[],customTemplates:[]};if(!Array.isArray(state.routines.customTemplates))state.routines.customTemplates=[];}
+document.addEventListener('exercise-favorite',({detail})=>{
+  const set=new Set(state.settings.favorites||[]);if(!set.delete(detail))set.add(detail);state.settings.favorites=[...set];persist();
+});
+document.addEventListener('exercise-custom',({detail})=>{
+  const own=state.settings.customExercises||[];
+  state.settings.customExercises=detail.remove?own.filter(e=>e.id!==detail.remove):[...own,detail];
+  persist();refreshExercisePicker();
+});
 function refreshExercisePicker(){
   const select=$('#builderExerciseSelect');if(!select)return;
   const previous=select.value;const library=getExerciseLibrary(state.profile);
@@ -319,7 +329,7 @@ function applyPlanSetOptions(field,key){
 // Note carries over from the last session; swapping is offered until a set is logged.
 function workoutTools(ex,index){
   const note=ex.note??[...state.sessions.history].reverse().flatMap(s=>s.exercises).find(e=>e.id===ex.id&&e.note!==undefined)?.note??'';
-  const swaps=ex.logs.length?[]:getExerciseSubstitutions(ex.id,state.profile).filter(s=>!state.sessions.active.exercises.some(e=>e.id===s.id));
+  const swaps=ex.logs.length?[]:getExerciseSubstitutions(ex.id,state.profile).filter(s=>!state.sessions.active.exercises.some(e=>e.id===s.id)).sort((a,b)=>Number((state.settings.favorites||[]).includes(b.id))-Number((state.settings.favorites||[]).includes(a.id)));
   return `<label>Notes<input data-note="${index}" maxlength="200" value="${escapeHtml(note)}" placeholder="Seat height, grip, how it felt"></label>${swaps.length?`<label>Swap exercise<select data-swap="${index}"><option value="">Keep this one</option>${swaps.map(s=>`<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')}</select></label>`:''}`;
 }
 document.addEventListener('input',({target})=>{

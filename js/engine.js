@@ -283,6 +283,18 @@ export function profileSummary(profile) {
 }
 
 
+// Rebuilds the user's own exercises. Input may come from an imported backup, so it is cleaned here.
+export function registerCustomExercises(list) {
+  for (let i = EXERCISES.length - 1; i >= 0; i--) if (EXERCISES[i].custom) EXERCISES.splice(i, 1);
+  for (const item of Array.isArray(list) ? list : []) {
+    const like = EXERCISES.find(e => !e.extra && e.muscle === item?.muscle);
+    const name = String(item?.name || '').replace(/'/g, '’').replace(/[<>&"`]/g, '').trim().slice(0, 60);
+    const gear = ['barbell', 'dumbbells', 'machines', 'cables', 'bench', 'rack', 'bands', 'bodyweight'].find(g => g === item?.gear);
+    if (!like || !name || !gear || !/^custom-[a-z0-9-]+$/.test(item.id)) continue;
+    const equipment = gear === 'bodyweight' ? 'home' : gear === 'dumbbells' || gear === 'bench' ? 'dumbbells' : 'gym';
+    EXERCISES.push({ ...like, id: item.id, name, gear: [gear], equipment, avoid: [], rating: Math.min(5, Math.max(1, Math.round(item.rating) || 3)), base: like.id, extra: true, custom: true });
+  }
+}
 export function getExerciseLibrary(profile = {}) {
   const equipment = profile.equipment || 'gym';
   const legacyPermitted = EQUIPMENT_COMPAT[equipment] || EQUIPMENT_COMPAT.gym;

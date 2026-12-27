@@ -228,6 +228,13 @@ if (typeof document !== 'undefined') {
     const wanted = opener.dataset.guide || document.querySelector('#builderExerciseSelect').value;
     const ex = all.find(e => e.id === wanted || e.name === wanted);
     if (!ex) return;
+    if (ex.custom) {
+      const note = document.body.appendChild(document.createElement('dialog'));
+      note.className = 'guide-dialog';
+      note.innerHTML = `<form method="dialog"><h2>${ex.name}</h2><button class="button button-secondary">Close</button></form><p>This is your own exercise, so it has no animation.</p>`;
+      note.addEventListener('close', () => note.remove());
+      return note.showModal();
+    }
     const [pattern, setup] = GUIDES[ex.id] || [GUIDES[ex.base][0], ex.setup], g = PATTERNS[pattern];
     [key, id, clock, view, rate] = [pattern, ex.id, 0, [30, 10], 1];
     if (!dialog) {
