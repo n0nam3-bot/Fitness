@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.16.1
+- **Version:** v0.17.0
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -74,10 +74,11 @@ The archive root must contain repository-relative paths directly (for example `i
 | v0.15.0 | Placement pass | `diagram(key, at, id, view, ex)` draws equipment and posture from `ex.gear` and `ex.name`. Render every figure and check it by eye after pose changes. |
 | v0.16.0 | Beyond lifting | `js/beyond.js` sessions, `settings.beyondLog` (last 200 `{name, date}`), fly and side plank patterns. |
 | v0.16.1 | Demonstration fixes | `patternFor` in guides.js overrides the borrowed movement by exercise name. |
+| v0.17.0 | Reports and import | `js/reports.js`. Imported sessions use the normal session shape, `import-*` ids, 250 cap. No new keys. Import tested only with sample rows. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.16.1`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
+The schema marker is `fitness.v1.schema` with value `0.17.0`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
 
 | Key | Shape / purpose |
 |---|---|

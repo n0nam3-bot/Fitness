@@ -215,3 +215,4 @@ input[type=checkbox]{accent-color:var(--crimson)}
 .records-list li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line)}
 .records-list small{color:var(--muted)}
 .beyond-panel{margin-bottom:14px}.beyond-list{display:flex;flex-wrap:wrap;gap:8px}.beyond-list button{flex:1;min-height:44px}.beyond-time{font-size:48px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+#reportsPanel{margin-bottom:14px}#reportsPanel h2{margin:16px 0 8px}#reportsPanel h2:first-child{margin-top:0}#reportsPanel svg{width:100%;max-height:160px}#reportsPanel :is(input,select,.button){min-height:44px}

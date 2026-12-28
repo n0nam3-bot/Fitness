@@ -6,6 +6,7 @@ import { loadState, saveState, clearState, getPhotos, savePhoto, deletePhoto, cl
 import { applyTheme, bindThemeControls } from './theme.js';
 import './guides.js';
 import { initBeyond } from './beyond.js';
+import { initReports } from './reports.js';
 import './directory.js';
 import './programs.js';
 import { openSetup } from './setup.js';
@@ -557,6 +558,7 @@ function bindEvents(){
 
 function initialize(){
   initBeyond({state:()=>state,save:persist,toast});
+  initReports({state:()=>state,save:persist,toast,library:()=>getExerciseLibrary({equipmentInventory:['barbell','dumbbells','machines','cables','bench','rack','bands','bodyweight']})});
   applyTheme(state.settings.colors);bindThemeControls(part=>{state.settings.colors={...state.settings.colors,...part};persist();});
   $('#currentDateLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}).toUpperCase();
   hydrateProfileForm();updateSidebarProfile();refreshExercisePicker();renderDraftBuilder();hydrateReadinessForm();renderProgressionControls();renderOverview();renderPlan();renderNutrition();renderProgress();bindEvents();

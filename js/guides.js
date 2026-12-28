@@ -141,7 +141,7 @@ function joint(root, end, from, to, i, k) {
   return [root[0] + l1 * Math.cos(angle + sign * inner), root[1] + l1 * Math.sin(angle + sign * inner)];
 }
 // Builds both sides of the body with depth. Lateral raise is drawn from the front, so it is mirrored instead.
-function body(key, k) {
+function body(key, k, name = '') {
   const g = PATTERNS[key], from = points(g.start), to = points(g.finish);
   const mix = (a, b, n) => a.map((v, i) => v + (b[i] - v) * n);
   const p = from.map((v, i) => mix(v, to[i], k));
@@ -149,8 +149,10 @@ function body(key, k) {
   else { p[2] = swing(p[1], from[1], from[2], to[1], to[2], k); p[3] = swing(p[2], from[2], from[3], to[2], to[3], k); }
   if (['deadbug', 'legcurl', 'legext'].includes(key)) { p[5] = swing(p[4], from[4], from[5], to[4], to[5], k); p[6] = swing(p[5], from[5], from[6], to[5], to[6], k); }
   else p[5] = joint(p[4], p[6], from, to, [4, 5, 6], k);
+  if (/goblet split/i.test(name)) { p[2] = [p[1][0] + 4, p[1][1] + 13]; p[3] = [p[1][0] + 9, p[1][1] + 5]; }
+  const oneSide = key === 'deadbug' || /single|one.?arm/i.test(name);
   const side = s => {
-    const q = key === 'deadbug' && s < 0 ? from : p;
+    const q = oneSide && s < 0 ? from : p;
     const at = (i, w) => key === 'fly' && (i === 2 || i === 3) ? [q[i][0], q[i][1], s * (w + k * (i === 2 ? 14 : 30))] : key === 'sideplank' && s < 0 && (i === 2 || i === 3) ? [q[1][0], q[1][1] - (i === 2 ? 15 : 30), 0] : key === 'raise' ? [50 + s * (q[i][0] - 50 + w), q[i][1], 0] : [q[i][0], q[i][1], s * w];
     const [shoulder, elbow, hand, hip, knee, foot] = [at(1, 9), at(2, 11), at(3, 11), at(4, 6), at(5, 7), at(6, 7)];
     return { shoulder, elbow, hand, hip, knee, foot };
@@ -167,7 +169,7 @@ function setupFor(key, ex) {
 const seatDrop = (key, ex) => setupFor(key, ex).seated ? 92 - (points(PATTERNS[key].start)[4][1] + 20) : 0;
 export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' }) {
   const g = PATTERNS[key], k = at === 'start' ? 0 : at === 'finish' ? 1 : at;
-  const { head, sides, from } = body(key, k), [near, far] = sides, parts = [];
+  const { head, sides, from } = body(key, k, ex.name), [near, far] = sides, parts = [];
   const { has, smith, machine, seated, onBack } = setupFor(key, ex), oneArm = id === 'db-row';
   if (key === 'lunge') {
     const leg = i => [0, 1].map(n => lerp(points(BACK_LEG[0])[i][n], points(BACK_LEG[1])[i][n], k));
@@ -261,7 +263,7 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
       line(...ends, 'text', 2.5, axis === 1 ? 14 : 4);
       for (const e of ends) dot(e, 3.2, 'text', axis === 1 ? 14 : 4);
     };
-    if (key === 'squat' && /goblet|sumo/i.test(ex.name)) bell([near.hand[0] + 2, near.hand[1], 0], 1);
+    if ((key === 'squat' && /goblet|sumo/i.test(ex.name)) || /goblet split/i.test(ex.name)) bell([near.hand[0] + 2, near.hand[1], 0], 1);
     else for (const s of oneArm ? [near] : sides) bell(s.hand, /hammer|neutral/i.test(ex.name) ? 0 : 2);
   }
   if (has('bands') && key === 'bridge') line(near.knee, far.knee, 'text', 3, 8);

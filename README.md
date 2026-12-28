@@ -1,6 +1,10 @@
-# Fitness v0.16.1
+# Fitness v0.17.0
 
 A free, private strength-training tracker that runs in your browser and works offline. No account, ads, API keys or dependencies.
+
+## New in v0.17.0
+
+- Progress: monthly summary, strength chart, calendar reminder file, Strong and Hevy CSV import.
 
 ## New in v0.16.0
 

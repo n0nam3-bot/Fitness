@@ -30,6 +30,7 @@ Fitness/
 │   ├── editing.js
 │   ├── engine.js
 │   ├── guides.js
+│   ├── reports.js
 │   ├── beyond.js
 │   ├── portability.js
 │   ├── programs.js
@@ -95,3 +96,4 @@ Fitness/
 | `tests/boot.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/tests/boot.js |
 | `js/setup.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/setup.js |
 | `js/beyond.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/beyond.js |
+| `js/reports.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/reports.js |

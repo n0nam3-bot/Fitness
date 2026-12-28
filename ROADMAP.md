@@ -135,13 +135,12 @@
 - [x] **v0.16.1: Demonstrations, batch 2 remainder**
   - [x] Every animation reviewed by eye; floor press, pull-through, good morning, dumbbell and sumo squat, box and hack squat, kneeling pulldown corrected.
 
+- [x] **v0.17.0: Reasons to return**
+  - [x] Strength chart, monthly summary, calendar reminder file, Strong and Hevy import.
+  - [x] One-side movement for single-leg and single-arm variations; goblet split squat hold.
+
 ## Planned Enhancements
 
-- [ ] **v0.16.2: Demonstration details**
-  - [ ] One-side movement for single-leg and single-arm variations; chest hold for the goblet split squat.
-
-- [ ] **v0.14.1: More reasons to return**
-  - [ ] Strength charts, monthly summary, calendar reminder file, import from Strong or Hevy.
 - [ ] **v1.0.0: Reliability**
   - [ ] Real-device Safari and Firefox checks, performance and accessibility review.
   - [ ] Screen-by-screen layout pass and backup reminders.
