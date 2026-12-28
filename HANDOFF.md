@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.20.1
+- **Version:** v0.20.2
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -27,7 +27,7 @@
 
 Raise only the last version number (0.20.1, 0.20.2) unless the owner asks for more. All content is our own: do not copy lists, text or code from other projects.
 
-Update `README.md` whenever features or the version change.
+Update `README.md` whenever features or the version change. It describes the app as it is now: no "New in" sections. Release notes go in `ROADMAP.md` and the version history here.
 
 Every future ZIP delivery must include updated copies of all three governance files:
 
@@ -82,10 +82,11 @@ The archive root must contain repository-relative paths directly (for example `i
 | v0.19.0 | Injury safety | `js/safety.js`: name rules add `avoid` tags; `safeDay` screens every workout start. Hips and ankles added. CSV import from other apps removed. Do not reintroduce other apps’ names. The app is now Unbenched; the backup `app` value, `fitness.v1.*` keys and the repository path stay `Fitness` so saved data and backups keep working. |
 | v0.20.0 | Plain language | Clinical framing removed and helper text cut. Copy, version and cache only; storage keys and units unchanged. A doctor note remains only for heart or blood pressure and special diets. |
 | v0.20.1 | Pain scores and return plan | `js/return.js`; optional `settings.returnPlan`, session `painBefore`, `painAfter`, `returnStage`. Own variations replace the borrowed list. No new keys. |
+| v0.20.2 | README cleanup | Release notes removed from README; audit blocks their return. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.20.1`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
+The schema marker is `fitness.v1.schema` with value `0.20.2`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
 
 | Key | Shape / purpose |
 |---|---|
@@ -226,4 +227,3 @@ Follow `DESIGN.md` for any UI change.
 ## FILES TO DELETE
 
 <!-- Add one repository-relative path per line to delete it during the next upload. Leave this section empty otherwise. -->
-- `THIRD_PARTY_NOTICES.md`

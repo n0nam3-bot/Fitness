@@ -155,6 +155,9 @@
 - [x] **v0.20.1: Pain scores and return plan**
   - [x] Scores before and after, three stages, own exercise variations.
 
+- [x] **v0.20.2: README cleanup**
+  - [x] README describes the app only.
+
 ## Planned Enhancements
 
 - [ ] **v1.0.0: Reliability**

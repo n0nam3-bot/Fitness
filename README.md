@@ -1,42 +1,23 @@
-# Unbenched v0.20.1
+# Unbenched v0.20.2
 
 A free, private strength-training tracker that runs in your browser and works offline. No account, ads, API keys or dependencies.
-
-## New in v0.20.1
-
-- Pain score before and after workouts, and a three-stage return plan.
-- All exercise variations are now our own.
-
-## New in v0.20.0
-
-- Shorter, plainer wording across the app. No data changes.
-
-## New in v0.19.0
-
-- Backup reminder, clearer tap targets, and new fly and side plank no longer jump ahead in generated plans.
-
-## New in v0.17.0
-
-- Progress: monthly summary, strength chart, calendar reminder file.
-
-## New in v0.16.0
-
-- Warm-up, mobility and cardio sessions with a step timer (Home, Beyond lifting).
-- Dumbbell chest fly and side plank with animated guides.
 
 ## What it does
 
 - Generated plans, 11 ready-made programs and a custom routine builder.
 - Weekly streak and a records list.
-- 171 exercises with star ratings, filters and checks against your equipment, injuries and level.
+- 129 exercises with star ratings, filters and checks against your equipment, injuries and level.
 - Setup in a few taps, four phone tabs and one Start button.
-- A coach card: weekly review, five-week blocks with a lighter week, and a recommended program.
+- A coach card: training review, five-week blocks with a lighter week, and a recommended program.
 - Favorites and your own exercises.
 - One-row set logging, a rest timer that appears only while resting, the screen kept awake and a finish summary.
 - During a workout: swap an exercise, keep notes and copy your last set.
 - Rotatable animated form guides.
-- Set logging with last session's numbers, personal bests (by estimated 1RM, or reps for bodyweight) and a rest timer. A workout can be discarded without saving.
-- Progress charts, recovery check-ins, photos, strength tools and nutrition estimates.
+- Last session's numbers beside each set and personal bests (by estimated 1RM, or reps for bodyweight). A workout can be discarded without saving.
+- Pain score before and after workouts, and a three-stage return-to-training plan.
+- Warm-up, mobility and cardio sessions with a step timer.
+- Progress charts, a monthly summary, daily check-ins, photos, strength tools and nutrition estimates.
+- A calendar reminder file and a backup reminder.
 - Installable, with JSON backup, CSV export and your own colors.
 
 See `ROADMAP.md` for what is planned.
