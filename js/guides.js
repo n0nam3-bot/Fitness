@@ -264,7 +264,7 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
       for (const e of ends) dot(e, 3.2, 'text', axis === 1 ? 14 : 4);
     };
     if ((key === 'squat' && /goblet|sumo/i.test(ex.name)) || /goblet split/i.test(ex.name)) bell([near.hand[0] + 2, near.hand[1], 0], 1);
-    else for (const s of oneArm ? [near] : sides) bell(s.hand, /hammer|neutral/i.test(ex.name) ? 0 : 2);
+    else for (const s of oneArm || /single.arm|one.arm/i.test(ex.name) ? [near] : sides) bell(s.hand, /hammer|neutral/i.test(ex.name) ? 0 : 2);
   }
   if (has('bands') && key === 'bridge') line(near.knee, far.knee, 'text', 3, 8);
   else if (has('cables') || has('bands')) {

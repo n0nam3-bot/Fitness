@@ -1,8 +1,8 @@
-# Fitness v0.18.0
+# Fitness v0.18.1
 
 A free, private strength-training tracker that runs in your browser and works offline. No account, ads, API keys or dependencies.
 
-## New in v0.18.0
+## New in v0.18.1
 
 - Backup reminder, clearer tap targets, and new fly and side plank no longer jump ahead in generated plans.
 

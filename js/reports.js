@@ -47,6 +47,11 @@ function rows(text) {
   return out.filter(r => r.length > 1);
 }
 const words = name => name.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim().split(' ').sort().join(' ');
+// Strong and Hevy names that differ from ours.
+const ALIASES = Object.entries({ squat: 'Squat (Barbell)', 'front-squat': 'Front Squat (Barbell)', deadlift: 'Deadlift (Barbell)', rdl: 'Romanian Deadlift (Barbell)', 'db-rdl': 'Romanian Deadlift (Dumbbell)',
+  ohp: 'Overhead Press (Barbell)', 'db-ohp': 'Overhead Press (Dumbbell)|Shoulder Press (Dumbbell)', 'db-bench': 'Bench Press (Dumbbell)', 'incline-db': 'Incline Bench Press (Dumbbell)', 'incline-bb': 'Incline Bench Press (Barbell)',
+  'lat-pulldown': 'Lat Pulldown (Cable)', 'cable-row': 'Seated Row (Cable)|Seated Cable Row', 'bb-row': 'Bent Over Row (Barbell)', 'bb-curl': 'Bicep Curl (Barbell)', curl: 'Bicep Curl (Dumbbell)', 'hammer-curl': 'Hammer Curl (Dumbbell)',
+  lateral: 'Lateral Raise (Dumbbell)', 'leg-extension': 'Leg Extension (Machine)', 'leg-curl': 'Seated Leg Curl (Machine)', 'leg-press': 'Leg Press (Machine)', pressdown: 'Triceps Pushdown', 'hip-thrust': 'Hip Thrust (Barbell)' });
 // unit is used only when the file does not name one (Strong).
 export function parseImport(text, unit, library = []) {
   const [head, ...body] = rows(text);
@@ -55,6 +60,10 @@ export function parseImport(text, unit, library = []) {
   const kg = at('weight_kg'), lb = at('weight_lbs'), plain = at('weight'), rpe = at('rpe'), type = at('set_type'), order = at('set order');
   if (date < 0 || name < 0 || reps < 0) throw new Error('This does not look like a Strong or Hevy workout export.');
   const known = new Map(library.map(e => [words(e.name), e]));
+  for (const [id, names] of ALIASES) for (const other of names.split('|')) {
+    const ours = library.find(e => e.id === id);
+    if (ours && !known.has(words(other))) known.set(words(other), ours);
+  }
   const sessions = new Map();
   for (const r of body) {
     const stamp = new Date(r[date].includes(',') ? r[date].replace(',', '') : r[date].replace(' ', 'T'));
@@ -93,7 +102,7 @@ export function initReports({ state, save, toast, library }) {
     panel.innerHTML = `<h2>This month</h2><p><strong>${m.now.workouts}</strong> workouts, <strong>${m.now.sets}</strong> sets, <strong>${show(m.now.volume)} ${unit}</strong> lifted.</p><p class="muted">Last month: ${m.last.workouts} workouts, ${m.last.sets} sets, ${show(m.last.volume)} ${unit}.</p>
       <h2>Strength</h2>${names.size ? `<label class="field"><span>Exercise</span><select id="reportExercise">${[...names].map(([id, n]) => `<option value="${esc(id)}"${id === picked ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}${chart}
       <h2>Calendar reminders</h2><label class="field"><span>Workout time</span><input type="time" id="reminderTime" value="18:00"></label><button type="button" class="button button-secondary" id="reminderFile">Download calendar file</button><p class="muted">Repeats weekly on your training days. Download again if the schedule changes.</p>
-      <h2>Import from Strong or Hevy</h2><label class="field"><span>Weight unit in a Strong file</span><select id="importUnit"><option value="kg">kg</option><option value="lb"${unit === 'lb' ? ' selected' : ''}>lb</option></select></label><label class="field"><span>CSV file</span><input type="file" id="importCsv" accept=".csv,text/csv"></label>`;
+      <h2>Import from Strong or Hevy</h2><label class="field"><span>Weight unit in a Strong file</span><select id="importUnit"><option value="kg">kg</option><option value="lb"${unit === 'lb' ? ' selected' : ''}>lb</option></select></label><label class="field"><span>CSV file</span><input type="file" id="importCsv" accept=".csv,text/csv"></label><p class="muted">Sets without reps, such as timed holds or cardio, are not imported.</p>`;
   };
   panel.addEventListener('click', e => {
     if (e.target.id !== 'reminderFile') return;

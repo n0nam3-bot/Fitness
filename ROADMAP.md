@@ -142,6 +142,9 @@
 - [x] **v0.18.0: Reliability groundwork**
   - [x] Backup reminder, layout and accessibility scan in Chromium, plan priority fix.
 
+- [x] **v0.18.1: Audit fixes**
+  - [x] Better Strong and Hevy matching, single-arm dumbbells, design notes updated.
+
 ## Planned Enhancements
 
 - [ ] **v1.0.0: Reliability**

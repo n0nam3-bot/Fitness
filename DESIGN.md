@@ -21,11 +21,11 @@ Users can change the background and accent (Settings). `js/theme.js` derives eve
 - Sentence case for new labels. No eyebrow labels, one-word accent headlines, gradients, glows or decorative icons.
 
 ## Data density
-One row per set: number, weight, reps, effort, pain. Units sit beside values. Tables scroll inside their own box, never the page.
+One row per set: number, weight, reps, ✓. Effort and pain open under the row. Units sit beside values. Tables scroll inside their own box, never the page.
 
 ## Active workout
-- Controls are at least 44px tall. Log set spans the card width.
-- The rest timer stays docked above the bottom nav.
+- Controls are at least 44px tall. The ✓ sits at the end of the set row.
+- The rest timer shows above the bottom nav only while resting.
 - Numbers keyboard for weight and reps; inputs are 16px to stop iOS zoom.
 
 ## Motion
