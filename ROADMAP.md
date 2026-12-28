@@ -65,7 +65,7 @@
   - [x] Edit or delete logged sets and workouts.
   - [x] Adjustable rest timer lengths.
 
-- [x] **v0.3.0 — Anti-slop pass**
+- [x] **v0.3.0 — Design pass**
   - [x] Design direction, touch targets, contrast and plain copy.
 
 - [x] **v0.4.0: Visual refresh**
@@ -152,9 +152,10 @@
 - [x] **v0.20.0: Plain language**
   - [x] Personal-log wording; shorter labels and helper text.
 
-## Planned Enhancements
+- [x] **v0.20.1: Pain scores and return plan**
+  - [x] Scores before and after, three stages, own exercise variations.
 
-- [ ] Pain score before and after each workout, and a gradual return-to-training plan.
+## Planned Enhancements
 
 - [ ] **v1.0.0: Reliability**
   - [ ] Real-device Safari and Firefox checks.

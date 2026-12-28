@@ -1,3 +1,4 @@
+import { currentId } from './engine.js';
 import { STORAGE_KEYS, DEFAULT_STATE, APP_VERSION, EQUIPMENT_PRESETS, EQUIPMENT_ITEMS } from './constants.js';
 
 function safeParse(value, fallback) {
@@ -11,6 +12,7 @@ export function loadState() {
   const sessions = safeParse(localStorage.getItem(STORAGE_KEYS.sessions), DEFAULT_STATE.sessions);
   const progress = safeParse(localStorage.getItem(STORAGE_KEYS.progress), DEFAULT_STATE.progress);
   const settings = safeParse(localStorage.getItem(STORAGE_KEYS.settings), DEFAULT_STATE.settings);
+  for (const d of [...(routines?.plan?.days || []), ...(routines?.customTemplates || []).flatMap(t => t.days || [])]) for (const e of d.exercises || []) e.id = currentId(e.id);
   const mergedSettings = { ...structuredClone(DEFAULT_STATE.settings), ...settings };
   const mergedProfile = { ...structuredClone(DEFAULT_STATE.profile), ...profile, issues: Array.isArray(profile?.issues) ? profile.issues : [] };
   const validGear = new Set(EQUIPMENT_ITEMS.map(item => item.id));

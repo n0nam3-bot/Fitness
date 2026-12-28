@@ -29,7 +29,7 @@ const EXERCISES = [
   {id:'pressdown',name:'Cable triceps pressdown',muscle:'Triceps',focus:'arms',equipment:'gym',avoid:['elbow','wrist'],pattern:'extension'},
   {id:'db-extension',name:'Dumbbell triceps extension',muscle:'Triceps',focus:'arms',equipment:'dumbbells',avoid:['elbow','shoulder'],pattern:'extension'},
   {id:'deadbug',name:'Dead bug',muscle:'Core',focus:'core',equipment:'home',avoid:[],pattern:'core'},
-  {id:'pallof',name:'Pallof press',muscle:'Core',focus:'core',equipment:'gym',avoid:[],pattern:'core'},
+  {id:'pallof',name:'Anti-rotation press',muscle:'Core',focus:'core',equipment:'gym',avoid:[],pattern:'core'},
   {id:'plank',name:'Forearm plank',muscle:'Core',focus:'core',equipment:'home',avoid:['lower_back'],pattern:'core'},
   {id:'db-fly',name:'Dumbbell chest fly',muscle:'Chest',focus:'push',equipment:'dumbbells',avoid:['shoulder'],pattern:'push',extra:true},
   {id:'side-plank',name:'Side plank',muscle:'Core',focus:'core',equipment:'home',avoid:['shoulder'],pattern:'core',extra:true}
@@ -62,7 +62,7 @@ good-morning|Good morning|rdl|barbell rack|3|Bar on your upper back, knees soft.
 band-good-morning|Band good morning|rdl|bands|3|Stand on the band, loop it behind your shoulders.
 pull-through|Cable pull-through|rdl|cables|3|Face away from a low pulley, rope between your legs.
 db-ohp|Dumbbell shoulder press|ohp|dumbbells|5|Weights at shoulder height, ribs down.
-arnold-press|Arnold press|ohp|dumbbells|4|Start palms facing you and turn them as you press.
+arnold-press|Rotating shoulder press|ohp|dumbbells|4|Start palms facing you and turn them as you press.
 machine-ohp|Machine shoulder press|ohp|machines|4|Back on the pad, handles at shoulder height.
 band-ohp|Band shoulder press|ohp|bands|3|Stand on the band, hands at shoulders.
 close-pulldown|Close-grip pulldown|lat-pulldown|cables|4|Thighs under the pad, narrow handle.
@@ -90,7 +90,7 @@ bb-shrug|Barbell shrug|lateral|barbell|3|Grip just outside your thighs.
 db-shrug|Dumbbell shrug|lateral|dumbbells|3|Weights at your sides.
 db-front-raise|Dumbbell front raise|lateral|dumbbells|3|Palms down.
 cable-front-raise|Cable front raise|lateral|cables|3|Face away from a low pulley.
-band-pallof|Band Pallof press|pallof|bands|4|Anchor at chest height and stand side-on.`;
+band-pallof|Band anti-rotation press|pallof|bands|4|Anchor at chest height and stand side-on.`;
 for (const row of MORE.split('\n')) {
   const [id,name,base,gear,rating,setup] = row.split('|');
   const like = EXERCISES.find(e => e.id === base), list = gear.split(' ');
@@ -98,79 +98,17 @@ for (const row of MORE.split('\n')) {
   const avoid = id === 'front-squat' ? [...like.avoid,'wrist'] : [...like.avoid];
   EXERCISES.push({ ...like, id, name, base, setup, gear:list, rating:Number(rating), equipment, avoid, extra:true });
 }
-// Variations grouped under the exercise they move like. Names from talktofit-3d-exercises (MIT). copy of|gear|stars|names
-const VARIATIONS = `squat|barbell rack|4|Pause Squat;Barbell Box Squats
-squat|machines|4|Machine Hack Squat
-goblet|dumbbells|4|Dumbbell Squat;Dumbbell Sumo Squat;Dumbbell Front Squat
-bw-squat|bodyweight bench|3|Bodyweight Box Squat
-smith-squat|machines|3|Smith Machine Front Squat
-split-squat|barbell rack|4|Barbell Split Squat;Barbell Reverse Lunge;Barbell Walking Lunge
-split-squat|dumbbells|4|Dumbbell Goblet Split Squat;Dumbbell Reverse Lunge;Dumbbell Walking Lunges;Dumbbell Alternating Forward Lunge
-split-squat|bodyweight|3|Forward Lunge;Walking Lunge
-leg-press|machines|4|Machine Horizontal Leg Press
-rdl|barbell|4|Barbell Stiff Leg Deadlifts
-deadlift|barbell|4|Sumo Deadlift;Snatch-Grip Deadlift
-rdl|barbell rack|4|Barbell Rack Pull
-db-rdl|dumbbells|4|Dumbbell Stiff Leg Deadlift;Dumbbell Deadlift;Dumbbell Good Morning
-band-good-morning|bands|3|Band Romanian Deadlift
-pull-through|bands|3|Band Pull Through
-glute-bridge|barbell|4|Barbell Glute Bridge
-glute-bridge|bands bodyweight|3|Band Glute Bridge
-hip-thrust|machines|5|Machine Hip Thrust
-calf|machines|4|Smith Machine Calf Raise;Standing Calf Raise (Machine)
-calf|bodyweight|3|Single-Leg Standing Calf Raise
-bench|barbell bench rack|3|Wide-Grip Barbell Bench Press;Reverse-Grip Barbell Bench Press
-bench|machines bench|4|Smith Machine Bench Press
-close-grip-bench|machines bench|3|Smith Machine Close Grip Bench Press
-db-floor-press|barbell rack|3|Barbell Floor Press
-db-bench|dumbbells bench|4|Neutral-Grip Dumbbell Bench Press;Dumbbell Single Arm Chest Press
-bench|cables bench|3|Cable Bench Press
-incline-bb|machines bench|4|Smith Machine Incline Bench Press
-incline-bb|barbell bench rack|3|Barbell High Incline Bench Press
-incline-db|cables bench|3|Cable Incline Bench Press
-close-pushup|bodyweight|4|Diamond Push Ups
-ohp|barbell rack bench|4|Seated Barbell Military Press
-machine-ohp|machines bench|4|Smith Machine Seated Overhead Press
-db-ohp|dumbbells|4|Dumbbell Seated Overhead Press;Standing Neutral Grip Dumbbell Overhead Press;Single-Arm Dumbbell Overhead Press
-ohp|cables|3|Cable Overhead Press
-lateral|dumbbells bench|4|Dumbbell Seated Lateral Raises
-cable-lateral|cables|4|Cable Low Single Arm Lateral Raise
-band-lateral|bands|3|Band Single Arm Lateral Raise
-bb-curl|barbell|4|Close-Grip Barbell Curl;Wide-Grip Barbell Curl;Reverse Grip Barbell Curl
-curl|dumbbells|4|Seated Dumbbell Curl
-hammer-curl|dumbbells|4|Alternating Hammer Curl;Cross-Body Hammer Curl;Zottman Curl
-cable-curl|cables|4|Cable Bar Curl;Cable Bar Reverse Grip Curl;Cable Rope Hammer Curl
-pressdown|cables|4|Cable Bar Pushdown;Reverse-Grip Tricep Pushdown;Cable Single Arm Rope Pushdown
-db-extension|dumbbells bench|4|Dumbbell Seated Overhead Tricep Extension
-cable-extension|cables|4|Cable Overhead Straight Bar Extensions;Single-Arm Overhead Cable Extension
-bb-row|barbell|4|Underhand Barbell Row;Pendlay Row;Yates Row
-bb-row|machines|4|Smith Machine Bent-Over Row
-bb-row|dumbbells|4|Dumbbell Row Bilateral
-cable-row|cables|4|Wide-Grip Seated Cable Row;Cable Seated Single Arm Row
-machine-row|machines|4|Machine Neutral Row;Machine Underhand Row;Hammer Strength Iso-Lateral Row
-band-face-pull|bands|3|Band High Face Pull
-pull-up|bodyweight rack|5|Wide-Grip Pull-Up;Neutral-Grip Pull-Up;Chin Ups
-pull-up|bands rack|4|Band Assisted Pull-Up
-pull-up|machines|4|Machine Assisted Pull Up
-lat-pulldown|cables|4|Wide-Grip Lat Pulldown;Neutral-Grip Lat Pulldown;Single-Arm Lat Pulldown
-lat-pulldown|machines|4|Machine Pulldown
-band-pulldown|bands|3|Band Kneeling Pulldown
-deadbug|dumbbells|3|Dead Bug Weighted
-plank|bodyweight|4|RKC Plank
-db-shrug|bands|2|Band Shrug
-bb-shrug|machines|3|Smith Machine Standing Shrugs
-db-front-raise|barbell|3|Barbell Front Raise`;
-for (const row of VARIATIONS.split('\n')) {
-  const [copy, gear, stars, names] = row.split('|');
-  const like = EXERCISES.find(e => e.id === copy), list = gear.split(' ');
-  for (const name of names.split(';')) {
-    const id = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
-    if (EXERCISES.some(e => e.id === id || e.name.toLowerCase() === name.toLowerCase())) continue;
-    const equipment = list.every(g => g === 'bodyweight') ? 'home' : list.every(g => g === 'dumbbells' || g === 'bench') ? 'dumbbells' : 'gym';
-    EXERCISES.push({ ...like, id, name, gear: list, equipment, avoid: [...like.avoid], rating: Number(stars), base: like.base || like.id, look: like.id, extra: true,
-      setup: `Set up as for the ${like.name.toLowerCase()}, then adjust as the name says.` });
+// Our own variations: each main movement, paused or with a slow lowering.
+const MODS = [['paused', 'Pause for 2 seconds at the hardest point.'], ['slow lowering', 'Lower for 3 seconds.']];
+for (const like of EXERCISES.slice(0, 29).filter(e => !/plank|bug|hold|carry|anti-rotation|walk/i.test(e.name))) {
+  for (const [mod, cue] of MODS) {
+    EXERCISES.push({ ...like, id: `${like.id}-${mod.replace(' ', '-')}`, name: `${like.name}, ${mod}`, avoid: [...like.avoid], base: like.id, look: like.id, extra: true,
+      rating: Math.max(1, (like.rating || 4) - 1), setup: `Set up as for the ${like.name.toLowerCase()}. ${cue}` });
   }
 }
+// Saved plans that used a retired variation move to the main movement.
+const RETIRED = {1400445363:'squat',1720770114:'squat',1543203812:'squat',4249181542:'goblet',1788625189:'goblet',1906051010:'goblet',535994965:'bw-squat',2026309206:'smith-squat',1767724064:'split-squat',703576833:'split-squat',3363872856:'split-squat',3124802511:'split-squat',2792802836:'split-squat',1542340200:'split-squat',3393885473:'split-squat',2806809243:'split-squat',3268206159:'split-squat',2126827297:'leg-press',422187785:'rdl',676398488:'deadlift',1769957872:'deadlift',2131354116:'rdl',865380215:'db-rdl',3088762579:'db-rdl',2744068632:'db-rdl',1990821867:'band-good-morning',372351957:'pull-through',3569421580:'glute-bridge',3502788813:'glute-bridge',3982055836:'hip-thrust',596547463:'calf',30649298:'calf',2115527572:'calf',1879445870:'bench',2422983743:'bench',932400406:'bench',2411952880:'close-grip-bench',3401077643:'db-floor-press',3906015639:'db-bench',593043301:'db-bench',3760533718:'bench',2765892763:'incline-bb',3239226263:'incline-bb',237916251:'incline-db',1369009246:'close-pushup',940953891:'ohp',1780152355:'machine-ohp',3520995983:'db-ohp',1925320186:'db-ohp',477334488:'db-ohp',3749921146:'ohp',1195039106:'lateral',2818408009:'cable-lateral',4115039992:'band-lateral',391382025:'bb-curl',1339257892:'bb-curl',1531236979:'bb-curl',1768203495:'curl',241596093:'hammer-curl',2642048789:'hammer-curl',513174068:'hammer-curl',2156481334:'cable-curl',2557648338:'cable-curl',2982022152:'cable-curl',2147460806:'pressdown',1016678422:'pressdown',2965057745:'pressdown',2246007785:'db-extension',2307124920:'cable-extension',3178853708:'cable-extension',1384380829:'bb-row',3419106662:'bb-row',465667495:'bb-row',2632625173:'bb-row',2425988729:'bb-row',1952640194:'cable-row',2681799773:'cable-row',2828940366:'machine-row',2424584014:'machine-row',3759442199:'machine-row',2010374114:'band-face-pull',3531802722:'pull-up',1888716270:'pull-up',1659738421:'pull-up',2053139382:'pull-up',918737892:'pull-up',694745846:'lat-pulldown',302322922:'lat-pulldown',4190529419:'lat-pulldown',1183467309:'lat-pulldown',1573366371:'band-pulldown',3998941977:'deadbug',969345055:'plank',1376480887:'db-shrug',2610037141:'bb-shrug',2255538065:'db-front-raise'};
+export const currentId = id => RETIRED[[...String(id)].reduce((v, c) => (Math.imul(v, 31) + c.charCodeAt(0)) >>> 0, 0)] || id;
 for (const e of EXERCISES) e.avoid = [...new Set([...e.avoid, ...riskTags(e.name)])];
 const GEAR_LABELS = { barbell:'Barbell', dumbbells:'Dumbbells', machines:'Machines', cables:'Cables', bench:'Bench', rack:'Rack', bands:'Bands', bodyweight:'Bodyweight' };
 for (const exercise of EXERCISES) exercise.gear = exercise.gear || REQUIRED_GEAR[exercise.id] || (exercise.equipment==='gym'?['machines']:exercise.equipment==='dumbbells'?['dumbbells']:['bodyweight']);
@@ -213,7 +151,7 @@ function pickForFocus(focus, profile, limit) {
 export function estimateNextTarget(exerciseId, sessions, goal, settings = {}) {
   const style = ['balanced', 'hypertrophy', 'conservative'].includes(settings.progressionStyle) ? settings.progressionStyle : 'balanced';
   const effortCap = Number(settings.effortCap) === 7 ? 7 : 8;
-  const completed = (sessions?.history || [])
+  const completed = (sessions?.history || []).filter(s => !s.returnStage)
     .filter(session => session?.exercises?.some(ex => ex.id === exerciseId))
     .sort((a, b) => new Date(a.finishedAt || a.startedAt) - new Date(b.finishedAt || b.startedAt))
     .slice(-3);

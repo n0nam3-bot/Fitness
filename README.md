@@ -1,6 +1,11 @@
-# Unbenched v0.20.0
+# Unbenched v0.20.1
 
 A free, private strength-training tracker that runs in your browser and works offline. No account, ads, API keys or dependencies.
+
+## New in v0.20.1
+
+- Pain score before and after workouts, and a three-stage return plan.
+- All exercise variations are now our own.
 
 ## New in v0.20.0
 
@@ -89,9 +94,3 @@ The audit uses Node.js built-ins only, plus in-repository unit conversion, exerc
 ## Safety
 
 This is a personal training log. Stop any movement that causes sharp pain.
-
-## Credits
-
-Many exercise variation names come from [talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises), MIT License, Copyright (c) 2026 Mustafa Cihat Aykaş.
-
-Full license: `THIRD_PARTY_NOTICES.md`.
