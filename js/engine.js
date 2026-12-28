@@ -1,117 +1,13 @@
+import BUILT_IN from './exercises/index.js';
+export { currentId } from './exercises/retired.js';
 import { riskTags } from './safety.js';
 import { ISSUE_LABELS, GOAL_LABELS, EXPERIENCE_LABELS, EQUIPMENT_LABELS } from './constants.js';
 
-const EXERCISES = [
-  {id:'bench',name:'Barbell bench press',muscle:'Chest',focus:'push',equipment:'gym',avoid:['shoulder','wrist'],pattern:'press'},
-  {id:'machine-press',name:'Machine chest press',muscle:'Chest',focus:'push',equipment:'gym',avoid:['shoulder'],pattern:'press'},
-  {id:'db-floor-press',name:'Dumbbell floor press',muscle:'Chest',focus:'push',equipment:'dumbbells',avoid:['shoulder','wrist'],pattern:'press'},
-  {id:'pushup',name:'Push-up',muscle:'Chest',focus:'push',equipment:'home',avoid:['shoulder','wrist'],pattern:'press'},
-  {id:'incline-db',name:'Incline dumbbell press',muscle:'Upper chest',focus:'push',equipment:'dumbbells',avoid:['shoulder','wrist'],pattern:'press'},
-  {id:'lat-pulldown',name:'Lat pulldown',muscle:'Back',focus:'pull',equipment:'gym',avoid:['shoulder'],pattern:'pull'},
-  {id:'chest-row',name:'Chest-supported row',muscle:'Back',focus:'pull',equipment:'gym',avoid:['shoulder'],pattern:'pull'},
-  {id:'db-row',name:'Single-arm dumbbell row',muscle:'Back',focus:'pull',equipment:'dumbbells',avoid:['shoulder','lower_back'],pattern:'pull'},
-  {id:'band-row',name:'Resistance-band row',muscle:'Back',focus:'pull',equipment:'home',avoid:['shoulder'],pattern:'pull'},
-  {id:'ohp',name:'Overhead press',muscle:'Shoulders',focus:'push',equipment:'gym',avoid:['shoulder','neck'],pattern:'press'},
-  {id:'lateral',name:'Dumbbell lateral raise',muscle:'Shoulders',focus:'push',equipment:'dumbbells',avoid:['shoulder'],pattern:'raise'},
-  {id:'face-pull',name:'Cable face pull',muscle:'Rear delts',focus:'pull',equipment:'gym',avoid:['shoulder','neck'],pattern:'pull'},
-  {id:'squat',name:'Barbell back squat',muscle:'Quads',focus:'legs',equipment:'gym',avoid:['knee','lower_back'],pattern:'squat'},
-  {id:'leg-press',name:'Leg press',muscle:'Quads',focus:'legs',equipment:'gym',avoid:['knee','lower_back'],pattern:'squat'},
-  {id:'goblet',name:'Goblet squat',muscle:'Quads',focus:'legs',equipment:'dumbbells',avoid:['knee','lower_back'],pattern:'squat'},
-  {id:'split-squat',name:'Split squat',muscle:'Quads / glutes',focus:'legs',equipment:'dumbbells',avoid:['knee','lower_back'],pattern:'squat'},
-  {id:'sit-stand',name:'Controlled sit-to-stand',muscle:'Lower body',focus:'legs',equipment:'home',avoid:['knee'],pattern:'squat'},
-  {id:'rdl',name:'Romanian deadlift',muscle:'Hamstrings',focus:'legs',equipment:'gym',avoid:['lower_back'],pattern:'hinge'},
-  {id:'db-rdl',name:'Dumbbell hip hinge',muscle:'Hamstrings',focus:'legs',equipment:'dumbbells',avoid:['lower_back'],pattern:'hinge'},
-  {id:'glute-bridge',name:'Glute bridge',muscle:'Glutes',focus:'legs',equipment:'home',avoid:[],pattern:'hinge'},
-  {id:'leg-curl',name:'Seated leg curl',muscle:'Hamstrings',focus:'legs',equipment:'gym',avoid:[],pattern:'curl'},
-  {id:'calf',name:'Standing calf raise',muscle:'Calves',focus:'legs',equipment:'home',avoid:[],pattern:'calf'},
-  {id:'curl',name:'Dumbbell curl',muscle:'Biceps',focus:'arms',equipment:'dumbbells',avoid:['elbow','wrist'],pattern:'curl'},
-  {id:'cable-curl',name:'Cable curl',muscle:'Biceps',focus:'arms',equipment:'gym',avoid:['elbow','wrist'],pattern:'curl'},
-  {id:'pressdown',name:'Cable triceps pressdown',muscle:'Triceps',focus:'arms',equipment:'gym',avoid:['elbow','wrist'],pattern:'extension'},
-  {id:'db-extension',name:'Dumbbell triceps extension',muscle:'Triceps',focus:'arms',equipment:'dumbbells',avoid:['elbow','shoulder'],pattern:'extension'},
-  {id:'deadbug',name:'Dead bug',muscle:'Core',focus:'core',equipment:'home',avoid:[],pattern:'core'},
-  {id:'pallof',name:'Anti-rotation press',muscle:'Core',focus:'core',equipment:'gym',avoid:[],pattern:'core'},
-  {id:'plank',name:'Forearm plank',muscle:'Core',focus:'core',equipment:'home',avoid:['lower_back'],pattern:'core'},
-  {id:'db-fly',name:'Dumbbell chest fly',muscle:'Chest',focus:'push',equipment:'dumbbells',avoid:['shoulder'],pattern:'push',extra:true},
-  {id:'side-plank',name:'Side plank',muscle:'Core',focus:'core',equipment:'home',avoid:['shoulder'],pattern:'core',extra:true}
-];
+// Exercise data lives in js/exercises/, one file each.
+const EXERCISES = BUILT_IN.map(e => ({ ...e }));
 const EQUIPMENT_COMPAT = { gym:['gym','dumbbells','home'], dumbbells:['dumbbells','home'], home:['home'] };
-const REQUIRED_GEAR = {
-  bench:['barbell','bench','rack'], 'machine-press':['machines'], 'db-floor-press':['dumbbells'], 'db-fly':['dumbbells','bench'], 'side-plank':['bodyweight'], pushup:['bodyweight'], 'incline-db':['dumbbells','bench'],
-  'lat-pulldown':['cables'], 'chest-row':['machines'], 'db-row':['dumbbells'], 'band-row':['bands'], ohp:['barbell','rack'], lateral:['dumbbells'], 'face-pull':['cables'],
-  squat:['barbell','rack'], 'leg-press':['machines'], goblet:['dumbbells'], 'split-squat':['dumbbells'], 'sit-stand':['bodyweight'], rdl:['barbell'], 'db-rdl':['dumbbells'],
-  'glute-bridge':['bodyweight'], 'leg-curl':['machines'], calf:['bodyweight'], curl:['dumbbells'], 'cable-curl':['cables'], pressdown:['cables'], 'db-extension':['dumbbells'],
-  deadbug:['bodyweight'], pallof:['cables'], plank:['bodyweight']
-};
-const STARS = {'bench':5,'machine-press':4,'db-floor-press':3,'pushup':4,'incline-db':5,'lat-pulldown':5,'chest-row':5,'db-row':5,'band-row':3,'ohp':5,'lateral':4,'face-pull':4,'squat':5,'leg-press':4,'goblet':4,'split-squat':4,'sit-stand':3,'rdl':5,'db-rdl':5,'glute-bridge':3,'leg-curl':4,'calf':3,'curl':4,'cable-curl':4,'pressdown':4,'db-extension':4,'deadbug':4,'pallof':4,'plank':3};
-for (const e of EXERCISES) e.rating = STARS[e.id];
-// New entries copy muscle, focus and injury filters from a similar exercise. id|name|copy of|gear|stars|setup
-const MORE = `db-bench|Dumbbell bench press|bench|dumbbells bench|5|Lie on the bench, weights over your chest, feet planted.
-close-grip-bench|Close-grip bench press|bench|barbell bench rack|4|Grip about shoulder width, elbows close.
-incline-bb|Incline barbell press|incline-db|barbell bench rack|4|Bench at about 30 degrees, bar over your upper chest.
-incline-machine|Incline machine press|incline-db|machines|4|Set the seat so handles meet your upper chest.
-close-pushup|Close-grip push-up|pushup|bodyweight|4|Hands just inside shoulder width.
-wide-pushup|Wide push-up|pushup|bodyweight|3|Hands a little wider than a normal push-up.
-front-squat|Front squat|squat|barbell rack|5|Bar across the front of your shoulders, elbows high.
-bw-squat|Bodyweight squat|goblet|bodyweight|3|Feet shoulder width, arms in front for balance.
-smith-squat|Smith machine squat|squat|machines|4|Bar on your upper back, feet slightly forward.
-single-leg-press|Single-leg press|leg-press|machines|4|One foot mid platform, hips flat.
-reverse-lunge|Reverse lunge|split-squat|bodyweight|4|Stand tall, then step one foot back.
-db-lunge|Dumbbell lunge|split-squat|dumbbells|4|Weights at your sides, long stride.
-deadlift|Barbell deadlift|rdl|barbell|5|Bar over mid foot, flat back, grip outside your legs.
-good-morning|Good morning|rdl|barbell rack|3|Bar on your upper back, knees soft. Start light.
-band-good-morning|Band good morning|rdl|bands|3|Stand on the band, loop it behind your shoulders.
-pull-through|Cable pull-through|rdl|cables|3|Face away from a low pulley, rope between your legs.
-db-ohp|Dumbbell shoulder press|ohp|dumbbells|5|Weights at shoulder height, ribs down.
-arnold-press|Rotating shoulder press|ohp|dumbbells|4|Start palms facing you and turn them as you press.
-machine-ohp|Machine shoulder press|ohp|machines|4|Back on the pad, handles at shoulder height.
-band-ohp|Band shoulder press|ohp|bands|3|Stand on the band, hands at shoulders.
-close-pulldown|Close-grip pulldown|lat-pulldown|cables|4|Thighs under the pad, narrow handle.
-band-pulldown|Band pulldown|lat-pulldown|bands|3|Anchor the band high and sit or kneel below it.
-cable-row|Seated cable row|chest-row|cables|5|Sit tall, knees soft, arms reaching forward.
-machine-row|Machine row|chest-row|machines|4|Chest on the pad, grip the handles.
-band-face-pull|Band face pull|face-pull|bands|3|Anchor at face height and step back.
-cable-lateral|Cable lateral raise|lateral|cables|5|Stand side-on to a low pulley.
-machine-lateral|Machine lateral raise|lateral|machines|4|Pads on your upper arms.
-band-lateral|Band lateral raise|lateral|bands|3|Stand on the band, ends in your hands.
-bb-curl|Barbell curl|curl|barbell|4|Palms up, elbows at your ribs.
-hammer-curl|Hammer curl|curl|dumbbells|4|Palms facing each other.
-band-curl|Band curl|curl|bands|3|Stand on the band, palms up.
-rope-pressdown|Rope pressdown|pressdown|cables|5|High pulley with a rope, elbows at your sides.
-band-pressdown|Band pressdown|pressdown|bands|3|Anchor the band high.
-cable-extension|Cable overhead extension|db-extension|cables|5|Face away from the pulley, rope behind your head.
-band-extension|Band overhead extension|db-extension|bands|3|Anchor low behind you.
-db-calf|Dumbbell calf raise|calf|dumbbells|4|Weights at your sides.
-machine-calf|Machine calf raise|calf|machines|5|Shoulders under the pads, balls of feet on the step.
-pull-up|Pull-up|lat-pulldown|bodyweight rack|5|Grip a little wider than your shoulders.
-bb-row|Barbell bent-over row|chest-row|barbell|5|Bar over mid foot.
-hip-thrust|Barbell hip thrust|glute-bridge|barbell bench|5|Bench at about knee height.
-leg-extension|Leg extension|leg-press|machines|4|Pad just above your ankles.
-bb-shrug|Barbell shrug|lateral|barbell|3|Grip just outside your thighs.
-db-shrug|Dumbbell shrug|lateral|dumbbells|3|Weights at your sides.
-db-front-raise|Dumbbell front raise|lateral|dumbbells|3|Palms down.
-cable-front-raise|Cable front raise|lateral|cables|3|Face away from a low pulley.
-band-pallof|Band anti-rotation press|pallof|bands|4|Anchor at chest height and stand side-on.`;
-for (const row of MORE.split('\n')) {
-  const [id,name,base,gear,rating,setup] = row.split('|');
-  const like = EXERCISES.find(e => e.id === base), list = gear.split(' ');
-  const equipment = gear === 'bodyweight' ? 'home' : list.every(g => g === 'dumbbells' || g === 'bench') ? 'dumbbells' : 'gym';
-  const avoid = id === 'front-squat' ? [...like.avoid,'wrist'] : [...like.avoid];
-  EXERCISES.push({ ...like, id, name, base, setup, gear:list, rating:Number(rating), equipment, avoid, extra:true });
-}
-// Our own variations: each main movement, paused or with a slow lowering.
-const MODS = [['paused', 'Pause for 2 seconds at the hardest point.'], ['slow lowering', 'Lower for 3 seconds.']];
-for (const like of EXERCISES.slice(0, 29).filter(e => !/plank|bug|hold|carry|anti-rotation|walk/i.test(e.name))) {
-  for (const [mod, cue] of MODS) {
-    EXERCISES.push({ ...like, id: `${like.id}-${mod.replace(' ', '-')}`, name: `${like.name}, ${mod}`, avoid: [...like.avoid], base: like.id, look: like.id, extra: true,
-      rating: Math.max(1, (like.rating || 4) - 1), setup: `Set up as for the ${like.name.toLowerCase()}. ${cue}` });
-  }
-}
-// Saved plans that used a retired variation move to the main movement.
-const RETIRED = {1400445363:'squat',1720770114:'squat',1543203812:'squat',4249181542:'goblet',1788625189:'goblet',1906051010:'goblet',535994965:'bw-squat',2026309206:'smith-squat',1767724064:'split-squat',703576833:'split-squat',3363872856:'split-squat',3124802511:'split-squat',2792802836:'split-squat',1542340200:'split-squat',3393885473:'split-squat',2806809243:'split-squat',3268206159:'split-squat',2126827297:'leg-press',422187785:'rdl',676398488:'deadlift',1769957872:'deadlift',2131354116:'rdl',865380215:'db-rdl',3088762579:'db-rdl',2744068632:'db-rdl',1990821867:'band-good-morning',372351957:'pull-through',3569421580:'glute-bridge',3502788813:'glute-bridge',3982055836:'hip-thrust',596547463:'calf',30649298:'calf',2115527572:'calf',1879445870:'bench',2422983743:'bench',932400406:'bench',2411952880:'close-grip-bench',3401077643:'db-floor-press',3906015639:'db-bench',593043301:'db-bench',3760533718:'bench',2765892763:'incline-bb',3239226263:'incline-bb',237916251:'incline-db',1369009246:'close-pushup',940953891:'ohp',1780152355:'machine-ohp',3520995983:'db-ohp',1925320186:'db-ohp',477334488:'db-ohp',3749921146:'ohp',1195039106:'lateral',2818408009:'cable-lateral',4115039992:'band-lateral',391382025:'bb-curl',1339257892:'bb-curl',1531236979:'bb-curl',1768203495:'curl',241596093:'hammer-curl',2642048789:'hammer-curl',513174068:'hammer-curl',2156481334:'cable-curl',2557648338:'cable-curl',2982022152:'cable-curl',2147460806:'pressdown',1016678422:'pressdown',2965057745:'pressdown',2246007785:'db-extension',2307124920:'cable-extension',3178853708:'cable-extension',1384380829:'bb-row',3419106662:'bb-row',465667495:'bb-row',2632625173:'bb-row',2425988729:'bb-row',1952640194:'cable-row',2681799773:'cable-row',2828940366:'machine-row',2424584014:'machine-row',3759442199:'machine-row',2010374114:'band-face-pull',3531802722:'pull-up',1888716270:'pull-up',1659738421:'pull-up',2053139382:'pull-up',918737892:'pull-up',694745846:'lat-pulldown',302322922:'lat-pulldown',4190529419:'lat-pulldown',1183467309:'lat-pulldown',1573366371:'band-pulldown',3998941977:'deadbug',969345055:'plank',1376480887:'db-shrug',2610037141:'bb-shrug',2255538065:'db-front-raise'};
-export const currentId = id => RETIRED[[...String(id)].reduce((v, c) => (Math.imul(v, 31) + c.charCodeAt(0)) >>> 0, 0)] || id;
 for (const e of EXERCISES) e.avoid = [...new Set([...e.avoid, ...riskTags(e.name)])];
 const GEAR_LABELS = { barbell:'Barbell', dumbbells:'Dumbbells', machines:'Machines', cables:'Cables', bench:'Bench', rack:'Rack', bands:'Bands', bodyweight:'Bodyweight' };
-for (const exercise of EXERCISES) exercise.gear = exercise.gear || REQUIRED_GEAR[exercise.id] || (exercise.equipment==='gym'?['machines']:exercise.equipment==='dumbbells'?['dumbbells']:['bodyweight']);
 
 const SPLIT_NAMES = {
   2:[['Full Body A','Full body'],['Full Body B','Full body']],

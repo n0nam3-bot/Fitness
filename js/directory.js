@@ -4,8 +4,6 @@ import { loadState } from './storage.js';
 import { EQUIPMENT_PRESETS, ISSUE_LABELS } from './constants.js';
 const GEAR = ['barbell', 'dumbbells', 'machines', 'cables', 'bench', 'rack', 'bands', 'bodyweight'];
 const LEVELS = ['beginner', 'intermediate', 'advanced'];
-// Editorial rating by skill needed. Anything not listed is beginner.
-const HARDER = { bench: 1, squat: 1, rdl: 1, ohp: 1, 'db-row': 1, 'db-rdl': 1, 'split-squat': 1, 'incline-db': 1, 'close-grip-bench': 1, 'incline-bb': 1, 'front-squat': 2, deadlift: 1, 'good-morning': 2, 'db-ohp': 1, 'arnold-press': 1, 'db-lunge': 1, 'single-leg-press': 1, 'pull-up': 2, 'bb-row': 1, 'hip-thrust': 1 };
 const cap = s => s[0].toUpperCase() + s.slice(1);
 export function exerciseStatus(ex, profile) {
   const owned = profile.equipmentInventory || EQUIPMENT_PRESETS[profile.equipment] || GEAR;
@@ -14,7 +12,7 @@ export function exerciseStatus(ex, profile) {
   if (missing.length) reasons.push(`Needs ${missing.join(' and ')}`);
   const flags = ex.avoid.filter(a => (profile.issues || []).includes(a));
   if (flags.length) reasons.push(`Skipped for: ${flags.map(f => ISSUE_LABELS[f] || f).join(', ')}`);
-  const level = LEVELS[HARDER[ex.id] ?? HARDER[ex.look] ?? 0];
+  const level = LEVELS[ex.difficulty ?? 0];
   if (LEVELS.indexOf(level) > Math.max(0, LEVELS.indexOf(profile.experience))) reasons.push('Above your experience level');
   return { level, reasons };
 }

@@ -1,3 +1,4 @@
+import BUILT_IN from './exercises/index.js';
 // Offline form guides and stick-figure diagrams. No network, no dependencies.
 // Pose: head, shoulder, elbow, hand, hip, knee, foot as x,y pairs. hot: t torso, u upper arm, f forearm, q thigh, c shin.
 const P = (hot, joint, start, finish, steps, avoid, second) => ({ hot, joint, start, finish, steps, avoid, second });
@@ -35,49 +36,8 @@ export const PATTERNS = {
   plank: P('t', 'shoulder', '18,66 28,72 28,90 14,91 56,77 72,83 88,90', '18,66 28,72 28,90 14,91 56,77 72,83 88,90', ['Stack elbows under shoulders.', 'Squeeze glutes and hold a straight line.', 'Breathe slowly; end the set when form slips.'], ['Hips sagging or piking', 'Holding your breath'], 'Shoulders, glutes')
 };
 // id: [pattern, setup]
-export const GUIDES = {
-  'db-fly': ['fly', 'Lie on a bench, feet planted, light dumbbells above your chest, palms facing.'],
-  'side-plank': ['sideplank', 'Lie on your side, forearm down, feet stacked. Bend your knees to make it easier.'],
-  deadlift: ['deadlift', 'Feet hip width, bar over mid foot, grip just outside your legs.'],
-  'band-face-pull': ['facepull', 'Anchor the band at face height and step back.'],
-  'leg-extension': ['legext', 'Pad just above your ankles, back against the seat.'],
-  'bb-shrug': ['shrug', 'Grip just outside your thighs.'],
-  'db-shrug': ['shrug', 'Weights at your sides.'],
-  'db-front-raise': ['front', 'Weights in front of your thighs, palms down.'],
-  'cable-front-raise': ['front', 'Face away from a low pulley.'],
-  'pull-up': ['pullup', 'Grip a little wider than your shoulders.'],
-  'bb-row': ['bbrow', 'Bar over mid foot, hands just outside your knees.'],
-  'hip-thrust': ['thrust', 'Bench at about knee height, bar padded over your hips.'],
-  bench: ['hpush', 'Lie with eyes under the bar, feet planted, grip just wider than shoulders, shoulder blades back.'],
-  'machine-press': ['chestpress', 'Set the seat so handles meet mid chest; back on the pad, feet flat.'],
-  'db-floor-press': ['hpush', 'Lie on the floor, knees bent, weights over your chest, wrists stacked.'],
-  pushup: ['pushup', 'Hands slightly wider than shoulders, feet hip width, glutes and abs tight.'],
-  'incline-db': ['incline', 'Bench at about 30 degrees, feet planted, weights over your upper chest.'],
-  'lat-pulldown': ['vpull', 'Thighs under the pad, grip just wider than shoulders, lean back slightly.'],
-  'chest-row': ['hpull', 'Chest on the pad, feet planted, grip about shoulder width.'],
-  'db-row': ['bbrow', 'One hand and knee on a bench, back flat, other foot out for balance.'],
-  'band-row': ['hpull', 'Anchor the band securely at chest height; step back to light tension, knees soft.'],
-  ohp: ['vpush', 'Feet hip width, bar at collarbone, grip just outside shoulders.'],
-  lateral: ['raise', 'Stand tall, weights at your sides, elbows soft. The diagram shows one side from the front.'],
-  'face-pull': ['facepull', 'Rope at face height, step back, palms in; pull toward your eyebrows with elbows high.'],
-  squat: ['squat', 'Bar on upper back, not neck; feet shoulder width, toes slightly out. Set the rack safeties.'],
-  'leg-press': ['legpress', 'Back and hips flat on the pad, feet shoulder width mid platform.'],
-  goblet: ['squat', 'Hold one dumbbell at your chest, elbows down, feet shoulder width.'],
-  'split-squat': ['lunge', 'Long stride stance, feet hip width apart, weights at your sides.'],
-  'sit-stand': ['squat', 'Sit near the front of a sturdy chair, feet hip width and slightly back.'],
-  rdl: ['hinge', 'Stand with the bar at your thighs, hands just outside hips, feet hip width.'],
-  'db-rdl': ['hinge', 'Dumbbells in front of your thighs, feet hip width, knees soft.'],
-  'glute-bridge': ['bridge', 'Lie on your back, knees bent, heels hip width and close to your hips.'],
-  'leg-curl': ['legcurl', 'Back on the pad, thigh pad snug, ankle pad just above your heels.'],
-  calf: ['calf', 'Feet hip width, weight on the balls of your feet. Hold a wall.'],
-  curl: ['curl', 'Stand tall, palms forward, dumbbells at your sides.'],
-  'cable-curl': ['curl', 'Low pulley, stand close, palms up, elbows at your ribs.'],
-  pressdown: ['pushdown', 'High pulley, small forward lean, elbows bent at your sides.'],
-  'db-extension': ['ext', 'Hold one dumbbell overhead with both hands, ribs down.'],
-  deadbug: ['deadbug', 'Lie on your back, arms up, hips and knees at 90 degrees.'],
-  pallof: ['pallof', 'Cable at chest height, feet shoulder width, handle at your breastbone.'],
-  plank: ['plank', 'Forearms down, elbows under shoulders, legs straight. A held position, so start and finish match.']
-};
+// Movement and setup text for each built-in exercise, from its own file.
+export const GUIDES = Object.fromEntries(BUILT_IN.map(e => [e.id, [e.demo.movement, e.demo.setup]]));
 // Plain cue while moving start to finish, then while moving back.
 export const CUES = {
   fly: ['Open your arms wide. Breathe in.', 'Bring the weights together. Breathe out.'], sideplank: ['Lift your hips. Breathe out.', 'Lower with control. Breathe in.'],
@@ -347,7 +307,7 @@ if (typeof document !== 'undefined') {
       return note.showModal();
     }
     const look = ex.look || ex.id;
-    const [pattern, setup] = ex.look ? [(GUIDES[look] || GUIDES[ex.base])[0], ex.setup] : GUIDES[ex.id] || [GUIDES[ex.base][0], ex.setup], g = PATTERNS[patternFor(ex, pattern)];
+    const [pattern, setup] = GUIDES[ex.id], g = PATTERNS[patternFor(ex, pattern)];
     kit = ex;
     [key, id, clock, view, rate] = [patternFor(ex, pattern), look, 0, { fly: [65, 35], sideplank: [0, 0] }[pattern] || [30, 10], 1];
     if (!dialog) {

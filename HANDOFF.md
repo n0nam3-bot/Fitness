@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.20.2
+- **Version:** v0.20.3
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -83,10 +83,11 @@ The archive root must contain repository-relative paths directly (for example `i
 | v0.20.0 | Plain language | Clinical framing removed and helper text cut. Copy, version and cache only; storage keys and units unchanged. A doctor note remains only for heart or blood pressure and special diets. |
 | v0.20.1 | Pain scores and return plan | `js/return.js`; optional `settings.returnPlan`, session `painBefore`, `painAfter`, `returnStage`. Own variations replace the borrowed list. No new keys. |
 | v0.20.2 | README cleanup | Release notes removed from README; audit blocks their return. |
+| v0.20.3 | One file per exercise | Exercise data, setup text and difficulty moved to `js/exercises/`. No behavior or storage changes. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.20.2`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
+The schema marker is `fitness.v1.schema` with value `0.20.3`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
 
 | Key | Shape / purpose |
 |---|---|
@@ -198,6 +199,12 @@ The schema marker is `fitness.v1.schema` with value `0.20.2`; the same six stora
 - `diagram(key, at, id, view)` projects the 2D poses with depth; `view` is `[turn, tilt]`.
 - `js/directory.js` holds difficulty ratings (`HARDER`); unlisted exercises are beginner. No storage changes.
 
+## Exercise files
+
+`js/exercises/<body area>/<id>.js` holds one exercise: `id` (never change it, saved logs use it), `name`, `muscle`, `focus`, `pattern` (used for swaps), `equipment`, `gear`, `avoid`, `rating`, `difficulty` (0 to 2), `demo.movement` and `demo.setup`. Variations also set `base`, `look` and `extra`. Add new files to `index.js`, the `sw.js` list and `FILE_INDEX.md`.
+
+Possible later 3D models: similar exercises share `demo.movement`, so a clip can be made per movement. Drawing is `diagram` in `js/guides.js`. User models would need a common skeleton, and loading them likely needs a 3D library, which needs an owner decision under the zero-dependency rule.
+
 ## Design direction
 
 Follow `DESIGN.md` for any UI change.
@@ -213,7 +220,7 @@ Follow `DESIGN.md` for any UI change.
 
 ## v0.4.4 form guides
 
-- `js/guides.js`: `GUIDES[id]` is `[pattern, setup]`; `PATTERNS` holds poses and cues. Every new exercise needs a `GUIDES` entry or the audit fails. Any `[data-guide]` button opens the dialog.
+- `js/guides.js`: `GUIDES[id]` is `[pattern, setup]`; `PATTERNS` holds poses and cues. Each exercise file needs `demo` or the audit fails. Any `[data-guide]` button opens the dialog.
 
 ## v0.4.5 animation
 

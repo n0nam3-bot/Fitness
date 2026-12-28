@@ -158,8 +158,12 @@
 - [x] **v0.20.2: README cleanup**
   - [x] README describes the app only.
 
+- [x] **v0.20.3: One file per exercise**
+  - [x] Exercise data organized by body area.
+
 ## Planned Enhancements
 
+- [ ] Later: users bring their own 3D model for demonstrations.
 - [ ] **v1.0.0: Reliability**
   - [ ] Real-device Safari and Firefox checks.
   - [ ] Screen reader and performance check on real phones.
