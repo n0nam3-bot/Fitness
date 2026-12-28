@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.17.0
+- **Version:** v0.18.0
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -75,10 +75,11 @@ The archive root must contain repository-relative paths directly (for example `i
 | v0.16.0 | Beyond lifting | `js/beyond.js` sessions, `settings.beyondLog` (last 200 `{name, date}`), fly and side plank patterns. |
 | v0.16.1 | Demonstration fixes | `patternFor` in guides.js overrides the borrowed movement by exercise name. |
 | v0.17.0 | Reports and import | `js/reports.js`. Imported sessions use the normal session shape, `import-*` ids, 250 cap. No new keys. Import tested only with sample rows. |
+| v0.18.0 | Reliability groundwork | Backup reminder; new exercises must set `extra:true` so plans keep their preferred movements. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.17.0`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
+The schema marker is `fitness.v1.schema` with value `0.18.0`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
 
 | Key | Shape / purpose |
 |---|---|
@@ -87,7 +88,7 @@ The schema marker is `fitness.v1.schema` with value `0.17.0`; the same six stora
 | `fitness.v1.routines` | Active plan, session split and exercise prescriptions, optional `customTemplates`, and optional `weekSchedule`. The schedule is seven Monday-first integers: `-1` is a rest day; `0`–`5` reference a plan day. Target loads are in kg. |
 | `fitness.v1.sessions` | `{ active, history }`; active session survives refresh. Sessions include `dayIndex` and optional `scheduledFor`. Logs preserve set `kind` (`warmup`, `working`, or `drop`), reps, load in kg, RPE, pain and timestamp. Old logs without `kind` are treated as working sets. |
 | `fitness.v1.progress` | `{ weightLogs, measurements, readinessChecks }`; body weight, waist, chest and arm values stay in kg/cm. `readinessChecks` is an array and defaults to `[]` for older backups. |
-| `fitness.v1.settings` | `{ unit, restSeconds, progressionStyle, effortCap, deloadNext, colors, beyondLog }`; unit defaults to `kg`, progression style to `balanced`, effort cap to RPE 8, and `deloadNext` to false. |
+| `fitness.v1.settings` | `{ unit, restSeconds, progressionStyle, effortCap, deloadNext, colors, beyondLog, lastBackupAt, backupSnoozedAt }`; unit defaults to `kg`, progression style to `balanced`, effort cap to RPE 8, and `deloadNext` to false. |
 
 ### Unit conversion rules
 

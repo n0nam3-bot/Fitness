@@ -30,8 +30,8 @@ const EXERCISES = [
   {id:'deadbug',name:'Dead bug',muscle:'Core',focus:'core',equipment:'home',avoid:[],pattern:'core'},
   {id:'pallof',name:'Pallof press',muscle:'Core',focus:'core',equipment:'gym',avoid:[],pattern:'core'},
   {id:'plank',name:'Forearm plank',muscle:'Core',focus:'core',equipment:'home',avoid:['lower_back'],pattern:'core'},
-  {id:'db-fly',name:'Dumbbell chest fly',muscle:'Chest',focus:'push',equipment:'dumbbells',avoid:['shoulder'],pattern:'push'},
-  {id:'side-plank',name:'Side plank',muscle:'Core',focus:'core',equipment:'home',avoid:['shoulder'],pattern:'core'}
+  {id:'db-fly',name:'Dumbbell chest fly',muscle:'Chest',focus:'push',equipment:'dumbbells',avoid:['shoulder'],pattern:'push',extra:true},
+  {id:'side-plank',name:'Side plank',muscle:'Core',focus:'core',equipment:'home',avoid:['shoulder'],pattern:'core',extra:true}
 ];
 const EQUIPMENT_COMPAT = { gym:['gym','dumbbells','home'], dumbbells:['dumbbells','home'], home:['home'] };
 const REQUIRED_GEAR = {

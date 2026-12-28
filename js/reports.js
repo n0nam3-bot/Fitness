@@ -115,3 +115,18 @@ export function initReports({ state, save, toast, library }) {
   document.addEventListener('click', e => { if (e.target.closest('[data-view="progress"]')) render(); });
   render();
 }
+
+// Nudge after three workouts when nothing has been backed up for 14 days.
+export function needsBackup(settings, history, now = Date.now()) {
+  const seen = Math.max(0, ...[settings.lastBackupAt, settings.backupSnoozedAt].map(v => Date.parse(v) || 0));
+  return history.length >= 3 && now - seen > 14 * 864e5;
+}
+export function initBackupReminder({ state, save }) {
+  const box = document.querySelector('#backupNotice');
+  const render = () => { box.hidden = !needsBackup(state().settings, state().sessions.history); };
+  box.addEventListener('click', event => {
+    if (event.target.closest('[data-snooze]')) { state().settings.backupSnoozedAt = new Date().toISOString(); save(); render(); }
+  });
+  document.addEventListener('click', event => { if (event.target.closest('[data-view="overview"]')) render(); });
+  render();
+}

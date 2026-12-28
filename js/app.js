@@ -6,7 +6,7 @@ import { loadState, saveState, clearState, getPhotos, savePhoto, deletePhoto, cl
 import { applyTheme, bindThemeControls } from './theme.js';
 import './guides.js';
 import { initBeyond } from './beyond.js';
-import { initReports } from './reports.js';
+import { initReports, initBackupReminder } from './reports.js';
 import './directory.js';
 import './programs.js';
 import { openSetup } from './setup.js';
@@ -543,7 +543,7 @@ function bindEvents(){
   $('#workoutContent').addEventListener('keydown',event=>{if(event.key!=='Enter'||!event.target.matches('[data-field]'))return;event.preventDefault();const index=event.target.dataset.exercise;event.target.closest('.set-line')?.querySelector('[data-action="log-set"]')?.click();$(`[data-field="reps"][data-exercise="${index}"]`)?.focus();});
   $('#progressForm').addEventListener('submit',event=>{event.preventDefault();const data=new FormData(event.currentTarget);const row={date:new Date().toISOString(),weight:Number(data.get('weight'))?weightFromDisplay(data.get('weight')):null,waist:Number(data.get('waist'))?lengthFromDisplay(data.get('waist')):null,chest:Number(data.get('chest'))?lengthFromDisplay(data.get('chest')):null,arm:Number(data.get('arm'))?lengthFromDisplay(data.get('arm')):null,notes:String(data.get('notes')||'').trim()};if(!row.weight&&!row.waist&&!row.chest&&!row.arm&&!row.notes){toast('Add at least one measurement or note.',true);return;}state.progress.weightLogs.push(row);state.progress.weightLogs=state.progress.weightLogs.slice(-300);state.progress.measurements.push({...row});if(row.weight)state.profile.weightKg=row.weight;persist();event.currentTarget.reset();renderProgress();renderOverview();renderNutrition();hydrateProfileForm();toast('Check-in saved locally.');});
   $('#photoInput').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){toast('Choose an image file.',true);return;}if(file.size>20*1024*1024){toast('Choose an image smaller than 20 MB.',true);return;}try{const blob=await compressImage(file);await savePhoto({id:crypto.randomUUID(),createdAt:new Date().toISOString(),note:$('#photoNote').value.trim(),blob});$('#photoNote').value='';await renderPhotoGallery();toast('Compressed progress photo saved in this browser.');}catch(error){toast(error.message,true);}finally{event.target.value='';}});
-  $('#exportBtn').addEventListener('click',()=>exportJson().catch(error=>{$('#backupStatus').textContent=error.message;toast(error.message,true);}));
+  $('#exportBtn').addEventListener('click',()=>exportJson().then(()=>{state.settings.lastBackupAt=new Date().toISOString();persist();}).catch(error=>{$('#backupStatus').textContent=error.message;toast(error.message,true);}));
   $('#importInput').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{await importJson(file);}catch(error){toast(error.message||'Could not import this backup.',true);}finally{event.target.value='';}});
   for(const [id,build,name] of [['#csvSetsBtn',workoutCsv,'workouts'],['#csvBodyBtn',measurementCsv,'measurements']])$(id).addEventListener('click',()=>{const url=URL.createObjectURL(new Blob([build(state)],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download=`fitness-${name}-${isoDay(new Date())}.csv`;a.click();setTimeout(()=>URL.revokeObjectURL(url),30000);});
   document.addEventListener('click',event=>{const b=event.target.closest('[data-set-act]');if(b)changeSet(b);});
@@ -558,6 +558,7 @@ function bindEvents(){
 
 function initialize(){
   initBeyond({state:()=>state,save:persist,toast});
+  initBackupReminder({state:()=>state,save:persist});
   initReports({state:()=>state,save:persist,toast,library:()=>getExerciseLibrary({equipmentInventory:['barbell','dumbbells','machines','cables','bench','rack','bands','bodyweight']})});
   applyTheme(state.settings.colors);bindThemeControls(part=>{state.settings.colors={...state.settings.colors,...part};persist();});
   $('#currentDateLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}).toUpperCase();

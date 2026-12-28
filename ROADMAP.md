@@ -139,11 +139,14 @@
   - [x] Strength chart, monthly summary, calendar reminder file, Strong and Hevy import.
   - [x] One-side movement for single-leg and single-arm variations; goblet split squat hold.
 
+- [x] **v0.18.0: Reliability groundwork**
+  - [x] Backup reminder, layout and accessibility scan in Chromium, plan priority fix.
+
 ## Planned Enhancements
 
 - [ ] **v1.0.0: Reliability**
-  - [ ] Real-device Safari and Firefox checks, performance and accessibility review.
-  - [ ] Screen-by-screen layout pass and backup reminders.
+  - [ ] Real-device Safari and Firefox checks.
+  - [ ] Screen reader and performance check on real phones.
 
 ## Product guardrails
 

@@ -1,6 +1,6 @@
 {
   "name": "fitness-client-app",
-  "version": "0.17.0",
+  "version": "0.18.0",
   "private": true,
   "type": "module",
   "description": "Zero-dependency browser fitness tracker with equipment-aware routines, supersets, weekly scheduling, analytics and recovery journaling"
