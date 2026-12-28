@@ -1,6 +1,11 @@
-# Fitness v0.15.0
+# Fitness v0.16.0
 
 A free, private strength-training tracker that runs in your browser and works offline. No account, ads, API keys or dependencies.
+
+## New in v0.16.0
+
+- Warm-up, mobility and cardio sessions with a step timer (Home, Beyond lifting).
+- Dumbbell chest fly and side plank with animated guides.
 
 ## What it does
 

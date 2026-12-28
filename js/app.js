@@ -5,6 +5,7 @@ import { APP_VERSION, DEFAULT_STATE, GOAL_LABELS, EQUIPMENT_LABELS, ISSUE_LABELS
 import { loadState, saveState, clearState, getPhotos, savePhoto, deletePhoto, clearPhotos, compressImage, blobToDataUrl, dataUrlToBlob } from './storage.js';
 import { applyTheme, bindThemeControls } from './theme.js';
 import './guides.js';
+import { initBeyond } from './beyond.js';
 import './directory.js';
 import './programs.js';
 import { openSetup } from './setup.js';
@@ -555,6 +556,7 @@ function bindEvents(){
 }
 
 function initialize(){
+  initBeyond({state:()=>state,save:persist,toast});
   applyTheme(state.settings.colors);bindThemeControls(part=>{state.settings.colors={...state.settings.colors,...part};persist();});
   $('#currentDateLabel').textContent=new Date().toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'}).toUpperCase();
   hydrateProfileForm();updateSidebarProfile();refreshExercisePicker();renderDraftBuilder();hydrateReadinessForm();renderProgressionControls();renderOverview();renderPlan();renderNutrition();renderProgress();bindEvents();

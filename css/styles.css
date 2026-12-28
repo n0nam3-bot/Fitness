@@ -214,3 +214,4 @@ input[type=checkbox]{accent-color:var(--crimson)}
 .records-list{list-style:none;padding:0;margin:0;max-height:320px;overflow-y:auto}
 .records-list li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:10px 0;border-top:1px solid var(--line)}
 .records-list small{color:var(--muted)}
+.beyond-panel{margin-bottom:14px}.beyond-list{display:flex;flex-wrap:wrap;gap:8px}.beyond-list button{flex:1;min-height:44px}.beyond-time{font-size:48px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}

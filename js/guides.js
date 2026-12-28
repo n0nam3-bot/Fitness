@@ -2,6 +2,8 @@
 // Pose: head, shoulder, elbow, hand, hip, knee, foot as x,y pairs. hot: t torso, u upper arm, f forearm, q thigh, c shin.
 const P = (hot, joint, start, finish, steps, avoid, second) => ({ hot, joint, start, finish, steps, avoid, second });
 export const PATTERNS = {
+  fly: P('tu', 'shoulder', '14,64 26,68 26,52 26,36 58,68 72,66 76,90', '14,64 26,68 28,69 30,60 58,68 72,66 76,90', ['Keep a soft bend in your elbows.', 'Open only as far as is comfortable.', 'Squeeze your chest to bring the weights together.'], ['Straightening or locking the elbows', 'Dropping below a comfortable stretch'], 'Front shoulders'),
+  sideplank: P('t', 'hip', '18,58 28,64 28,90 42,91 56,86 72,89 90,91', '18,58 28,64 28,90 42,91 58,74 74,82 90,91', ['Put your elbow under your shoulder.', 'Lift until your body is one straight line.', 'Hold, breathe, then switch sides.'], ['Hips rolling forward or back', 'Sinking into the shoulder'], 'Glutes, shoulders'),
   pullup: P('tu', 'shoulder', '45,30 48,40 49,24 50,8 48,66 50,80 42,92', '43,9 46,20 60,22 50,8 46,46 48,64 38,76', ['Hang with straight arms and brace.', 'Pull your elbows down toward your ribs until your chin clears the bar.', 'Lower all the way under control.'], ['Swinging or kicking', 'Stopping short of straight arms'], 'Biceps, core'),
   bbrow: P('tu', 'back', '77,38 66,42 65,57 64,72 42,56 52,72 50,92', '77,38 66,42 52,42 58,53 42,56 52,72 50,92', ['Hinge to a flat back with soft knees.', 'Pull the bar to your lower ribs.', 'Lower until your arms are straight.'], ['Lower back rounding', 'Standing up to move the weight'], 'Biceps, lower back'),
   thrust: P('qt', 'hip', '14,60 24,66 34,76 46,80 46,84 66,68 72,90', '14,60 24,66 36,66 49,61 50,66 70,68 72,90', ['Rest your upper back on the bench, bar across your hips.', 'Drive through your heels until your torso is level.', 'Lower your hips with control.'], ['Arching your lower back at the top', 'Pushing through your toes'], 'Hamstrings, core'),
@@ -34,6 +36,8 @@ export const PATTERNS = {
 };
 // id: [pattern, setup]
 export const GUIDES = {
+  'db-fly': ['fly', 'Lie on a bench, feet planted, light dumbbells above your chest, palms facing.'],
+  'side-plank': ['sideplank', 'Lie on your side, forearm down, feet stacked. Bend your knees to make it easier.'],
   deadlift: ['deadlift', 'Feet hip width, bar over mid foot, grip just outside your legs.'],
   'band-face-pull': ['facepull', 'Anchor the band at face height and step back.'],
   'leg-extension': ['legext', 'Pad just above your ankles, back against the seat.'],
@@ -76,6 +80,7 @@ export const GUIDES = {
 };
 // Plain cue while moving start to finish, then while moving back.
 export const CUES = {
+  fly: ['Open your arms wide. Breathe in.', 'Bring the weights together. Breathe out.'], sideplank: ['Lift your hips. Breathe out.', 'Lower with control. Breathe in.'],
   deadlift: ['Stand up with the bar', 'Lower it to the floor'],
   chestpress: ['Press the handles forward', 'Bring them back slowly'], facepull: ['Pull to your forehead', 'Reach back out'], legext: ['Straighten your legs', 'Lower slowly'], shrug: ['Shrug straight up', 'Lower fully'], front: ['Raise to shoulder height', 'Lower slowly'],
   pullup: ['Pull elbows to ribs', 'Lower to straight arms'], bbrow: ['Pull to lower ribs', 'Lower with a flat back'], thrust: ['Drive hips up', 'Lower with control'],
@@ -100,7 +105,7 @@ function project([x, y, z], [turn, tilt]) {
   return [+x1.toFixed(1), +(Y * Math.cos(t) + z1 * Math.sin(t)).toFixed(1), z1 * Math.cos(t) - Y * Math.sin(t)];
 }
 const BACK_LEG = ['40,72 30,92', '44,88 24,92'];
-const PRESS = ['chestpress', 'facepull', 'pushup', 'hpush', 'incline', 'vpush', 'vpull', 'hpull', 'pallof', 'pullup', 'bbrow', 'thrust'];
+const PRESS = ['sideplank', 'chestpress', 'facepull', 'pushup', 'hpush', 'incline', 'vpush', 'vpull', 'hpull', 'pallof', 'pullup', 'bbrow', 'thrust'];
 const polar = (a, b) => [Math.hypot(b[0] - a[0], b[1] - a[1]), Math.atan2(b[1] - a[1], b[0] - a[0])];
 const lerp = (a, b, k) => a + (b - a) * k;
 // Rotates a limb segment from its start angle to its finish angle.
@@ -130,7 +135,7 @@ function body(key, k) {
   else p[5] = joint(p[4], p[6], from, to, [4, 5, 6], k);
   const side = s => {
     const q = key === 'deadbug' && s < 0 ? from : p;
-    const at = (i, w) => key === 'raise' ? [50 + s * (q[i][0] - 50 + w), q[i][1], 0] : [q[i][0], q[i][1], s * w];
+    const at = (i, w) => key === 'fly' && (i === 2 || i === 3) ? [q[i][0], q[i][1], s * (w + k * (i === 2 ? 14 : 30))] : key === 'sideplank' && s < 0 && (i === 2 || i === 3) ? [q[1][0], q[1][1] - (i === 2 ? 15 : 30), 0] : key === 'raise' ? [50 + s * (q[i][0] - 50 + w), q[i][1], 0] : [q[i][0], q[i][1], s * w];
     const [shoulder, elbow, hand, hip, knee, foot] = [at(1, 9), at(2, 11), at(3, 11), at(4, 6), at(5, 7), at(6, 7)];
     return { shoulder, elbow, hand, hip, knee, foot };
   };
@@ -179,7 +184,7 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
   for (const z of [-24, -12, 0, 12, 24]) line([4, 95, z], [96, 95, z], 'line', .8, -200);
   for (const x of [4, 27, 50, 73, 96]) line([x, 95, -24], [x, 95, 24], 'line', .8, -200);
   const [sx, sy] = near.shoulder, [hx, hy] = near.hip;
-  if (key === 'incline' || (key === 'hpush' && has('bench'))) {
+  if (key === 'incline' || ((key === 'hpush' || key === 'fly') && has('bench'))) {
     const a = [from[1][0] - 10, from[1][1] + (key === 'incline' ? -4 : 7), 0], b = [from[4][0] + 3, from[4][1] + 7, 0];
     pad(a, b, 9); post(a[0], a[1]); post(b[0], b[1]);
   }
@@ -214,7 +219,7 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
   if (machine && key === 'thrust') { pad([near.hand[0], near.hand[1], -14], [near.hand[0], near.hand[1], 14], 8); line([near.hand[0], near.hand[1], -14], [near.hand[0], near.hand[1], 14], 'text', 5, 8); line([near.hand[0], near.hand[1], 0], [near.hand[0] + 24, 92, 0], 'muted', 2.5, -5); }
   if (machine && key === 'raise') { for (const s of sides) dot(s.elbow, 6, 'line', 3); post(hx, hy, -12); }
   for (const s of sides) {
-    for (const [n, a, b, w] of [['q', s.hip, s.knee, 10], ['c', s.knee, s.foot, 7.5], ['u', s.shoulder, s.elbow, 7], ['f', s.elbow, s.hand, 5.5]]) line(a, b, g.hot.includes(n) ? 'accent' : 'muted', w);
+    for (const [n, a, b, w] of [['q', s.hip, s.knee, 11.5], ['c', s.knee, s.foot, 8.5], ['u', s.shoulder, s.elbow, 8], ['f', s.elbow, s.hand, 6.5]]) line(a, b, g.hot.includes(n) ? 'accent' : 'muted', w);
     dot(s.hand, 3, 'muted');
     if (['squat', 'lunge', 'hinge', 'raise', 'curl', 'pushdown', 'ext', 'vpush', 'pallof', 'calf', 'bbrow', 'thrust', 'facepull', 'shrug', 'front'].includes(key)) {
       const [x, y, z] = s.foot;
@@ -324,7 +329,7 @@ if (typeof document !== 'undefined') {
     const look = ex.look || ex.id;
     const [pattern, setup] = ex.look ? [(GUIDES[look] || GUIDES[ex.base])[0], ex.setup] : GUIDES[ex.id] || [GUIDES[ex.base][0], ex.setup], g = PATTERNS[pattern];
     kit = ex;
-    [key, id, clock, view, rate] = [pattern, look, 0, [30, 10], 1];
+    [key, id, clock, view, rate] = [pattern, look, 0, { fly: [65, 35], sideplank: [0, 0] }[pattern] || [30, 10], 1];
     if (!dialog) {
       dialog = document.body.appendChild(document.createElement('dialog'));
       dialog.className = 'guide-dialog';

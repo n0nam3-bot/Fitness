@@ -29,11 +29,13 @@ const EXERCISES = [
   {id:'db-extension',name:'Dumbbell triceps extension',muscle:'Triceps',focus:'arms',equipment:'dumbbells',avoid:['elbow','shoulder'],pattern:'extension'},
   {id:'deadbug',name:'Dead bug',muscle:'Core',focus:'core',equipment:'home',avoid:[],pattern:'core'},
   {id:'pallof',name:'Pallof press',muscle:'Core',focus:'core',equipment:'gym',avoid:[],pattern:'core'},
-  {id:'plank',name:'Forearm plank',muscle:'Core',focus:'core',equipment:'home',avoid:['lower_back'],pattern:'core'}
+  {id:'plank',name:'Forearm plank',muscle:'Core',focus:'core',equipment:'home',avoid:['lower_back'],pattern:'core'},
+  {id:'db-fly',name:'Dumbbell chest fly',muscle:'Chest',focus:'push',equipment:'dumbbells',avoid:['shoulder'],pattern:'push'},
+  {id:'side-plank',name:'Side plank',muscle:'Core',focus:'core',equipment:'home',avoid:['shoulder'],pattern:'core'}
 ];
 const EQUIPMENT_COMPAT = { gym:['gym','dumbbells','home'], dumbbells:['dumbbells','home'], home:['home'] };
 const REQUIRED_GEAR = {
-  bench:['barbell','bench','rack'], 'machine-press':['machines'], 'db-floor-press':['dumbbells'], pushup:['bodyweight'], 'incline-db':['dumbbells','bench'],
+  bench:['barbell','bench','rack'], 'machine-press':['machines'], 'db-floor-press':['dumbbells'], 'db-fly':['dumbbells','bench'], 'side-plank':['bodyweight'], pushup:['bodyweight'], 'incline-db':['dumbbells','bench'],
   'lat-pulldown':['cables'], 'chest-row':['machines'], 'db-row':['dumbbells'], 'band-row':['bands'], ohp:['barbell','rack'], lateral:['dumbbells'], 'face-pull':['cables'],
   squat:['barbell','rack'], 'leg-press':['machines'], goblet:['dumbbells'], 'split-squat':['dumbbells'], 'sit-stand':['bodyweight'], rdl:['barbell'], 'db-rdl':['dumbbells'],
   'glute-bridge':['bodyweight'], 'leg-curl':['machines'], calf:['bodyweight'], curl:['dumbbells'], 'cable-curl':['cables'], pressdown:['cables'], 'db-extension':['dumbbells'],
