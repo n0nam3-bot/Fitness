@@ -136,16 +136,22 @@
   - [x] Every animation reviewed by eye; floor press, pull-through, good morning, dumbbell and sumo squat, box and hack squat, kneeling pulldown corrected.
 
 - [x] **v0.17.0: Reasons to return**
-  - [x] Strength chart, monthly summary, calendar reminder file, Strong and Hevy import.
+  - [x] Strength chart, monthly summary, calendar reminder file, CSV import (removed in v0.19.0).
   - [x] One-side movement for single-leg and single-arm variations; goblet split squat hold.
 
 - [x] **v0.18.0: Reliability groundwork**
   - [x] Backup reminder, layout and accessibility scan in Chromium, plan priority fix.
 
 - [x] **v0.18.1: Audit fixes**
-  - [x] Better Strong and Hevy matching, single-arm dumbbells, design notes updated.
+  - [x] Import matching, single-arm dumbbells, design notes updated.
+
+- [x] **v0.19.0: Injury safety**
+  - [x] Stricter filters, check at workout start, hips and ankles, setup warning.
+  - [x] Removed other-app import; renamed to Unbenched.
 
 ## Planned Enhancements
+
+- [ ] Pain score before and after each workout, and a return-to-training plan reviewed by a physiotherapist.
 
 - [ ] **v1.0.0: Reliability**
   - [ ] Real-device Safari and Firefox checks.

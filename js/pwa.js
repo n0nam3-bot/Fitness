@@ -19,7 +19,7 @@ function bar(text, action, run) {
 
 window.addEventListener('beforeinstallprompt', event => {
   event.preventDefault();
-  bar('Install Fitness on this device?', 'Install', () => event.prompt());
+  bar('Install Unbenched on this device?', 'Install', () => event.prompt());
 });
 window.addEventListener('offline', () => bar('You are offline. Your data still saves on this device.'));
 

@@ -12,7 +12,7 @@ export async function sealBackup(backup) {
 
 // Validates everything before the caller replaces any local data.
 export async function openBackup(data) {
-  if (data?.app !== 'Fitness' || !data.state?.profile || !data.state?.sessions) throw new Error('This file is not a valid Fitness backup.');
+  if (data?.app !== 'Fitness' || !data.state?.profile || !data.state?.sessions) throw new Error('This file is not a valid Unbenched backup.');
   const schema = data.schemaVersion ?? 1;
   if (schema > BACKUP_SCHEMA) throw new Error('This backup is from a newer version. Update the app, then import it.');
   if (schema >= 2 && data.checksum !== await digest(data.state, data.photos)) throw new Error('Backup integrity check failed. The file was changed or damaged.');

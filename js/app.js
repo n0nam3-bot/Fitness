@@ -9,6 +9,7 @@ import { initBeyond } from './beyond.js';
 import { initReports, initBackupReminder } from './reports.js';
 import './directory.js';
 import './programs.js';
+import { safeDay } from './safety.js';
 import { openSetup } from './setup.js';
 import { registerCustomExercises } from './engine.js';
 import { coachPanel, blockWeek, lighten } from './coach.js';
@@ -482,14 +483,20 @@ function showSummary(name,{minutes,sets,volume,records}){
   dialog.innerHTML=`<h2>Workout saved</h2><p>${escapeHtml(name)} · ${minutes} min</p><p><strong>${sets}</strong> working sets · <strong>${fmt(weightToDisplay(volume))} ${weightUnit()}</strong> lifted</p>${records.length?`<h3><span class="pr-flame" aria-hidden="true">🔥</span> Personal bests</h3><ul>${records.map(r=>`<li>${escapeHtml(r.name)}: ${fmt(weightToDisplay(r.weight))} ${weightUnit()} × ${r.reps}</li>`).join('')}</ul>`:''}<form method="dialog"><button class="button button-primary">Done</button></form>`;
   dialog.addEventListener('close',()=>dialog.remove());dialog.showModal();
 }
-function startWorkout(day,scheduledFor=null) {if(state.sessions.active){navigate('workout');return;}if(!day){toast('Generate a training plan first.',true);navigate('plan');return;}if(!Array.isArray(day.exercises)||!day.exercises.length){toast('This day has no movements available. Update your equipment or issue filters, then regenerate your plan.',true);navigate('plan');return;}const availableIds=new Set(getExerciseLibrary(state.profile).map(item=>item.id));if(day.exercises.some(ex=>!availableIds.has(ex.id))){toast('This session contains movements that do not match your current profile. Replace them or regenerate your plan first.',true);navigate('plan');return;}const lighter=Boolean(state.routines?.block&&blockWeek(state.routines.block).lighter);state.sessions.active=makeActiveWorkout(lighter?lighten(day,state.sessions.history):day);if(lighter)state.sessions.active.lighter=true;if(scheduledFor)state.sessions.active.scheduledFor=scheduledFor;persist();navigate('workout');toast(`${day.name} started. Your session is saved locally.`);renderOverview();}
+function startWorkout(day,scheduledFor=null) {if(state.sessions.active){navigate('workout');return;}if(!day){toast('Generate a training plan first.',true);navigate('plan');return;}if(!Array.isArray(day.exercises)||!day.exercises.length){toast('This day has no movements available. Update your equipment or issue filters, then regenerate your plan.',true);navigate('plan');return;}const availableIds=new Set(getExerciseLibrary(state.profile).map(item=>item.id));if(day.exercises.some(ex=>!availableIds.has(ex.id))){toast('This session contains movements that do not match your current profile. Replace them or regenerate your plan first.',true);navigate('plan');return;}const lighter=Boolean(state.routines?.block&&blockWeek(state.routines.block).lighter);const everything=getExerciseLibrary({equipmentInventory:['barbell','dumbbells','machines','cables','bench','rack','bands','bodyweight']});
+  const safe=safeDay(day,state.profile.issues||[],state.sessions.history,everything,id=>getExerciseSubstitutions(id,state.profile));
+  if(!safe.day.exercises.length){toast('Nothing in this workout passes your injury filters. Rest, or ask a physio what you can do.',true);return;}
+  day=safe.day;
+  if(safe.swapped.length)toast(`Swapped for safety: ${safe.swapped.join(', ')}`);
+  if(safe.removed.length)toast(`Left out for safety: ${safe.removed.join(', ')}`,true);
+  state.sessions.active=makeActiveWorkout(lighter?lighten(day,state.sessions.history):day);if(lighter)state.sessions.active.lighter=true;if(scheduledFor)state.sessions.active.scheduledFor=scheduledFor;persist();navigate('workout');toast(`${day.name} started. Your session is saved locally.`);renderOverview();}
 function logSet(index,button) {
   const active=state.sessions.active;const ex=active?.exercises[index];if(!ex)return;const card=button.closest('.set-line');const enteredWeight=Number($(`[data-field="weight"][data-exercise="${index}"]`,card)?.value||0);const weight=weightFromDisplay(enteredWeight);const reps=Number($(`[data-field="reps"][data-exercise="${index}"]`,card)?.value||0);const rpe=Number($(`[data-field="rpe"][data-exercise="${index}"]`,card)?.value||8);
   if(!Number.isFinite(weight)||weight<0||!Number.isInteger(reps)||reps<1){toast('Enter a valid weight and rep count.',true);return;}
   const pain=$(`[data-field="pain"][data-exercise="${index}"]`,card)?.value==='yes';const warmups=Math.max(0,Math.min(4,Number(ex.warmupSets)||0));const planned=warmups+ex.sets;const setIndex=ex.logs.length;const kind=upcomingKind(ex,0);
   ex.logs.push({weight,reps,rpe,pain,kind,loggedAt:new Date().toISOString()});persist();renderWorkout();renderOverview();
   $('#srStatus').textContent=`Set ${ex.logs.length} logged for ${ex.name}.`;
-  if(pain){stopRest();toast('Pain flagged. Stop or modify the movement; do not push through pain.',true);}
+  if(pain){stopRest();toast('Pain noted. Stop this exercise. Sharp pain, swelling or numbness: get it checked.',true);}
   else if(ex.supersetGroup){const partner=active.exercises.find((item,itemIndex)=>itemIndex!==index&&item.supersetGroup===ex.supersetGroup&&item.logs.length<ex.logs.length);if(partner){stopRest();toast(`Superset ${ex.supersetGroup}: continue with ${partner.name}, then rest.`,false);}else{startRest(ex.restSec||state.settings.restSeconds);toast('Superset round complete. Rest timer started.');}}
   else{startRest(ex.restSec||state.settings.restSeconds);toast(`${kind==='warmup'?'Warm-up':kind==='drop'?'Drop':'Working'} set logged. Rest timer started.`);}
   if(isRecord(state.sessions.history,ex,ex.logs.length-1))toast('🔥 New personal best!');

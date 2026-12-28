@@ -1,3 +1,4 @@
+import { riskTags } from './safety.js';
 import { ISSUE_LABELS, GOAL_LABELS, EXPERIENCE_LABELS, EQUIPMENT_LABELS } from './constants.js';
 
 const EXERCISES = [
@@ -170,6 +171,7 @@ for (const row of VARIATIONS.split('\n')) {
       setup: `Set up as for the ${like.name.toLowerCase()}, then adjust as the name says.` });
   }
 }
+for (const e of EXERCISES) e.avoid = [...new Set([...e.avoid, ...riskTags(e.name)])];
 const GEAR_LABELS = { barbell:'Barbell', dumbbells:'Dumbbells', machines:'Machines', cables:'Cables', bench:'Bench', rack:'Rack', bands:'Bands', bodyweight:'Bodyweight' };
 for (const exercise of EXERCISES) exercise.gear = exercise.gear || REQUIRED_GEAR[exercise.id] || (exercise.equipment==='gym'?['machines']:exercise.equipment==='dumbbells'?['dumbbells']:['bodyweight']);
 
@@ -372,7 +374,7 @@ export function registerCustomExercises(list) {
     const gear = ['barbell', 'dumbbells', 'machines', 'cables', 'bench', 'rack', 'bands', 'bodyweight'].find(g => g === item?.gear);
     if (!like || !name || !gear || !/^custom-[a-z0-9-]+$/.test(item.id)) continue;
     const equipment = gear === 'bodyweight' ? 'home' : gear === 'dumbbells' || gear === 'bench' ? 'dumbbells' : 'gym';
-    EXERCISES.push({ ...like, id: item.id, name, gear: [gear], equipment, avoid: [], rating: Math.min(5, Math.max(1, Math.round(item.rating) || 3)), base: like.id, extra: true, custom: true });
+    EXERCISES.push({ ...like, id: item.id, name, gear: [gear], equipment, avoid: riskTags(name), rating: Math.min(5, Math.max(1, Math.round(item.rating) || 3)), base: like.id, extra: true, custom: true });
   }
 }
 export function getExerciseLibrary(profile = {}) {

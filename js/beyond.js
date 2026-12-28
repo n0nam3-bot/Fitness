@@ -1,8 +1,8 @@
 // Warm-up, mobility and cardio sessions. Saved in settings.beyondLog.
 const S = (name, seconds, avoid = []) => ({ name, seconds, avoid });
 export const SESSIONS = {
-  'Warm-up': [S('March in place', 60), S('Arm circles, both directions', 45, ['shoulder']), S('Hip circles', 45), S('Bodyweight good mornings', 45, ['lower_back']), S('Shallow squats', 60, ['knee']), S('Wall push-ups', 45, ['shoulder', 'wrist'])],
-  Mobility: [S('Neck turns, slow and small', 40, ['neck']), S('Doorway chest stretch', 60, ['shoulder']), S('Cat and cow on hands and knees', 60, ['wrist', 'knee']), S('Kneeling hip flexor stretch, switch halfway', 80, ['knee']), S('Seated hamstring stretch, switch halfway', 80, ['lower_back']), S('Calf stretch at a wall, switch halfway', 60), S('Slow breathing', 60)],
+  'Warm-up': [S('March in place', 60, ['ankle']), S('Arm circles, both directions', 45, ['shoulder']), S('Hip circles', 45, ['hip']), S('Bodyweight good mornings', 45, ['lower_back']), S('Shallow squats', 60, ['knee', 'hip', 'ankle']), S('Wall push-ups', 45, ['shoulder', 'wrist'])],
+  Mobility: [S('Neck turns, slow and small', 40, ['neck']), S('Doorway chest stretch', 60, ['shoulder']), S('Cat and cow on hands and knees', 60, ['wrist', 'knee']), S('Kneeling hip flexor stretch, switch halfway', 80, ['knee', 'hip']), S('Seated hamstring stretch, switch halfway', 80, ['lower_back']), S('Calf stretch at a wall, switch halfway', 60, ['ankle']), S('Slow breathing', 60)],
   Cardio: [S('Easy walk or bike', 180), S('Steady pace: you can still talk in short sentences', 600), S('Easy cool-down', 180)]
 };
 export const stepsFor = (name, issues = []) => name === 'Cardio' && issues.includes('cardio') ? [] : SESSIONS[name].filter(s => !s.avoid.some(a => issues.includes(a)));

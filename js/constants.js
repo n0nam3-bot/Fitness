@@ -1,4 +1,4 @@
-export const APP_VERSION = '0.18.1';
+export const APP_VERSION = '0.19.0';
 export const STORAGE_KEYS = Object.freeze({
   schema: 'fitness.v1.schema',
   profile: 'fitness.v1.profile',
@@ -29,7 +29,7 @@ export const DEFAULT_STATE = Object.freeze({
   progress: { weightLogs: [], measurements: [], readinessChecks: [] },
   settings: { unit: 'kg', restSeconds: 90, progressionStyle: 'balanced', effortCap: 8, deloadNext: false }
 });
-export const ISSUE_LABELS = Object.freeze({ lower_back:'Lower back', shoulder:'Shoulders / rotator cuff', knee:'Knees', wrist:'Wrists', elbow:'Elbows', neck:'Neck', cardio:'Blood pressure / cardio limits' });
+export const ISSUE_LABELS = Object.freeze({ lower_back:'Lower back', shoulder:'Shoulders / rotator cuff', knee:'Knees', wrist:'Wrists', elbow:'Elbows', neck:'Neck', hip:'Hips', ankle:'Ankles / feet', cardio:'Blood pressure / cardio limits' });
 export const GOAL_LABELS = Object.freeze({ hypertrophy:'Hypertrophy / Bodybuilding', strength:'Strength', fatloss:'Fat loss / Conditioning', recomp:'Recomposition', general:'General fitness' });
 export const EXPERIENCE_LABELS = Object.freeze({ beginner:'Beginner', intermediate:'Intermediate', advanced:'Advanced' });
 export const EQUIPMENT_LABELS = Object.freeze({ gym:'Full gym', dumbbells:'Dumbbells only', home:'Bodyweight / home' });

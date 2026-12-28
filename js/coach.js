@@ -46,5 +46,6 @@ export function coachPanel(state) {
   } else if (state.routines?.sessions?.length) plan = '<p>A training block runs four build weeks, then one lighter week, and repeats.</p><button type="button" class="button button-secondary" data-block="start">Start training block</button>';
   const body = state.sessions.history.length ? `<p>${review.sessions} workout${review.sessions === 1 ? '' : 's'} in the last 7 days.</p>${row('Improved', review.improved)}${row('Stalled', review.stalled, 'Lower the weight about 5% and build reps back up, or swap the exercise.')}${row('Pain reported', review.pain, 'Swap it for now, and get it checked if it continues.')}` : '<p>Finish a workout to get your first weekly review.</p>';
   if (!state.sessions.history.length && !state.routines?.sessions?.length) return '';
-  return `<h2>Coach</h2>${body}${plan}`;
+  const care = state.profile?.issues?.length ? '<p><strong>Training with an injury:</strong> pain of 0 to 3 out of 10 that settles quickly is usually fine. At 4 to 6, make it easier. At 7 or more, or with swelling or numbness, stop and get seen.</p>' : '';
+  return `<h2>Coach</h2>${care}${body}${plan}`;
 }

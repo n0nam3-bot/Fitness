@@ -1,14 +1,14 @@
-# Fitness v0.18.1
+# Unbenched v0.19.0
 
 A free, private strength-training tracker that runs in your browser and works offline. No account, ads, API keys or dependencies.
 
-## New in v0.18.1
+## New in v0.19.0
 
 - Backup reminder, clearer tap targets, and new fly and side plank no longer jump ahead in generated plans.
 
 ## New in v0.17.0
 
-- Progress: monthly summary, strength chart, calendar reminder file, Strong and Hevy CSV import.
+- Progress: monthly summary, strength chart, calendar reminder file.
 
 ## New in v0.16.0
 
@@ -82,6 +82,12 @@ node tests/audit.js
 
 The audit uses Node.js built-ins only, plus in-repository unit conversion, exercise-library, scheduling, progression and recovery modules. The browser app itself does not require Node.js.
 
+## Safety
+
+Not medical advice. Injury filters are cautious rules based on movement names and cannot guarantee an exercise is safe. Get injuries assessed and stop if something hurts.
+
 ## Credits
 
 Many exercise variation names come from [talktofit-3d-exercises](https://github.com/cihataykas/talktofit-3d-exercises), MIT License, Copyright (c) 2026 Mustafa Cihat Aykaş.
+
+Full license: `THIRD_PARTY_NOTICES.md`.

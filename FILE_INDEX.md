@@ -37,6 +37,7 @@ Fitness/
 │   ├── pwa.js
 │   ├── records.js
 │   ├── recovery.js
+│   ├── safety.js
 │   ├── schedule.js
 │   ├── setup.js
 │   ├── storage.js
@@ -97,3 +98,5 @@ Fitness/
 | `js/setup.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/setup.js |
 | `js/beyond.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/beyond.js |
 | `js/reports.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/reports.js |
+| `js/safety.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/safety.js |
+| `THIRD_PARTY_NOTICES.md` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/THIRD_PARTY_NOTICES.md |
