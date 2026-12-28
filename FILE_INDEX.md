@@ -1,6 +1,6 @@
 # Fitness — FILE INDEX
 
-Complete repository tree and exact raw GitHub URLs for the `main` branch. Update this file in every project ZIP.
+Complete repository tree and exact raw GitHub URLs for the `main` branch, current as of v0.20.0. Update this file in every project ZIP.
 
 ```text
 Fitness/
@@ -14,6 +14,7 @@ Fitness/
 ├── HANDOFF.md
 ├── README.md
 ├── ROADMAP.md
+├── THIRD_PARTY_NOTICES.md
 ├── css/
 │   └── styles.css
 ├── icons/

@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.19.0
+- **Version:** v0.20.0
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -15,7 +15,7 @@
 3. Preserve mobile-first layout, keyboard accessibility, semantic labels, readable contrast and responsive desktop layout.
 4. Store ordinary profile, training, routine, progress and settings data in the documented `localStorage` keys. Keep image blobs in IndexedDB; never place photo payloads in `localStorage`.
 5. All user data stays on the device. Be explicit that browser-data clearing removes it. Preserve JSON export/import and reset capability.
-6. Exercise selection and issue flags are conservative screening aids, not a medical safety guarantee. Never present generated exercise substitutions, calorie calculations or training targets as medical advice.
+6. The injury and comfort filter matches movement names and can miss things. Never claim a move or target is safe. Write all copy as a personal log, not a client or patient review, with one short stop-on-sharp-pain note where it matters.
 7. Use progressive overload as an assistive suggestion only. Respect pain/fatigue reports, avoid automatic escalation when feedback is concerning, and never imply users should train through pain.
 8. Keep the repository GitHub Pages compatible: relative asset paths, no build step, no package install and no server routes.
 9. The mobile ZIP workflow extracts at repository root. ZIP entries must be repository-relative and must not contain a wrapper directory.
@@ -78,10 +78,11 @@ The archive root must contain repository-relative paths directly (for example `i
 | v0.18.0 | Reliability groundwork | Backup reminder; new exercises must set `extra:true` so plans keep their preferred movements. |
 | v0.18.1 | Audit fixes | Import name matching (removed in v0.19.0), one dumbbell for single-arm moves, DESIGN.md matches the current logger. |
 | v0.19.0 | Injury safety | `js/safety.js`: name rules add `avoid` tags; `safeDay` screens every workout start. Hips and ankles added. CSV import from other apps removed. Do not reintroduce other apps’ names. The app is now Unbenched; the backup `app` value, `fitness.v1.*` keys and the repository path stay `Fitness` so saved data and backups keep working. |
+| v0.20.0 | Plain language | Clinical framing removed and helper text cut. Copy, version and cache only; storage keys and units unchanged. A doctor note remains only for heart or blood pressure and special diets. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.19.0`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
+The schema marker is `fitness.v1.schema` with value `0.20.0`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
 
 | Key | Shape / purpose |
 |---|---|
@@ -114,7 +115,7 @@ The schema marker is `fitness.v1.schema` with value `0.19.0`; the same six stora
 
 - `js/analytics.js` is a pure local-data module. It summarizes completed sessions, working-set counts, 30-day logged load×reps estimates, weekly set trends, muscle-group distribution and per-exercise history.
 - Estimated 1RM uses the Epley equation only for logged sets of 1–12 reps; it is a trend estimate, not a maximal-lift recommendation.
-- Muscle distribution counts logged working sets over the last seven days. It is not a recovery, readiness, or medical score.
+- Muscle distribution counts logged working sets over the last seven days. It is not a recovery, readiness, score.
 - Custom templates are stored inside the existing `fitness.v1.routines` object at `customTemplates`. Older `routines` data remains valid; generated plans preserve saved templates. A missing weekly schedule is generated from a sensible 2–6 day default when the plan is displayed.
 - Custom templates contain `{ id, name, createdAt, updatedAt, equipment, days }`; each day contains ordered exercises with sets, rep bounds and rest seconds.
 - The custom builder uses the exercise library filtered by the exact current equipment inventory and issue flags. This is a conservative tag-based screen, not a guarantee of safety. Saved templates are not silently rewritten when profile filters change; review them before use. The UI explains exclusions and only offers substitutions that pass current filters.
@@ -123,7 +124,7 @@ The schema marker is `fitness.v1.schema` with value `0.19.0`; the same six stora
 ## Workout engine behavior
 
 - Routine templates adapt to 2–6 training days, goal, experience, equipment and selected issue flags.
-- Exercise issue tags filter out matching movements when a profile flag is active. This is not a substitute for clinician/coach assessment.
+- Exercise issue tags filter out matching movements when a profile flag is active. Name matching can miss things.
 - Workout logs capture weight in kg, reps, RPE, pain and set kind (`warmup`, `working`, `drop`). The UI converts the value according to the selected unit. Pain on any set type is retained as a caution; the app warns against pushing through pain.
 - Progression uses `settings.progressionStyle` and `settings.effortCap`. A load increase requires two recent sessions reaching the top of the rep range across all planned sets, under the selected RPE cap and without pain. Repeated high effort or missed minimum reps suggests a reduced load and one fewer set.
 - BMR uses the Mifflin–St Jeor estimate. TDEE, calorie direction, protein range and MET session burn are estimates only.
@@ -132,7 +133,7 @@ The schema marker is `fitness.v1.schema` with value `0.19.0`; the same six stora
 ## Recovery and readiness model (v0.0.4)
 
 - `progress.readinessChecks` stores one locally saved entry per calendar day: `{ dayKey, date, sleepHours, energy, stress, soreness }`. Soreness has one 0–10 value per muscle group: chest, back, shoulders, biceps, triceps, quads, hamstrings, glutes, calves and core. Re-saving today updates today's entry; past entries are retained (up to 180).
-- Readiness is a weighted summary of self-reported inputs: sleep 35%, energy 30%, stress 20%, soreness 15%. It is a journaling aid, not a physiological measurement, diagnosis, medical clearance or automatic training recommendation. Recent pain reports remain a separate caution and must not be overridden by a numerical score.
+- Readiness is a weighted summary of self-reported inputs: sleep 35%, energy 30%, stress 20%, soreness 15%. It is a personal note and never changes training on its own. Recent pain reports remain a separate caution and must not be overridden by a numerical score.
 - The body-part heatmap combines completed-session working sets over the previous seven days with the latest soreness entry (only while that entry is no more than four days old). It labels workload exposure and self-reported soreness; it does not assert that a muscle is recovered.
 - `assessFatigueTrend` reviews the latest three completed sessions and identifies repeated high RPE across the latest two. It offers a deload review, not an automatic deload. Pain flags trigger a distinct caution.
 
@@ -142,7 +143,7 @@ The schema marker is `fitness.v1.schema` with value `0.19.0`; the same six stora
 - A load increase requires two recent sessions meeting the top of the prescribed rep range across all planned sets without exceeding the selected effort cap and without a pain flag. The estimated increase is deliberately small and rounded to 0.5 kg; the display converts it to the chosen unit.
 - Hypertrophy style can suggest one additional working set when two sessions reach the top of the rep range with controlled effort, with a four-set cap. Conservative style uses the smallest progression increment.
 - Repeated high effort or missed minimum reps reduces the suggested load around 5% and removes one working set. A manually scheduled lighter week reduces the suggested load around 8% and removes one working set for the next generated plan only; the toggle clears after generation.
-- The engine never uses readiness score to increase loads. Users can decline suggestions, lower loads, stop, or seek qualified coaching / clinical advice.
+- The engine never uses readiness score to increase loads. Users can decline suggestions, lower loads, stop, or skip the movement.
 
 
 

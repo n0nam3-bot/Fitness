@@ -20,6 +20,9 @@ Users can change the background and accent (Settings). `js/theme.js` derives eve
 - Spacing steps: 4, 8, 12, 16, 24. Radius: 8 controls, 18 panels.
 - Sentence case for new labels. No eyebrow labels, one-word accent headlines, gradients, glows or decorative icons.
 
+## Words
+Personal gym log: short, plain, addressed to the person training. One stop-on-sharp-pain note per place it matters.
+
 ## Data density
 One row per set: number, weight, reps, ✓. Effort and pain open under the row. Units sit beside values. Tables scroll inside their own box, never the page.
 

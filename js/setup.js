@@ -12,8 +12,8 @@ export function openSetup() {
   const form = document.querySelector('#profileForm');
   const questions = [['goal', 'What is your goal?'], ['days', 'How many days a week?'], ['equipment', 'What can you train with?'], ['unitSystem', 'Weights in']];
   const dialog = sheet('Set up your plan', `<div class="setup">${questions.map(([name, text]) => `<label>${text}<select data-q="${name}">${form.elements[name].innerHTML}</select></label>`).join('')}
-    <fieldset class="setup-issues"><legend>Anything injured or limited?</legend>${[...form.querySelectorAll('input[name="issues"]')].map(box => `<label><input type="checkbox" data-issue="${box.value}" ${box.checked ? 'checked' : ''}> ${box.parentElement.querySelector('b').textContent}</label>`).join('')}</fieldset>
-    <p class="muted">This app is not medical advice and cannot promise an exercise is safe for you. Get an injury assessed, and stop if something hurts.</p>
+    <fieldset class="setup-issues"><legend>Injury &amp; comfort filter</legend>${[...form.querySelectorAll('input[name="issues"]')].map(box => `<label><input type="checkbox" data-issue="${box.value}" ${box.checked ? 'checked' : ''}> ${box.parentElement.querySelector('b').textContent}</label>`).join('')}</fieldset>
+    <p class="muted">Tick what bothers you and matching moves are left out. Skip anything that causes sharp pain.</p>
     <button type="button" class="button button-primary" data-build>Build my plan</button></div>`);
   for (const select of dialog.querySelectorAll('[data-q]')) select.value = form.elements[select.dataset.q].value;
   dialog.addEventListener('click', event => {

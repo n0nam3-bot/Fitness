@@ -149,9 +149,12 @@
   - [x] Stricter filters, check at workout start, hips and ankles, setup warning.
   - [x] Removed other-app import; renamed to Unbenched.
 
+- [x] **v0.20.0: Plain language**
+  - [x] Personal-log wording; shorter labels and helper text.
+
 ## Planned Enhancements
 
-- [ ] Pain score before and after each workout, and a return-to-training plan reviewed by a physiotherapist.
+- [ ] Pain score before and after each workout, and a gradual return-to-training plan.
 
 - [ ] **v1.0.0: Reliability**
   - [ ] Real-device Safari and Firefox checks.
@@ -161,5 +164,5 @@
 
 - Free, client-side and zero-API remain non-negotiable.
 - No account, cloud sync, tracking pixel, advertising SDK or third-party analytics.
-- No generated plan is medical advice; injury and health filters must remain transparent and conservative.
+- Plans are suggestions; injury filters stay visible and cautious.
 - Future versions must include updated `HANDOFF.md`, `ROADMAP.md` and `FILE_INDEX.md` in every ZIP.

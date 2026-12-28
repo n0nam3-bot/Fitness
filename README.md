@@ -1,6 +1,10 @@
-# Unbenched v0.19.0
+# Unbenched v0.20.0
 
 A free, private strength-training tracker that runs in your browser and works offline. No account, ads, API keys or dependencies.
+
+## New in v0.20.0
+
+- Shorter, plainer wording across the app. No data changes.
 
 ## New in v0.19.0
 
@@ -40,11 +44,11 @@ Choose **Metric (kg / cm)** or **Imperial (lb / ft-in)** in **My profile → Abo
 
 The Progress page calculates weekly working-set trends, 30-day session and workload totals, seven-day muscle-group set distribution, and lift-by-lift exercise history from completed workouts stored in this browser. Warm-up sets are excluded from work-set counts; working and drop sets are retained. Estimated 1RM values use the Epley equation for sets of 1–12 reps and are estimates only. Muscle-group set distribution describes recent logged workload; it is not a recovery or readiness score.
 
-The Training Plan page includes a multi-day custom routine builder. Add screened movements, substitute compatible exercises, set and rep targets, rest periods, warm-up sets and superset groups; reorder days and movements; and save multiple templates locally. Choose **Use** on a saved template to make it the active plan. Custom templates are stored with the existing routines record and are included in JSON backups.
+The Training Plan page includes a multi-day custom routine builder. Add filtered movements, substitute compatible exercises, set and rep targets, rest periods, warm-up sets and superset groups; reorder days and movements; and save multiple templates locally. Choose **Use** on a saved template to make it the active plan. Custom templates are stored with the existing routines record and are included in JSON backups.
 
 ## Recovery and progression
 
-The Progress screen includes a daily self-report for sleep, energy, stress and muscle soreness, plus a ten-part workload / soreness heatmap based on logged sessions. These are journal and training-load summaries only; they do not measure physiological recovery or provide medical clearance. Recent pain flags are shown separately.
+The Progress screen includes a daily self-report for sleep, energy, stress and muscle soreness, plus a ten-part workload / soreness heatmap based on logged sessions. Recent pain flags are shown separately.
 
 The Training Plan screen lets you select balanced, hypertrophy or conservative progression and an RPE cap of 7 or 8. Weight increases require two successful working-set sessions. Warm-ups and drop sets do not generate false progression. Repeated high effort can suggest a lighter approach, while a one-time deload is always user-scheduled. The engine does not use the readiness score to increase loads.
 
@@ -66,11 +70,11 @@ Upload exactly one ZIP at a time into `uploads/` on `main`. When that directory 
 
 ## Privacy and data
 
-Profile, plans, equipment inventory, weekly schedule, workouts, measurements, daily readiness check-ins and settings are saved in this browser's `localStorage`. Progress photos are compressed in-browser and stored in IndexedDB. They are not uploaded. Clearing browser site data removes this information, so use **Data & backup → Export backup** regularly. A JSON backup is a sensitive file; store it privately.
+Profile, plans, equipment inventory, weekly schedule, workouts, measurements, daily check-ins and settings are saved in this browser's `localStorage`. Progress photos are compressed in-browser and stored in IndexedDB. They are not uploaded. Clearing browser site data removes this information, so use **Data & backup → Export backup** regularly. A JSON backup is a sensitive file; store it privately.
 
 Weight is stored internally in kilograms and height/body measurements in centimeters regardless of the selected display units. Conversion happens at the interface boundary. Switching units does not change stored training history or energy calculations. New fields are added within the six existing storage keys and have safe defaults for older records.
 
-The app's exercise issue filters are conservative screening aids, not medical clearance. It cannot diagnose, treat or determine whether an exercise is safe for an injury or health condition. Stop movements that cause pain and seek qualified clinical guidance for active injuries, mobility limitations or cardiovascular restrictions.
+The injury and comfort filter matches movement names, so it can miss things.
 
 ## Local validation
 
@@ -84,7 +88,7 @@ The audit uses Node.js built-ins only, plus in-repository unit conversion, exerc
 
 ## Safety
 
-Not medical advice. Injury filters are cautious rules based on movement names and cannot guarantee an exercise is safe. Get injuries assessed and stop if something hurts.
+This is a personal training log. Stop any movement that causes sharp pain.
 
 ## Credits
 

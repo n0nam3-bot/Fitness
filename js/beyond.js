@@ -17,7 +17,7 @@ export function initBeyond({ state, save, toast }) {
     const name = event.target.closest('[data-beyond]')?.dataset.beyond;
     if (!name) return;
     const steps = stepsFor(name, state().profile.issues);
-    if (!steps.length) return toast('Cardio is off because a heart or circulation restriction is flagged. Ask your clinician first.', true);
+    if (!steps.length) return toast('Cardio is off because a heart or circulation restriction is flagged. Check with a doctor first.', true);
     const dialog = document.body.appendChild(document.createElement('dialog'));
     dialog.className = 'guide-dialog';
     let index = 0, end = 0, left = steps[0].seconds, timer = 0;

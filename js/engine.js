@@ -44,7 +44,7 @@ const REQUIRED_GEAR = {
 };
 const STARS = {'bench':5,'machine-press':4,'db-floor-press':3,'pushup':4,'incline-db':5,'lat-pulldown':5,'chest-row':5,'db-row':5,'band-row':3,'ohp':5,'lateral':4,'face-pull':4,'squat':5,'leg-press':4,'goblet':4,'split-squat':4,'sit-stand':3,'rdl':5,'db-rdl':5,'glute-bridge':3,'leg-curl':4,'calf':3,'curl':4,'cable-curl':4,'pressdown':4,'db-extension':4,'deadbug':4,'pallof':4,'plank':3};
 for (const e of EXERCISES) e.rating = STARS[e.id];
-// New entries copy muscle, focus and issue screening from a similar exercise. id|name|copy of|gear|stars|setup
+// New entries copy muscle, focus and injury filters from a similar exercise. id|name|copy of|gear|stars|setup
 const MORE = `db-bench|Dumbbell bench press|bench|dumbbells bench|5|Lie on the bench, weights over your chest, feet planted.
 close-grip-bench|Close-grip bench press|bench|barbell bench rack|4|Grip about shoulder width, elbows close.
 incline-bb|Incline barbell press|incline-db|barbell bench rack|4|Bench at about 30 degrees, bar over your upper chest.
@@ -226,7 +226,7 @@ export function estimateNextTarget(exerciseId, sessions, goal, settings = {}) {
   const latest = valid.at(-1);
   if (latestAllLogs.some(log => log.pain)) {
     const cautionLoad = Number(latest?.weight || latestAllLogs.at(-1)?.weight || 0);
-    return { weight: Math.max(0, cautionLoad * 0.9), note: 'Pain was reported in the latest session. Stop or replace the painful movement and seek qualified guidance; do not use this load suggestion as clearance.', volumeDelta: -1, caution: true };
+    return { weight: Math.max(0, cautionLoad * 0.9), note: 'You logged pain last time. Swap or skip this if it still hurts.', volumeDelta: -1, caution: true };
   }
   if (settings.deloadNext) {
     const lastLoad = valid.at(-1)?.weight || 0;
@@ -355,9 +355,9 @@ export function calculatePlates(target,bar,available) {
 }
 
 export function getIssueWarning(issues) {
-  if (!issues?.length) return 'No issue flags selected. Keep using movements that feel controlled and symptom-free.';
+  if (!issues?.length) return 'No injury filters on. Skip anything that hurts.';
   const labels=issues.map(item=>ISSUE_LABELS[item]||item).join(', ');
-  return `Active screening flags: ${labels}. Flagged exercises are filtered from the generated plan where tags are available. This cannot determine whether an alternative is safe; get individualized guidance for active injuries or health restrictions.`;
+  return `Filtering for: ${labels}. The filter can miss things, so skip anything that hurts.`;
 }
 
 export function profileSummary(profile) {

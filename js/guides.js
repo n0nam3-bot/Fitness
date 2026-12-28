@@ -366,7 +366,7 @@ if (typeof document !== 'undefined') {
       <button type="button" class="button button-primary guide-play" data-play></button>
       <h3>Get into position</h3><p>${setup}</p><h3>Do not</h3><ul>${list(g.avoid)}</ul>
       <h3>More tips</h3><ul>${list(g.steps)}</ul>
-      <h3>Muscles</h3><p>Main: ${ex.muscle}. Also: ${g.second}.</p><p class="muted">Stop if you feel pain. This is general guidance, not medical advice.</p>`;
+      <h3>Muscles</h3><p>Main: ${ex.muscle}. Also: ${g.second}.</p><p class="muted">Stop if you feel sharp pain.</p>`;
     const figure = find('.guide-figure');
     figure.onpointerdown = e => { drag = [e.clientX, e.clientY]; figure.setPointerCapture(e.pointerId); };
     figure.onpointerup = figure.onpointercancel = () => { drag = null; };

@@ -1,5 +1,5 @@
-// Conservative injury screening by movement name, plus a last check before a workout starts.
-// Rules only ever add restrictions. They are not a medical judgment.
+// Injury and comfort filter by movement name, run again before a workout starts.
+// Rules only ever add restrictions. Name matching can miss things.
 const RULES = {
   lower_back: /bent.over|barbell row|pendlay|yates|row bilateral|seated.*row|deadlift|good morning|rack pull|squat|^(?!.*(seated|machine)).*(overhead press|shoulder press)/,
   shoulder: /overhead|military|shoulder press|arnold|(?<!calf )raise|shrug|pull.?up|chin.?up|fly|back squat|good morning|(barbell|smith).*squat/,

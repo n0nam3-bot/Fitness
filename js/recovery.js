@@ -53,7 +53,7 @@ export function calculateReadiness({ sleepHours, energy, stress, soreness = {} }
     soreness: Math.round(100 - meanSoreness * 10)
   };
   const score = Math.round(components.sleep * 0.35 + components.energy * 0.30 + components.stress * 0.20 + components.soreness * 0.15);
-  const status = score >= 80 ? 'Higher self-reported readiness' : score >= 60 ? 'Moderate self-reported readiness' : 'Lower self-reported readiness';
+  const status = score >= 80 ? 'Good day' : score >= 60 ? 'Average day' : 'Low day';
   return { score, status, components, meanSoreness: Math.round(meanSoreness * 10) / 10 };
 }
 
@@ -138,7 +138,7 @@ export function assessFatigueTrend(sessions = []) {
     painReported,
     suggestDeloadReview: repeatedHighEffort,
     message: painReported
-      ? 'A recent pain flag was logged. Review the movement and do not train through pain.'
+      ? 'You logged pain recently. Skip anything that still hurts.'
       : repeatedHighEffort
         ? 'Two recent sessions averaged RPE 8.5 or higher. Consider scheduling a lighter week and reviewing sleep and recovery.'
         : 'No repeated high-effort pattern detected in the latest logged sessions.'
