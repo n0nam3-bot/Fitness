@@ -132,10 +132,13 @@
   - [x] Warm-up, mobility and cardio sessions.
   - [x] Flyes, side plank and fuller figures (from batch 2).
 
+- [x] **v0.16.1: Demonstrations, batch 2 remainder**
+  - [x] Every animation reviewed by eye; floor press, pull-through, good morning, dumbbell and sumo squat, box and hack squat, kneeling pulldown corrected.
+
 ## Planned Enhancements
 
-- [ ] **v0.16.1: Demonstrations, batch 2 remainder**
-  - [ ] Check every animation by eye and correct variations that borrow the wrong movement.
+- [ ] **v0.16.2: Demonstration details**
+  - [ ] One-side movement for single-leg and single-arm variations; chest hold for the goblet split squat.
 
 - [ ] **v0.14.1: More reasons to return**
   - [ ] Strength charts, monthly summary, calendar reminder file, import from Strong or Hevy.
