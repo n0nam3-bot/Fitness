@@ -46,3 +46,46 @@ export function flagHtml({ level, reasons, changes }) {
   const rest = level === 'rest';
   return `<div class="checkin-flag" role="status"><strong>⚑ Check-in: ${rest || level !== 'normal' ? LEVELS[level] : 'Sore muscles adjusted'}</strong><p>Because of ${esc(reasons.join(', '))}.</p>${rest ? '<p>Skip lifting today. If pain is sharp or worsening, or you have chest pain or dizziness, get medical care.</p>' : `<details><summary>What changed (${changes.length})</summary><ul>${changes.map(c => `<li>${esc(c)}</li>`).join('')}</ul></details>`}</div>`;
 }
+
+// Practice sets before the first exercise: weight and reps, lowered only when something is clearly off.
+const LB = 0.45359237;
+export function practicePlan({ settings = {}, goal, exercise = {}, check }) {
+  const imperial = settings.unit === 'lb', unit = imperial ? 'lb' : 'kg', standard = imperial ? 5 : 2.5;
+  const stored = Number(settings.warmupKg);
+  const base = settings.warmupKg != null && stored >= 0 ? Math.round((imperial ? stored / LB : stored) * 4) / 4 : standard;
+  const status = check ? assessCheckin(check) : null;
+  const sore = Math.max(0, ...(MUSCLES[exercise.muscle] || []).map(m => Number(status?.soreness[m]) || 0));
+  const low = status?.level === 'recovery' || status?.level === 'rest' || sore >= 8;
+  const step = standard / 2;
+  const weight = low && base > 0 ? Math.min(base, Math.max(step, Math.floor(base / 2 / step) * step)) : base;
+  const strength = goal === 'strength';
+  const reps = low ? (strength ? [8, 8] : [8]) : strength ? [10, 6, 3] : [10, 10];
+  const gear = exercise.gear || [];
+  const load = gear.includes('barbell') ? (weight ? `a ${weight} ${unit} plate on each side` : 'the empty bar, no plates')
+    : gear.includes('dumbbells') ? (weight ? `${weight} ${unit} in each hand` : 'no weight')
+    : gear.includes('machines') || gear.includes('cables') ? (weight ? `about ${weight} ${unit} on the machine or cable` : 'the lightest setting')
+    : gear.includes('bands') ? 'your lightest band' : 'bodyweight only';
+  const loaded = /barbell|dumbbells|machines|cables/.test(gear.join());
+  return { weight, base, unit, reps, load, note: low ? `⚑ Check-in: ${loaded && weight < base ? `weight lowered from ${base} to ${weight} ${unit}, ` : ''}fewer practice reps.` : '' };
+}
+export function practiceHtml(session, state) {
+  const day = new Date(session.startedAt).toDateString();
+  const plan = practicePlan({ settings: state.settings, goal: state.profile.goal, exercise: session.exercises[0], check: state.progress.readinessChecks.find(c => new Date(c.date).toDateString() === day) });
+  return `<ol>${plan.reps.map((n, i) => `<li>Set ${i + 1}: ${n} reps with ${i && plan.reps.length > 2 ? 'a little more weight than the set before' : esc(plan.load)}</li>`).join('')}</ol><p>Rest about 45 seconds between sets. Stop well short of effort.</p>${plan.note ? `<div class="checkin-flag">${esc(plan.note)}</div>` : ''}<p class="muted">Change the warm-up weight on the Plan tab.</p>`;
+}
+export function bindWarmupSetting({ state, save }) {
+  const input = document.querySelector('#warmupWeight');
+  const fill = () => {
+    const { weight, base, unit } = practicePlan({ settings: state().settings });
+    input.value = base ?? weight;
+    document.querySelector('#warmupUnit').textContent = unit;
+  };
+  input.addEventListener('change', () => {
+    const value = Number(input.value), settings = state().settings;
+    if (input.value !== '' && value >= 0 && value <= 200) settings.warmupKg = settings.unit === 'lb' ? value * LB : value;
+    else delete settings.warmupKg;
+    save(); fill();
+  });
+  document.addEventListener('click', e => { if (e.target.closest('[data-view="plan"]')) fill(); });
+  fill();
+}

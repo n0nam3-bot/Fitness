@@ -1,5 +1,6 @@
 // Inside a workout: warm-up and cool-down, and stopping an exercise that hurts.
 import { prepFor } from './beyond.js';
+import { practiceHtml } from './adapt.js';
 import { mountGuide, diagram, patternFor, PATTERNS, GUIDES } from './guides.js';
 import { exerciseStatus } from './directory.js';
 import { getExerciseSubstitutions, getExerciseLibrary } from './engine.js';
@@ -39,7 +40,7 @@ function prepCard(part, session, open) {
   if (open) {
     const list = `<div class="step-list">${steps.map((s, i) => button(pain[s.name] ? '✕' : sore(session, s) ? '–' : i < at ? '✓' : String(i + 1), `data-goto="${part}" data-n="${i}" aria-label="${s.name}" aria-current="${i === at}"`, i === at ? 'primary' : 'secondary')).join('')}</div>`;
     const ask = ctx.asking === part && step ? `<p>Where does it hurt?</p><div class="beyond-list">${Object.entries(AREAS).map(([k, v]) => button(v, `data-prep-area="${k}" data-part="${part}"`)).join('')}</div>` : '';
-    body = list + (step ? `<p class="muted">Step ${at + 1} of ${steps.length}</p><h4>${step.name}</h4><p>${step.how}</p>${pain[step.name] ? `<p>You marked ${AREAS[pain[step.name]].toLowerCase()} pain here. Skip it.</p>` : ''}<div class="prep-guide" data-step-at="${at}"></div>${ask}
+    body = list + (step ? `<p class="muted">Step ${at + 1} of ${steps.length}</p><h4>${step.name}</h4>${step.move === 'practice' ? practiceHtml(session, ctx.state) : `<p>${step.how}</p>`}${pain[step.name] ? `<p>You marked ${AREAS[pain[step.name]].toLowerCase()} pain here. Skip it.</p>` : ''}<div class="prep-guide" data-step-at="${at}"></div>${ask}
       <div class="step-actions">${button(`Start ${clock(step.seconds)} timer`, `data-timer="${step.seconds}"`)}${button('Next step', `data-step="${part}"`, 'primary')}${at ? button('Back', `data-goto="${part}" data-n="${at - 1}"`) : ''}${button('This hurts', `data-prep-hurt="${part}"`)}${button('Skip all', `data-skip="${part}"`)}</div>` : '<p>Done. Tap a step to repeat it.</p>');
   }
   return `<article class="panel prep-card" data-part="${part}"><h3 data-open="${part}">${TITLES[part]}${step ? '' : ' ✓'}</h3>${body}</article>`;

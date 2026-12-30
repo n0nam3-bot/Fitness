@@ -183,6 +183,9 @@
 - [x] **v0.22.1: Check-in adapts the workout**
   - [x] Rest, recovery and reduced levels, sore muscle changes, pain field and a flag showing what changed.
 
+- [x] **v0.22.2: Practice set guidance**
+  - [x] Weight and reps for warm-up practice sets, editable on Plan, lowered and flagged by check-in.
+
 ## Planned Enhancements
 
 - [ ] Later: users bring their own 3D model for demonstrations.

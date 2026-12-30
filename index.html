@@ -141,6 +141,7 @@
         <div class="progression-controls-grid">
           <label class="field"><span>Progression style</span><select id="progressionStyleSelect"><option value="balanced">Balanced · double progression</option><option value="hypertrophy">Hypertrophy · reps, then volume / load</option><option value="conservative">Conservative · smaller load increases</option></select></label>
           <label class="field"><span>Effort cap for load increases</span><select id="effortCapSelect"><option value="7">RPE 7 · more reps in reserve</option><option value="8">RPE 8 · standard cap</option></select></label>
+          <label class="field"><span>Warm-up weight (per side, per dumbbell or machine)</span><div class="input-wrap"><input id="warmupWeight" type="number" min="0" max="200" step="0.25" inputmode="decimal"><small id="warmupUnit">lb</small></div></label>
           <div class="progression-deload-control"><div><strong>Next-plan deload</strong><small id="deloadStatus">No lighter week scheduled.</small></div><button class="button button-secondary" type="button" id="deloadNextButton">Schedule lighter week</button></div>
         </div>
         <div id="progressionGuidance" class="progression-guidance">Load increases require two successful logged sessions. Pain and repeated high effort stop automatic progression.</div>
@@ -205,7 +206,7 @@
       <div class="safety-notice backup-notice"><span>ⓘ</span><p><strong>Local-first storage:</strong> Nothing is synced to an account or cloud. Your browser is the only storage location. Export a backup before clearing browser data or switching devices.</p></div><div class="backup-status" id="backupStatus" aria-live="polite"></div>
     </section>
 
-    <footer class="app-footer"><span>Unbenched <b>v0.22.1</b></span><span>Your data stays on this device.</span></footer>
+    <footer class="app-footer"><span>Unbenched <b>v0.22.2</b></span><span>Your data stays on this device.</span></footer>
   </main>
 </div>
 <div class="sr-only" id="srStatus" role="status"></div>

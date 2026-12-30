@@ -6,7 +6,7 @@ import { loadState, saveState, clearState, getPhotos, savePhoto, deletePhoto, cl
 import { applyTheme, bindThemeControls } from './theme.js';
 import './guides.js';
 
-import { assessCheckin, adaptDay, flagHtml } from './adapt.js';
+import { assessCheckin, adaptDay, flagHtml, bindWarmupSetting } from './adapt.js';
 import { initReports, initBackupReminder } from './reports.js';
 import './directory.js';
 import './programs.js';
@@ -606,6 +606,7 @@ function bindEvents(){
 
 function initialize(){
   
+  bindWarmupSetting({state:()=>state,save:persist});
   initBackupReminder({state:()=>state,save:persist});
   initReports({state:()=>state,save:persist,toast,library:()=>getExerciseLibrary({equipmentInventory:['barbell','dumbbells','machines','cables','bench','rack','bands','bodyweight']})});
   applyTheme(state.settings.colors);bindThemeControls(part=>{state.settings.colors={...state.settings.colors,...part};persist();});
