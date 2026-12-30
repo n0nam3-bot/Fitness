@@ -6,6 +6,7 @@ import { loadState, saveState, clearState, getPhotos, savePhoto, deletePhoto, cl
 import { applyTheme, bindThemeControls } from './theme.js';
 import './guides.js';
 
+import { assessCheckin, adaptDay, flagHtml } from './adapt.js';
 import { initReports, initBackupReminder } from './reports.js';
 import './directory.js';
 import './programs.js';
@@ -176,7 +177,7 @@ function renderOverview() {
   $('#overviewStreak').innerHTML=`${weekStreak(state.sessions.history)} <small>weeks</small>`;
   $('#startGuide').hidden=state.sessions.history.length>0;$('#startGuide').dataset.step=state.routines?.sessions?.length?3:1;
   const next=state.routines?.sessions?.[0];$('#nextWorkoutName').textContent=state.sessions.active?`${state.sessions.active.routineName} in progress`:next?.name||'Build your first plan';$('#nextWorkoutMeta').textContent=state.sessions.active?'Your active session is saved on this device.':next?`${next.exercises.length} exercises · ${profileSummary(p)}`:'Set your goal and equipment to create a tailored routine.';
-  $('#startWorkoutBtn').textContent=state.sessions.active?'Resume workout':next?'Start workout':'Set up my plan';document.body.classList.toggle('training',Boolean(state.sessions.active));$('#activeWorkoutDot').hidden=!state.sessions.active;
+  $('#startWorkoutBtn').textContent=state.sessions.active?'Resume workout':next?'Start workout':'Set up my plan';renderCheckinFlag();document.body.classList.toggle('training',Boolean(state.sessions.active));$('#activeWorkoutDot').hidden=!state.sessions.active;
   renderWeekly();drawWeightChart();
 }
 function renderWeekly() {
@@ -397,6 +398,7 @@ function hydrateReadinessForm(){
   const form=$('#readinessForm');if(!form)return;
   if(today){form.elements.sleepHours.value=today.sleepHours;form.elements.energy.value=today.energy;form.elements.stress.value=today.stress;}
   else {form.elements.sleepHours.value='7.5';form.elements.energy.value='3';form.elements.stress.value='3';}
+  form.elements.pain.value=String(today?.pain??0);
   RECOVERY_MUSCLES.forEach(muscle=>{
     const input=form.querySelector(`[data-soreness="${muscle.id}"]`);const output=form.querySelector(`[data-soreness-value="${muscle.id}"]`);
     const value=today?.soreness?.[muscle.id] ?? 0;input.value=String(value);output.value=String(value);
@@ -439,15 +441,25 @@ function renderTodayCards(){
     const input=form.elements.namedItem(name);if(input)input.value=value?(typeof value==='number'?Math.round(value*10)/10:value):'';
   }
 }
+function renderCheckinFlag(){
+  const box=$('#checkinNotice'),active=state.sessions.active,check=todaysCheckin(),next=state.routines?.sessions?.[0];
+  let flag=active?.checkin;
+  if(!active&&check&&next){
+    const status=assessCheckin(check),{changes}=adaptDay(next,status,id=>getExerciseSubstitutions(id,state.profile));
+    if(status.level==='rest'||changes.length)flag={level:status.level,reasons:status.reasons,changes};
+  }
+  box.innerHTML=flag?flagHtml(flag):'';
+  $('#startWorkoutBtn').hidden=!active&&flag?.level==='rest';
+}
 function saveReadinessCheckin(){
   const form=$('#readinessForm');const data=new FormData(form);const soreness=Object.fromEntries(RECOVERY_MUSCLES.map(muscle=>[muscle.id,Number(data.get(`soreness-${muscle.id}`)||0)]));
   const sleepHours=Number(data.get('sleepHours')),energy=Number(data.get('energy')),stress=Number(data.get('stress'));
   if(!Number.isFinite(sleepHours)||sleepHours<0||sleepHours>12){toast('Enter sleep between 0 and 12 hours.',true);return;}
-  const now=new Date();const record={dayKey:todayKey(),date:now.toISOString(),sleepHours,energy,stress,soreness};
+  const now=new Date();const record={dayKey:todayKey(),date:now.toISOString(),sleepHours,energy,stress,soreness,pain:Number(data.get('pain')||0)};
   const index=state.progress.readinessChecks.findIndex(item=>item.dayKey===record.dayKey);
   if(index>=0)state.progress.readinessChecks[index]=record;else state.progress.readinessChecks.push(record);
   state.progress.readinessChecks=state.progress.readinessChecks.slice(-180);
-  persist();renderRecovery();renderTodayCards();$('#todayCheckin').open=false;toast('Check-in saved.');
+  persist();renderRecovery();renderOverview();$('#todayCheckin').open=false;toast('Check-in saved.');
 }
 function renderRecords(){
   const records=allRecords(state.sessions.history),weeks=weekStreak(state.sessions.history);
@@ -500,19 +512,18 @@ function showSummary(name,{minutes,sets,volume,records}){
   dialog.innerHTML=`<h2>Workout saved</h2><p>${escapeHtml(name)} · ${minutes} min</p><p><strong>${sets}</strong> working sets · <strong>${fmt(weightToDisplay(volume))} ${weightUnit()}</strong> lifted</p>${records.length?`<h3><span class="pr-flame" aria-hidden="true">🔥</span> Personal bests</h3><ul>${records.map(r=>`<li>${escapeHtml(r.name)}: ${fmt(weightToDisplay(r.weight))} ${weightUnit()} × ${r.reps}</li>`).join('')}</ul>`:''}<form method="dialog"><button class="button button-primary">Done</button></form>`;
   dialog.addEventListener('close',()=>dialog.remove());dialog.showModal();
 }
-function startWorkout(day,scheduledFor=null) {if(state.sessions.active){navigate('workout');return;}if(!day){toast('Generate a training plan first.',true);navigate('plan');return;}if(!Array.isArray(day.exercises)||!day.exercises.length){toast('This day has no movements available. Update your equipment or injury filters, then regenerate your plan.',true);navigate('plan');return;}const availableIds=new Set(getExerciseLibrary(state.profile).map(item=>item.id));if(day.exercises.some(ex=>!availableIds.has(ex.id))){toast('This session contains movements that do not match your current profile. Replace them or regenerate your plan first.',true);navigate('plan');return;}if(!todaysCheckin()){navigate('overview');const card=$('#todayCheckin');card.open=true;card.scrollIntoView({block:'start'});toast('Do today’s check-in first, then start your workout.');return;}const lighter=Boolean(state.routines?.block&&blockWeek(state.routines.block).lighter);const everything=getExerciseLibrary({equipmentInventory:['barbell','dumbbells','machines','cables','bench','rack','bands','bodyweight']});
+function startWorkout(day,scheduledFor=null) {if(state.sessions.active){navigate('workout');return;}if(!day){toast('Generate a training plan first.',true);navigate('plan');return;}if(!Array.isArray(day.exercises)||!day.exercises.length){toast('This day has no movements available. Update your equipment or injury filters, then regenerate your plan.',true);navigate('plan');return;}const availableIds=new Set(getExerciseLibrary(state.profile).map(item=>item.id));if(day.exercises.some(ex=>!availableIds.has(ex.id))){toast('This session contains movements that do not match your current profile. Replace them or regenerate your plan first.',true);navigate('plan');return;}if(!todaysCheckin()){navigate('overview');const card=$('#todayCheckin');card.open=true;card.scrollIntoView({block:'start'});toast('Do today’s check-in first, then start your workout.');return;}const status=assessCheckin(todaysCheckin());if(status.level==='rest'){navigate('overview');toast('Rest day. Your check-in says to skip lifting today.',true);return;}const lighter=Boolean(state.routines?.block&&blockWeek(state.routines.block).lighter);const everything=getExerciseLibrary({equipmentInventory:['barbell','dumbbells','machines','cables','bench','rack','bands','bodyweight']});
   const safe=safeDay(day,state.profile.issues||[],state.sessions.history,everything,id=>getExerciseSubstitutions(id,state.profile));
   if(!safe.day.exercises.length){toast('Nothing in this workout passes your injury filters. Rest today or pick another day.',true);return;}
   day=safe.day;
-  if(calculateReadiness(todaysCheckin()).score<60){
-    day={...day,exercises:day.exercises.map(ex=>({...ex,sets:Math.max(Math.min(ex.sets,2),ex.sets-1),targetWeightKg:ex.targetWeightKg?Math.round(ex.targetWeightKg*1.8)/2:ex.targetWeightKg}))};
-    toast('Low day check-in: one fewer set and about 10% less weight today.');
-  }
+  const adjusted=adaptDay(day,status,id=>getExerciseSubstitutions(id,state.profile));
+  if(!adjusted.day.exercises.length){toast('Everything planned works a very sore muscle. Rest today or pick another day.',true);return;}
+  day=adjusted.day;
   if(safe.swapped.length)toast(`Swapped for safety: ${safe.swapped.join(', ')}`);
   if(safe.removed.length)toast(`Left out for safety: ${safe.removed.join(', ')}`,true);
-  const back=state.settings.returnPlan;state.sessions.active=applyReturn(makeActiveWorkout(lighter&&!back?lighten(day,state.sessions.history):day),back,state.sessions.history);if(lighter&&!back)state.sessions.active.lighter=true;if(scheduledFor)state.sessions.active.scheduledFor=scheduledFor;persist();navigate('workout');toast(`${day.name} started. Your session is saved locally.`);renderOverview();}
+  const back=state.settings.returnPlan;state.sessions.active=applyReturn(makeActiveWorkout(lighter&&!back?lighten(day,state.sessions.history):day),back,state.sessions.history);if(lighter&&!back)state.sessions.active.lighter=true;if(adjusted.changes.length)state.sessions.active.checkin={level:status.level,reasons:status.reasons,changes:adjusted.changes};if(scheduledFor)state.sessions.active.scheduledFor=scheduledFor;persist();navigate('workout');toast(`${day.name} started. Your session is saved locally.`);renderOverview();}
 function showReturn(){$('#returnPanel').innerHTML=returnPanel(state.settings.returnPlan,state.sessions.history,state.profile.issues);}
-function showPain(){const s=state.sessions.active,box=$('#workoutContent');if(s)decorate(box,s);if(!s||box.querySelector('[data-pain-key]'))return;box.insertAdjacentHTML('afterbegin',painRow(s,'painBefore','Pain before'));const end=box.querySelector('[id*="inish"],[data-action*="inish"],[class*="inish"]');const row=painRow(s,'painAfter','Pain after');if(end)end.insertAdjacentHTML('beforebegin',row);else box.insertAdjacentHTML('beforeend',row);}
+function showPain(){const s=state.sessions.active,box=$('#workoutContent');if(s?.checkin&&!box.querySelector('.checkin-flag'))box.insertAdjacentHTML('afterbegin',flagHtml(s.checkin));if(s)decorate(box,s);if(!s||box.querySelector('[data-pain-key]'))return;box.insertAdjacentHTML('afterbegin',painRow(s,'painBefore','Pain before'));const end=box.querySelector('[id*="inish"],[data-action*="inish"],[class*="inish"]');const row=painRow(s,'painAfter','Pain after');if(end)end.insertAdjacentHTML('beforebegin',row);else box.insertAdjacentHTML('beforeend',row);}
 document.addEventListener('change',e=>{const key=e.target.dataset?.painKey,s=state.sessions.active;if(!key||!s)return;if(e.target.value==='')delete s[key];else s[key]=Number(e.target.value);persist();if(s[key]>=7)toast('7 or more: stop for today. Swelling or numbness: get it checked.',true);});
 document.addEventListener('click',e=>{const act=e.target.closest?.('[data-return]')?.dataset.return;if(!act)return;const plan=state.settings.returnPlan,now=new Date().toISOString();
 if(act==='start')state.settings.returnPlan={stage:0,startedAt:now,stageAt:now};

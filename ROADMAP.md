@@ -180,6 +180,9 @@
   - [x] Check-in above Up next, required before a new workout, lighter session on a low day.
   - [x] Done today badges; weight log moved below the library buttons; calorie estimate open.
 
+- [x] **v0.22.1: Check-in adapts the workout**
+  - [x] Rest, recovery and reduced levels, sore muscle changes, pain field and a flag showing what changed.
+
 ## Planned Enhancements
 
 - [ ] Later: users bring their own 3D model for demonstrations.

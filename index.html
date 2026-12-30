@@ -51,6 +51,8 @@
       <section class="start-guide" id="startGuide" aria-labelledby="startHeading"><h2 id="startHeading">New here? Three steps</h2><ol><li><button type="button" data-view="profile"><strong>Tell us about you</strong><small>Goal, gear and any injuries</small></button></li><li><button type="button" data-view="plan"><strong>Get your plan</strong><small>Built for your training days</small></button></li><li><button type="button" data-view="workout"><strong>Log your sets</strong><small>See what to lift next time</small></button></li></ol></section>
       <details class="panel today-log" id="todayCheckin" open><summary>Daily check-in <span class="done-badge" hidden>✓ Done today</span></summary><form id="readinessForm" class="readiness-form">
               <div class="field-grid three-col">
+                 <label class="field"><span>Pain right now (0 none, 10 worst)</span><select name="pain"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></label>
+                 
                 <label class="field"><span>Sleep last night</span><div class="input-wrap"><input type="number" name="sleepHours" min="0" max="12" step="0.5" value="7.5" required><small>hours</small></div></label>
                 <label class="field"><span>Energy</span><select name="energy" required><option value="1">1 · Very low</option><option value="2">2 · Low</option><option value="3" selected>3 · Fair</option><option value="4">4 · Good</option><option value="5">5 · High</option></select></label>
                 <label class="field"><span>Stress</span><select name="stress" required><option value="1">1 · Very low</option><option value="2">2 · Low</option><option value="3" selected>3 · Moderate</option><option value="4">4 · High</option><option value="5">5 · Very high</option></select></label>
@@ -60,7 +62,7 @@
               <button class="button button-primary" type="submit">Save today's check-in</button>
             </form></details>
       <div class="overview-grid">
-        <article class="panel next-session-panel"><div class="panel-kicker">Up next</div><div class="next-session-title" id="nextWorkoutName">Build your first plan</div><p class="muted" id="nextWorkoutMeta">Set your goal and equipment to create a tailored routine.</p><div class="next-session-bottom"><div class="session-visual"><span>01</span><i>✳</i><span>TRAINING SESSION</span></div><button class="button button-primary" id="startWorkoutBtn">Start workout</button></div></article>
+        <article class="panel next-session-panel"><div class="panel-kicker">Up next</div><div class="next-session-title" id="nextWorkoutName">Build your first plan</div><p class="muted" id="nextWorkoutMeta">Set your goal and equipment to create a tailored routine.</p><div id="checkinNotice"></div><div class="next-session-bottom"><div class="session-visual"><span>01</span><i>✳</i><span>TRAINING SESSION</span></div><button class="button button-primary" id="startWorkoutBtn">Start workout</button></div></article>
         <article class="panel chart-panel"><div class="panel-header"><div><h2>Weight trend</h2></div><span class="chart-period">LAST 30 DAYS</span></div><canvas id="weightChart" height="190" aria-label="Body weight trend chart"></canvas><div class="chart-legend"><span><i class="legend-dot"></i>Body weight</span><span id="weightChartSummary">Log a weigh-in to see your trend</span></div></article>
       </div>
       
@@ -203,7 +205,7 @@
       <div class="safety-notice backup-notice"><span>ⓘ</span><p><strong>Local-first storage:</strong> Nothing is synced to an account or cloud. Your browser is the only storage location. Export a backup before clearing browser data or switching devices.</p></div><div class="backup-status" id="backupStatus" aria-live="polite"></div>
     </section>
 
-    <footer class="app-footer"><span>Unbenched <b>v0.22.0</b></span><span>Your data stays on this device.</span></footer>
+    <footer class="app-footer"><span>Unbenched <b>v0.22.1</b></span><span>Your data stays on this device.</span></footer>
   </main>
 </div>
 <div class="sr-only" id="srStatus" role="status"></div>

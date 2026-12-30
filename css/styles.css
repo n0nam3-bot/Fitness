@@ -245,3 +245,5 @@ button.mobile-brand{background:none;border:0;color:inherit;font:inherit;min-heig
 #returnPanel:empty{display:none}
 .plate-help{margin:8px 0}.plate-help summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
 .today-log{margin-bottom:14px}.today-log>summary{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:8px;text-decoration:none;font-weight:800}.done-badge{background:var(--crimson);color:var(--on-accent);border-radius:8px;padding:4px 10px;font-size:12px}.done-badge[hidden]{display:none}.today-log{scroll-margin-top:12px}
+.checkin-flag{background:var(--panel);color:var(--text);border:2px solid var(--accent);border-radius:12px;padding:12px;margin:0 0 12px}.checkin-flag p{margin:4px 0;color:var(--text)!important}.checkin-flag summary{min-height:44px;display:flex;align-items:center}.checkin-flag ul{margin:0;padding-left:20px}
+#startWorkoutBtn[hidden]{display:none}#workoutContent [data-pain-key]{margin-bottom:12px}

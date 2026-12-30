@@ -31,6 +31,7 @@ Fitness/
 │   ├── exercises/ (index.js, retired.js, one file per exercise by body area)
 │   ├── engine.js
 │   ├── guides.js
+│   ├── adapt.js
 │   ├── guides/ (index.js and one file per movement)
 │   ├── reports.js
 │   ├── beyond.js
@@ -289,3 +290,4 @@ Fitness/
 | `js/guides/hamstretch.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/hamstretch.js |
 | `js/guides/calfstretch.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/calfstretch.js |
 | `js/guides/breathe.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/breathe.js |
+| `js/adapt.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/adapt.js |
