@@ -95,6 +95,8 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
     const [x, y] = s.shoulder;
     s.elbow = [x - 5, y + 11, s.elbow[2]]; s.hand = [x + 2, y + 1, s.hand[2]];
   }
+  if (id === 'band-pressdown') { far.elbow = [far.shoulder[0] + 13, far.shoulder[1] + 12, 4]; far.hand = [near.shoulder[0] + 7, near.shoulder[1] + 2, 16]; } // holds the band at the opposite shoulder
+  if (key === 'sideplank') near.hand = [near.elbow[0], near.elbow[1], near.elbow[2] + 17]; // forearm flat on the floor, pointing forward
   if (oneArm) { far.elbow = [71, 60, -11]; far.hand = [74, 73, -11]; far.knee = [46, 73, -8]; far.foot = [26, 73, -8]; }
   const line = (a, b, color, width, bias = 0) => {
     const p = project(a, view), q = project(b, view);
@@ -122,7 +124,7 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
   if (key === 'thrust') { const y = from[1][1] + 9; for (const z of [-12, 12]) pad([8, y, z], [27, y, z], 9); pad([17, y, -12], [17, y, 12], 9); post(17, y); }
   if (key === 'hpull' && /chest/i.test(ex.name)) { pad([sx + 9, sy + 5, 0], [hx + 10, hy - 6, 0]); post(hx + 10, hy - 6); }
   if (oneArm) { pad([28, 79, -10], [84, 79, -10], 7); post(34, 79, -10); post(78, 79, -10); }
-  if (key === 'vpull') { const [x, y] = near.knee; pad([x - 4, y - 9, -14], [x - 4, y - 9, 14]); post(78, -10); line([78, -10, 0], [56, -10, 0], 'line', 3, -40); }
+  if (key === 'vpull' && id !== 'band-pulldown') { const [x, y] = near.knee; pad([x - 4, y - 9, -14], [x - 4, y - 9, 14]); post(78, -10); line([78, -10, 0], [56, -10, 0], 'line', 3, -40); }
   if (key === 'legpress') {
     const [x, y] = near.foot, a = Math.atan2(y - hy, x - hx), cx = x + 5 * Math.cos(a), cy = y + 5 * Math.sin(a);
     const end = d => [cx - d * Math.sin(a), cy + d * Math.cos(a)];
@@ -176,7 +178,8 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
   else if (has('cables') || has('bands')) {
     const band = has('bands'), color = 'text', width = band ? 2.4 : 1.2;
     const fixed = { curl: [80, 93], vpush: [22, 93], pushdown: [70, 0], ext: [14, 88], vpull: [56, -10], hpull: [96, 48], facepull: [96, 22], hpush: [8, 86], incline: [8, 90], front: [18, 93], hinge: [8, 90], pullthrough: [10, 80], kneelpull: [56, -10], floorpress: [8, 86], chestpress: [10, 40] }[key];
-    sides.forEach((s, i) => {
+    if (id === 'band-pulldown' || id === 'band-pressdown') line(near.hand, far.hand, color, width);
+    else sides.forEach((s, i) => {
       if (i && !['raise', 'pallof'].includes(key)) return;
       let a = fixed && [...fixed, 0];
       if (key === 'raise') a = band ? s.foot : [50 - (i ? -24 : 24), 93, 0];

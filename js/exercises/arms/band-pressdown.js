@@ -18,6 +18,6 @@ export default {
   extra: true,
   demo: {
     movement: 'pushdown',
-    setup: 'Anchor the band high.'
+    setup: 'No anchor needed. Hold one end against the opposite shoulder and press the other end down. Switch arms.'
   }
 };

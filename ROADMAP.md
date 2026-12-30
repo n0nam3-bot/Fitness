@@ -164,6 +164,9 @@
 - [x] **v0.20.4: Guide fixes**
   - [x] Correct variation equipment, redrawn poses, one file per movement.
 
+- [x] **v0.20.5: Warm-up and pain stop**
+  - [x] Day-matched warm-up and cool-down, pain swaps, no-anchor band moves.
+
 ## Planned Enhancements
 
 - [ ] Later: users bring their own 3D model for demonstrations.

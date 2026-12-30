@@ -1,6 +1,6 @@
 # Fitness — FILE INDEX
 
-Complete repository tree and exact raw GitHub URLs for the `main` branch, current as of v0.20.4. Update this file in every project ZIP.
+Complete repository tree and exact raw GitHub URLs for the `main` branch, current as of v0.20.5. Update this file in every project ZIP.
 
 ```text
 Fitness/
@@ -39,6 +39,7 @@ Fitness/
 │   ├── pwa.js
 │   ├── records.js
 │   ├── return.js
+│   ├── session.js
 │   ├── recovery.js
 │   ├── safety.js
 │   ├── schedule.js
@@ -273,3 +274,4 @@ Fitness/
 | `js/guides/kneelpull.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/kneelpull.js |
 | `js/guides/reverselunge.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/reverselunge.js |
 | `js/guides/onearmrow.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/onearmrow.js |
+| `js/session.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/session.js |

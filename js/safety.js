@@ -15,8 +15,8 @@ export const riskTags = name => Object.keys(RULES).filter(tag => RULES[tag].test
 // Swaps out anything flagged or painful last time, and eases the loading when any restriction is set.
 export function safeDay(day, issues, history, library, substitutes) {
   const recent = [...history].sort((a, b) => String(b.startedAt).localeCompare(String(a.startedAt)));
-  const last = id => recent.flatMap(s => s.exercises.filter(e => e.id === id && e.logs?.length))[0]?.logs || [];
-  const painful = id => last(id).some(log => log.pain);
+  const last = id => recent.flatMap(s => s.exercises.filter(e => e.id === id && (e.logs?.length || e.stopped)))[0];
+  const painful = id => { const e = last(id); return !!e && (e.stopped || e.logs.some(log => log.pain)); };
   const flagged = ex => (library.find(e => e.id === ex.id) || ex).avoid?.some(tag => issues.includes(tag));
   const exercises = [], swapped = [], removed = [];
   for (const ex of day.exercises) {
@@ -31,7 +31,7 @@ export function safeDay(day, issues, history, library, substitutes) {
     if (issues.length) {
       pick.sets = Math.min(pick.sets, 3);
       if (pick.repsMin < 8) {
-        pick.targetWeightKg = Math.round((pick.targetWeightKg || last(pick.id)[0]?.weight || 0) * 1.6) / 2;
+        pick.targetWeightKg = Math.round((pick.targetWeightKg || last(pick.id)?.logs?.[0]?.weight || 0) * 1.6) / 2;
         pick.repsMin = 8; pick.repsMax = Math.max(12, pick.repsMax);
       }
       pick.progressionNote = 'Injury filter on: keep pain at 3 out of 10 or less and leave 3 reps in reserve.';

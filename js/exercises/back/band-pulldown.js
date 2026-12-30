@@ -17,6 +17,6 @@ export default {
   extra: true,
   demo: {
     movement: 'vpull',
-    setup: 'Anchor the band high and sit or kneel below it.'
+    setup: 'No anchor needed. Hold the band taut overhead, then pull your hands apart as your elbows come down to your ribs.'
   }
 };

@@ -18,7 +18,7 @@ export default {
     "Lower with control. Breathe in."
   ],
   "view": [
-    15,
-    12
+    30,
+    16
   ]
 };
