@@ -61,6 +61,18 @@ const swaps = (ex, index) => {
   const skip = button('Skip this exercise', `data-hurt-skip data-i="${index}"`);
   return `<p>Stopped: ${AREAS[ex.painArea].toLowerCase()} pain. ${options.length ? 'These may be easier on it. Try one very light, or skip.' : 'No safer swap found. Skip it.'} Sharp pain, swelling or numbness: stop the workout and get it checked.</p><div class="beyond-list">${options.map(o => `<div><h4>${o.name}</h4><p>${stars(o)}</p>${figure('', o.id)}${button('Use this', `data-hurt-swap="${o.id}" data-i="${index}"`, 'primary')}</div>`).join('')}${skip}</div>`;
 };
+// Bar loading for the weight in the next set, using a standard bar and plates.
+function plates(card) {
+  const out = card.querySelector('.plate-help p'), unit = card.querySelector('.set-head span:nth-child(2)')?.textContent.trim();
+  if (!out) return;
+  const lb = unit === 'lb', bar = lb ? 45 : 20, weight = Number(card.querySelector('[data-field="weight"]')?.value);
+  if (!(weight >= bar)) { out.textContent = `Enter at least the ${bar} ${unit} bar weight in the next set.`; return; }
+  let left = (weight - bar) / 2;
+  const side = [];
+  for (const p of lb ? [45, 35, 25, 10, 5, 2.5] : [25, 20, 15, 10, 5, 2.5, 1.25]) while (left >= p - 1e-9) { side.push(p); left -= p; }
+  const step = lb ? 5 : 2.5, ramp = [[.4, 8], [.6, 5], [.8, 3]].map(([f, reps]) => `${Math.max(bar, Math.round(weight * f / step) * step)} × ${reps}`);
+  out.textContent = `Each side: ${side.join(' + ') || 'empty bar'}${left > .01 ? ` (${(left * 2).toFixed(1)} ${unit} short)` : ''}. Warm-up: ${ramp.join(', ')} ${unit}.`;
+}
 export function decorate(box, session) {
   if (box.querySelector('.prep-card')) return;
   const cards = [...box.querySelectorAll('article.workout-exercise')];
@@ -85,6 +97,10 @@ export function decorate(box, session) {
       if (marked) card.querySelector('.set-list').insertAdjacentHTML('beforebegin', `<p>You marked ${AREAS[marked].toLowerCase()} pain in the warm-up. This exercise may load it. Go very light, or tap This hurts to swap or skip.</p>`);
       card.insertAdjacentHTML('beforeend', button('This hurts', `data-hurt="${i}"`));
       const lib = find(ex.id);
+      if (lib?.gear.includes('barbell') && !/smith/i.test(lib.name)) {
+        card.querySelector('.set-list').insertAdjacentHTML('beforebegin', '<details class="plate-help"><summary>Plates and warm-up sets</summary><p></p></details>');
+        plates(card);
+      }
       if (lib && !lib.custom) {
         const host = document.createElement('div');
         card.querySelector('.set-list').before(host);
@@ -108,6 +124,7 @@ export function stopExercise(ex) {
 }
 export function initSession(context) {
   ctx = context;
+  document.addEventListener('input', e => { if (e.target.matches('[data-field="weight"]')) plates(e.target.closest('article')); });
   setInterval(() => { if (!matchMedia('(prefers-reduced-motion: reduce)').matches && document.querySelector('[data-move]')) animate(); }, 90);
   document.addEventListener('click', event => { if (event.target.closest('[data-action="log-set"]')) ctx.open = undefined; }, true);
   document.addEventListener('click', event => {

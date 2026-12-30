@@ -31,11 +31,16 @@ export function painRow(session, key, label) {
   return `<div class="panel"><label class="field"><span>${label} (0 none, 10 worst)</span><select data-pain-key="${key}"><option value="">Not scored</option>${options}</select></label></div>`;
 }
 
-export function returnPanel(plan, history) {
+export function returnPanel(plan, history, issues = []) {
+  // Offered only when it is likely to help: an injury filter, recent pain or a two-week break.
+  const latest = history.at(-1);
+  const relevant = plan || issues.length || (latest && (Date.now() - Date.parse(latest.startedAt) > 14 * 864e5 || latest.painBefore > 3 || latest.painAfter > 3));
+  if (!relevant) return '';
+  const good = plan ? history.filter(s => s.returnStage === plan.stage + 1 && s.startedAt >= plan.stageAt).slice(-2).filter(s => [s.painBefore, s.painAfter].every(v => Number.isInteger(v) && v <= 3)).length : 0;
   const scores = history.filter(s => Number.isInteger(s.painBefore) || Number.isInteger(s.painAfter)).slice(-3)
     .map(s => `${new Date(s.startedAt).toLocaleDateString()}: ${score(s.painBefore)} before, ${score(s.painAfter)} after`).join('<br>');
   const body = plan
-    ? `<p>Stage ${plan.stage + 1} of 3: up to ${STAGES[plan.stage][0]} sets at ${STAGES[plan.stage][1] * 100}% of your usual weight.</p><p class="muted">Move up after two workouts scored 3 or lower. A 7 or higher steps you back.</p>
+    ? `<p>Stage ${plan.stage + 1} of 3: up to ${STAGES[plan.stage][0]} sets at ${STAGES[plan.stage][1] * 100}% of your usual weight.</p><p class="muted">Move up after two workouts scored 3 or lower. A 7 or higher steps you back. Done: ${good} of 2.</p>
        <button type="button" class="button button-primary" data-return="up" ${canMoveUp(plan, history) ? '' : 'disabled'}>${plan.stage === 2 ? 'Finish return plan' : 'Move up a stage'}</button>
        <button type="button" class="button button-secondary" data-return="end">End plan</button>`
     : `<p class="muted">Coming back from a break or a sore spot? Start light and build up in three stages.</p><button type="button" class="button button-secondary" data-return="start">Start return plan</button>`;

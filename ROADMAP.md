@@ -173,6 +173,9 @@
 - [x] **v0.21.0: Warm-up like exercises**
   - [x] Same rotating guides, steps, pain reporting, timer fix.
 
+- [x] **v0.21.1: Today logging**
+  - [x] Forms on Today, header link, install bar at top, coach, food and tools cleanup.
+
 ## Planned Enhancements
 
 - [ ] Later: users bring their own 3D model for demonstrations.

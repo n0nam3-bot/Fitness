@@ -43,7 +43,7 @@ export function coachPanel(state) {
   if (block) {
     const { week, lighter } = blockWeek(block);
     plan = `<p><strong>Week ${week} of 5.</strong> ${lighter ? 'Lighter week: new workouts use one set fewer and less weight.' : 'Build week. Week 5 is lighter.'}</p><button type="button" class="button button-secondary" data-block="end">End training block</button>`;
-  } else if (state.routines?.sessions?.length) plan = '<p>A training block runs four build weeks, then one lighter week, and repeats.</p><button type="button" class="button button-secondary" data-block="start">Start training block</button>';
+  } else if (state.routines?.sessions?.length && state.sessions.history.length >= 4 && !state.settings.returnPlan) plan = '<p>A training block runs four build weeks, then one lighter week, and repeats.</p><button type="button" class="button button-secondary" data-block="start">Start training block</button>';
   const body = state.sessions.history.length ? `<p>${review.sessions} workout${review.sessions === 1 ? '' : 's'} in the last 7 days.</p>${row('Improved', review.improved)}${row('Stalled', review.stalled, 'Lower the weight about 5% and build reps back up, or swap the exercise.')}${row('Pain reported', review.pain, 'Swap it for now, and get it checked if it continues.')}` : '<p>Finish a workout to get your first training review.</p>';
   if (!state.sessions.history.length && !state.routines?.sessions?.length) return '';
   const care = state.profile?.issues?.length ? '<p><strong>Skip if it hurts:</strong> 0 to 3 out of 10 that fades fast is usually OK. 4 to 6, go easier. 7 or more, swelling or numbness: stop and get it checked.</p>' : '';

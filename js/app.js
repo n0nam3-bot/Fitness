@@ -167,6 +167,7 @@ function bodyKnown(){
   return Boolean(state.settings.bodyConfirmed||state.progress.weightLogs.length||['age','heightCm','weightKg','targetWeightKg'].some(key=>Math.abs(Number(p[key])-example[key])>0.5));
 }
 function renderOverview() {
+  hydrateReadinessForm();
   $('#coachPanel').innerHTML=coachPanel(state);
   const p=state.profile;$('#overviewCurrentWeight').textContent=bodyKnown()&&p.weightKg?`${fmt(weightToDisplay(p.weightKg))} ${weightUnit()}`:'Not set';$('#overviewTargetWeight').textContent=bodyKnown()&&p.targetWeightKg?`${fmt(weightToDisplay(p.targetWeightKg))} ${weightUnit()}`:'Not set';
   const since=Date.now()-7*86400000;const recent=state.sessions.history.filter(session=>new Date(session.finishedAt||session.startedAt).getTime()>=since);
@@ -380,7 +381,7 @@ function adjustRest(delta){if(!restInterval)return;restEndsAt+=delta*1000;restSe
 function renderNutritionInputs(){$('#proteinPerKg').value=state.settings.energy?.proteinPerKg??'';$('#calorieAdjust').value=state.settings.energy?.adjustment??'';}
 function renderNutrition() {renderNutritionInputs();
   const values=calculateEnergy(state.profile,state.settings.energy);if(!values){['bmrValue','tdeeValue','calorieTargetValue','proteinTargetValue','proteinRange'].forEach(id=>$('#'+id).textContent='n/a');return;}
-  $('#bmrValue').textContent=fmt(values.bmr);$('#tdeeValue').textContent=fmt(values.tdee);$('#calorieTargetValue').textContent=fmt(values.calories);$('#proteinTargetValue').textContent=fmt(values.protein);$('#proteinRange').textContent=`${values.proteinLow}–${values.proteinHigh} g`;
+  $('#bmrValue').textContent=fmt(values.bmr);$('#tdeeValue').textContent=fmt(values.tdee);$('#calorieTargetValue').textContent=fmt(values.calories);$('#proteinTargetValue').textContent=fmt(values.protein);{const grams=parseInt($('#proteinTargetValue').textContent,10);$('#proteinTargetValue').nextElementSibling.textContent=grams?`grams / day · about ${Math.round(grams/4)} at each of 4 meals`:'grams / day';}$('#proteinRange').textContent=`${values.proteinLow}–${values.proteinHigh} g`;
   const direction=values.adjustment<0?'a modest deficit':values.adjustment>0?'a modest surplus':'near estimated maintenance';$('#nutritionGuidance').textContent=`Your ${GOAL_LABELS[state.profile.goal]?.toLowerCase()||'fitness'} target is estimated at ${fmt(values.calories)} kcal/day (${direction}). Estimates only. Adjust as your weight trend changes.`;if(!bodyKnown())$('#nutritionGuidance').textContent='These are example numbers. Add your own age, height and weight in Profile.';
 }
 function todayKey(){const date=new Date();return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;}
@@ -492,7 +493,7 @@ function startWorkout(day,scheduledFor=null) {if(state.sessions.active){navigate
   if(safe.swapped.length)toast(`Swapped for safety: ${safe.swapped.join(', ')}`);
   if(safe.removed.length)toast(`Left out for safety: ${safe.removed.join(', ')}`,true);
   const back=state.settings.returnPlan;state.sessions.active=applyReturn(makeActiveWorkout(lighter&&!back?lighten(day,state.sessions.history):day),back,state.sessions.history);if(lighter&&!back)state.sessions.active.lighter=true;if(scheduledFor)state.sessions.active.scheduledFor=scheduledFor;persist();navigate('workout');toast(`${day.name} started. Your session is saved locally.`);renderOverview();}
-function showReturn(){$('#returnPanel').innerHTML=returnPanel(state.settings.returnPlan,state.sessions.history);}
+function showReturn(){$('#returnPanel').innerHTML=returnPanel(state.settings.returnPlan,state.sessions.history,state.profile.issues);}
 function showPain(){const s=state.sessions.active,box=$('#workoutContent');if(s)decorate(box,s);if(!s||box.querySelector('[data-pain-key]'))return;box.insertAdjacentHTML('afterbegin',painRow(s,'painBefore','Pain before'));const end=box.querySelector('[id*="inish"],[data-action*="inish"],[class*="inish"]');const row=painRow(s,'painAfter','Pain after');if(end)end.insertAdjacentHTML('beforebegin',row);else box.insertAdjacentHTML('beforeend',row);}
 document.addEventListener('change',e=>{const key=e.target.dataset?.painKey,s=state.sessions.active;if(!key||!s)return;if(e.target.value==='')delete s[key];else s[key]=Number(e.target.value);persist();if(s[key]>=7)toast('7 or more: stop for today. Swelling or numbness: get it checked.',true);});
 document.addEventListener('click',e=>{const act=e.target.closest?.('[data-return]')?.dataset.return;if(!act)return;const plan=state.settings.returnPlan,now=new Date().toISOString();

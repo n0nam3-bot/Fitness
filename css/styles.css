@@ -234,3 +234,13 @@ body:has(#workoutContent article.workout-exercise) .pwa-bar { display: none !imp
 .step-list{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
 .step-list .button{min-width:44px;min-height:44px;padding:0}
 .step-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+/* v0.21.1 */
+.pwa-bar{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}
+button.mobile-brand{background:none;border:0;color:inherit;font:inherit;min-height:44px;cursor:pointer;padding:0}
+.today-log{margin-block:12px}.today-log summary,#pageNutrition summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+.today-log[open] summary{margin-bottom:12px}
+.recovery-top-grid,.progress-layout{grid-template-columns:1fr}
+.highlight-target{order:-2}.nutrition-number-grid>div:last-child{order:-1}
+.tools-grid .tool-card:has(#plateForm){order:-1}
+#returnPanel:empty{display:none}
+.plate-help{margin:8px 0}.plate-help summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
