@@ -223,3 +223,10 @@ summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .setup-issues{border:1px solid var(--line);border-radius:10px;display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .setup .setup-issues label{display:flex;align-items:center;gap:8px;min-height:44px}
 .setup-issues input{width:22px;height:22px}
+
+.workout-exercise.collapsed > :not(.workout-exercise-head):not(.keep), .workout-exercise.collapsed .workout-exercise-head > div > :not(h3):not(p) { display: none; }
+.workout-exercise.collapsed, [data-open] { cursor: pointer; }
+.prep-card, #workoutContent .beyond-list { margin-block: .75rem; }
+.workout-exercise .guide-figure svg, .prep-card .guide-figure svg { max-height: 260px; width: 100%; }
+body:has(#workoutContent article.workout-exercise) .pwa-bar { display: none !important; }
+.workout-exercise .guide-figure ~ .muted { display: none; }

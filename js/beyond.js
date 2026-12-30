@@ -1,5 +1,6 @@
 // Warm-up, mobility and cardio sessions with how-to text. Saved in settings.beyondLog.
-const S = (name, seconds, area, how, avoid = []) => ({ name, seconds, area, how, avoid });
+const S = (name, seconds, area, how, avoid = [], move) => ({ name, seconds, area, how, avoid, move: move || MOVES[name] || 'march' });
+const MOVES = { 'Seated marching': 'seatedmarch', 'Arm circles, both directions': 'raise', 'Shoulder blade squeezes': 'squeeze', 'Wall push-ups': 'wallpush', 'Hip circles': 'hipcircle', 'Bodyweight good mornings': 'hinge', 'Shallow squats': 'shallow', 'Neck turns, slow and small': 'neckturn', 'Doorway chest stretch': 'doorway', 'Cat and cow on hands and knees': 'catcow', 'Kneeling hip flexor stretch, switch halfway': 'hipflexor', 'Seated hamstring stretch, switch halfway': 'hamstretch', 'Calf stretch at a wall, switch halfway': 'calfstretch', 'Slow breathing': 'breathe' };
 export const SESSIONS = {
   'Warm-up': [
     S('March in place', 60, 'all', 'Stand tall. Lift your knees in turn and swing your arms.', ['ankle']),
@@ -34,60 +35,8 @@ export function prepFor(day, profile) {
   let warm = stepsFor('Warm-up', issues).filter(fits);
   if (warm.some(s => s.name === 'March in place')) warm = warm.filter(s => s.name !== 'Seated marching');
   const first = day.exercises?.[0]?.name;
-  if (first) warm.push(S(`Practice sets: ${first}`, profile.goal === 'strength' ? 240 : 120, 'all', profile.goal === 'strength' ? 'Three light sets, adding weight each time. Stop well short of effort.' : 'One or two light, easy sets.'));
+  if (first) warm.push(S(`Practice sets: ${first}`, profile.goal === 'strength' ? 240 : 120, 'all', profile.goal === 'strength' ? 'Three light sets, adding weight each time. Stop well short of effort.' : 'One or two light, easy sets.', [], 'practice'));
   const cool = stepsFor('Mobility', issues).filter(fits);
-  if (profile.goal === 'fatloss') cool.push(...stepsFor('Cardio', issues));
-  return { warm, cool };
+  return { warm, cool, cardio: stepsFor('Cardio', issues) };
 }
 
-const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-export function runSession(name, steps, onSave, closeLabel = 'Close') {
-  const dialog = document.body.appendChild(document.createElement('dialog'));
-  dialog.className = 'guide-dialog';
-  let index = 0, end = 0, left = steps[0].seconds, timer = 0;
-  dialog.innerHTML = `<form method="dialog"><h2>${name}</h2><button class="button button-secondary">${closeLabel}</button></form><p class="muted" data-count></p><p class="guide-cue" data-step aria-live="polite"></p><p data-how></p><p class="beyond-time" data-time></p><div class="beyond-list"><button type="button" class="button button-primary" data-go></button><button type="button" class="button button-secondary" data-next></button></div>`;
-  const q = s => dialog.querySelector(s);
-  const show = () => {
-    q('[data-count]').textContent = `Step ${index + 1} of ${steps.length}`;
-    q('[data-step]').textContent = steps[index].name;
-    q('[data-how]').textContent = steps[index].how;
-    q('[data-time]').textContent = clock(left);
-    q('[data-go]').textContent = timer ? 'Pause' : 'Start';
-    q('[data-next]').textContent = index === steps.length - 1 ? 'Done' : 'Next step';
-  };
-  const stop = () => { clearInterval(timer); timer = 0; };
-  q('[data-go]').onclick = () => {
-    if (timer) stop();
-    else {
-      end = Date.now() + left * 1000;
-      timer = setInterval(() => { left = Math.max(0, Math.ceil((end - Date.now()) / 1000)); if (!left) { stop(); navigator.vibrate?.(200); } show(); }, 250);
-    }
-    show();
-  };
-  q('[data-next]').onclick = () => {
-    stop();
-    if (index < steps.length - 1) { left = steps[++index].seconds; return show(); }
-    dialog.close(); onSave();
-  };
-  dialog.addEventListener('close', () => { stop(); dialog.remove(); });
-  show(); dialog.showModal();
-}
-
-export function initBeyond({ state, save, toast }) {
-  const card = document.querySelector('#beyondPanel');
-  const render = () => {
-    const week = (state().settings.beyondLog || []).filter(e => Date.now() - Date.parse(e.date) < 7 * 864e5).length;
-    card.innerHTML = `<h2>Beyond lifting</h2><p class="muted">${week} saved in the last 7 days</p><div class="beyond-list">${Object.keys(SESSIONS).map(n => `<button type="button" class="button button-secondary" data-beyond="${n}">${n}</button>`).join('')}</div>`;
-  };
-  card.addEventListener('click', event => {
-    const name = event.target.closest('[data-beyond]')?.dataset.beyond;
-    if (!name) return;
-    const steps = stepsFor(name, state().profile.issues);
-    if (!steps.length) return toast('Cardio is off because a heart or circulation restriction is flagged. Check with a doctor first.', true);
-    runSession(name, steps, () => {
-      state().settings.beyondLog = [...(state().settings.beyondLog || []), { name, date: new Date().toISOString() }].slice(-200);
-      save(); render(); toast(`${name} saved.`);
-    });
-  });
-  render();
-}

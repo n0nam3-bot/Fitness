@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.20.5
+- **Version:** v0.20.6
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -86,10 +86,11 @@ The archive root must contain repository-relative paths directly (for example `i
 | v0.20.3 | One file per exercise | Exercise data, setup text and difficulty moved to `js/exercises/`. No behavior or storage changes. |
 | v0.20.4 | Guide fixes | Variation equipment matches the main lift. Movements moved to `js/guides/`; side plank, reverse lunge, one-arm row, anti-rotation press and seated raise redrawn. |
 | v0.20.5 | Warm-up and pain stop | `js/session.js`; optional session exercise `stopped`, `painArea`, `swapped`, `fromPain`. Band pulldown and pressdown need no anchor. No new keys. |
+| v0.20.6 | Workout on one page | Guides inline, one card open at a time, warm-up, cool-down and cardio in the workout, Beyond lifting card removed, effort asked once per exercise. Optional session `prep`, exercise `effort`. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.20.5`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
+The schema marker is `fitness.v1.schema` with value `0.20.6`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
 
 | Key | Shape / purpose |
 |---|---|

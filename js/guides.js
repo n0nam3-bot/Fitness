@@ -24,8 +24,8 @@ function project([x, y, z], [turn, tilt]) {
   const x1 = X * Math.cos(a) + z * Math.sin(a), z1 = z * Math.cos(a) - X * Math.sin(a);
   return [+x1.toFixed(1), +(Y * Math.cos(t) + z1 * Math.sin(t)).toFixed(1), z1 * Math.cos(t) - Y * Math.sin(t)];
 }
-const BACK_LEG = { lunge: ['40,72 30,92', '44,88 24,92'], reverselunge: ['60,72 60,92', '36,88 16,92'] };
-const PRESS = ['floorpress', 'kneelpull', 'sideplank', 'chestpress', 'facepull', 'pushup', 'hpush', 'incline', 'vpush', 'vpull', 'hpull', 'pallof', 'pullup', 'bbrow', 'onearmrow', 'thrust'];
+const BACK_LEG = { march: ['50,72 50,92', '50,72 50,92'], seatedmarch: ['62,64 62,92', '62,64 62,92'], hipflexor: ['36,90 18,90', '38,90 18,90'], calfstretch: ['38,73 28,92', '40,74 28,92'], lunge: ['40,72 30,92', '44,88 24,92'], reverselunge: ['60,72 60,92', '36,88 16,92'] };
+const PRESS = ['march', 'seatedmarch', 'shallow', 'squeeze', 'wallpush', 'hipcircle', 'neckturn', 'doorway', 'catcow', 'hipflexor', 'hamstretch', 'calfstretch', 'breathe', 'floorpress', 'kneelpull', 'sideplank', 'chestpress', 'facepull', 'pushup', 'hpush', 'incline', 'vpush', 'vpull', 'hpull', 'pallof', 'pullup', 'bbrow', 'onearmrow', 'thrust'];
 const polar = (a, b) => [Math.hypot(b[0] - a[0], b[1] - a[1]), Math.atan2(b[1] - a[1], b[0] - a[0])];
 const lerp = (a, b, k) => a + (b - a) * k;
 // Rotates a limb segment from its start angle to its finish angle.
@@ -116,13 +116,14 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
     const a = [from[1][0] - 10, from[1][1] + (key === 'incline' ? -4 : 7), 0], b = [from[4][0] + 3, from[4][1] + 7, 0];
     pad(a, b, 9); post(a[0], a[1]); post(b[0], b[1]);
   }
-  if (seated || id === 'sit-stand' || ['vpull', 'hpull', 'legcurl', 'legext', 'legpress', 'chestpress'].includes(key)) {
+  if (seated || id === 'sit-stand' || ['seatedmarch', 'hamstretch', 'vpull', 'hpull', 'legcurl', 'legext', 'legpress', 'chestpress'].includes(key)) {
     const [x, y] = id === 'sit-stand' ? [34, 72] : [hx, hy + 7];
     pad([x - 9, y, 0], [x + 9, y, 0]); post(x, y);
     if ((seated && machine) || ['chestpress', 'legext', 'legcurl', 'legpress'].includes(key)) pad([sx - 7, sy, 0], [hx - 7, hy + 5, 0], 6);
   }
   if (key === 'thrust') { const y = from[1][1] + 9; for (const z of [-12, 12]) pad([8, y, z], [27, y, z], 9); pad([17, y, -12], [17, y, 12], 9); post(17, y); }
   if (key === 'hpull' && /chest/i.test(ex.name)) { pad([sx + 9, sy + 5, 0], [hx + 10, hy - 6, 0]); post(hx + 10, hy - 6); }
+  if (['wallpush', 'calfstretch', 'doorway'].includes(key)) post(key === 'doorway' ? 62 : 77, 14);
   if (oneArm) { pad([28, 79, -10], [84, 79, -10], 7); post(34, 79, -10); post(78, 79, -10); }
   if (key === 'vpull' && id !== 'band-pulldown') { const [x, y] = near.knee; pad([x - 4, y - 9, -14], [x - 4, y - 9, 14]); post(78, -10); line([78, -10, 0], [56, -10, 0], 'line', 3, -40); }
   if (key === 'legpress') {
@@ -207,6 +208,7 @@ function arrow(key, back, view, drop) {
   return `<path d="M${a[0]},${a[1]}L${b[0]},${b[1]}" stroke="var(--text)" stroke-width="1.2" stroke-dasharray="3 4"/><path d="M${wing(.5)}L${b[0]},${b[1]}L${wing(-.5)}" stroke="var(--text)" stroke-width="1.8"/>`;
 }
 const MOVE = 1800, HOLD = 700, LOOP = 2 * (MOVE + HOLD);
+export let mountGuide = () => {};
 if (typeof document !== 'undefined') {
   let dialog, key, id, frame = 0, clock = 0, last = null, playing = false, view = [30, 10], rate = 1, drag = null, kit;
   const VIEWS = { Side: [0, 0], Angle: [40, 15], Front: [90, 0], Top: [0, 85] };
@@ -221,7 +223,7 @@ if (typeof document !== 'undefined') {
     if (find('.guide-cue').textContent !== cue) find('.guide-cue').textContent = cue;
   };
   const tick = now => {
-    if (!playing) return;
+    if (!playing || !dialog.isConnected) return;
     clock += last === null ? 0 : (now - last) * rate;
     last = now;
     draw();
@@ -235,39 +237,22 @@ if (typeof document !== 'undefined') {
     find('[data-play]').hidden = key === 'plank';
     if (playing) frame = requestAnimationFrame(tick);
   };
-  document.addEventListener('click', async event => {
-    if (event.target.closest('[data-play]')) return play(!playing);
-    const preset = event.target.closest('[data-angle]');
-    if (preset) return turnTo(...VIEWS[preset.dataset.angle]);
-    const slow = event.target.closest('[data-slow]');
-    if (slow) { rate = rate === 1 ? .4 : 1; return slow.setAttribute('aria-pressed', rate !== 1); }
-    const opener = event.target.closest('[data-guide]');
-    if (!opener) return;
-    const { getExerciseLibrary } = await import('./engine.js');
-    const all = getExerciseLibrary({ equipmentInventory: ['barbell', 'dumbbells', 'machines', 'cables', 'bench', 'rack', 'bands', 'bodyweight'], issues: [] });
-    const wanted = opener.dataset.guide || document.querySelector('#builderExerciseSelect').value;
-    const ex = all.find(e => e.id === wanted || e.name === wanted);
-    if (!ex) return;
-    if (ex.custom) {
-      const note = document.body.appendChild(document.createElement('dialog'));
-      note.className = 'guide-dialog';
-      note.innerHTML = `<form method="dialog"><h2>${ex.name}</h2><button class="button button-secondary">Close</button></form><p>This is your own exercise, so it has no animation.</p>`;
-      note.addEventListener('close', () => note.remove());
-      return note.showModal();
-    }
+  const show = (ex, host, level = '') => {
+    play0();
+    if (host) dialog = host; else if (dialog && !dialog.showModal) dialog = null;
     const look = ex.look || ex.id;
     const [pattern, setup] = GUIDES[ex.id], g = PATTERNS[patternFor(ex, pattern)];
     kit = ex;
     [key, id, clock, view, rate] = [patternFor(ex, pattern), look, 0, PATTERNS[patternFor(ex, pattern)].view || [30, 10], 1];
-    if (!dialog) {
+    if (!host) {
       dialog = document.body.appendChild(document.createElement('dialog'));
       dialog.className = 'guide-dialog';
       dialog.setAttribute('aria-labelledby', 'guideTitle');
       dialog.addEventListener('close', () => play(false));
     }
     const list = items => items.map(i => `<li>${i}</li>`).join('');
-    dialog.innerHTML = `<form method="dialog"><h2 id="guideTitle">${ex.name}</h2><button class="button button-secondary">Close</button></form>
-      <p aria-label="${ex.rating} out of 5 stars">${'★'.repeat(ex.rating)}${'☆'.repeat(5 - ex.rating)}</p>
+    dialog.innerHTML = `${host ? '' : `<form method="dialog"><h2 id="guideTitle">${ex.name}</h2><button class="button button-secondary">Close</button></form>`}
+      <p aria-label="${ex.rating} out of 5 stars">${'★'.repeat(ex.rating)}${'☆'.repeat(5 - ex.rating)} ${level}</p>
       <p class="guide-cue"></p><div class="guide-figure" tabindex="0" aria-label="Figure. Drag or use arrow keys to rotate."></div>
       <p class="muted">Drag the figure to rotate it.</p>
       <div class="guide-views">${Object.keys(VIEWS).map(v => `<button type="button" class="button button-secondary" data-angle="${v}">${v}</button>`).join('')}<button type="button" class="button button-secondary" data-slow aria-pressed="false">Slow</button></div>
@@ -282,7 +267,32 @@ if (typeof document !== 'undefined') {
     figure.onpointermove = e => { if (!drag) return; turnTo(view[0] + (e.clientX - drag[0]) * .8, view[1] + (e.clientY - drag[1]) * .5); drag = [e.clientX, e.clientY]; };
     figure.onkeydown = e => { const d = { ArrowLeft: [-15, 0], ArrowRight: [15, 0], ArrowUp: [0, -10], ArrowDown: [0, 10] }[e.key]; if (d) { e.preventDefault(); turnTo(view[0] + d[0], view[1] + d[1]); } };
     draw();
-    dialog.showModal();
+    if (!host) dialog.showModal();
     play(!matchMedia('(prefers-reduced-motion: reduce)').matches);
+  };
+  const play0 = () => { cancelAnimationFrame(frame); playing = false; };
+  mountGuide = show;
+  document.addEventListener('click', async event => {
+    if (event.target.closest('[data-play]')) return play(!playing);
+    const preset = event.target.closest('[data-angle]');
+    if (preset) return turnTo(...VIEWS[preset.dataset.angle]);
+    const slow = event.target.closest('[data-slow]');
+    if (slow) { rate = rate === 1 ? .4 : 1; return slow.setAttribute('aria-pressed', rate !== 1); }
+    const opener = event.target.closest('[data-guide]');
+    if (opener) dialog = null;
+    if (!opener) return;
+    const { getExerciseLibrary } = await import('./engine.js');
+    const all = getExerciseLibrary({ equipmentInventory: ['barbell', 'dumbbells', 'machines', 'cables', 'bench', 'rack', 'bands', 'bodyweight'], issues: [] });
+    const wanted = opener.dataset.guide || document.querySelector('#builderExerciseSelect').value;
+    const ex = all.find(e => e.id === wanted || e.name === wanted);
+    if (!ex) return;
+    if (ex.custom) {
+      const note = document.body.appendChild(document.createElement('dialog'));
+      note.className = 'guide-dialog';
+      note.innerHTML = `<form method="dialog"><h2>${ex.name}</h2><button class="button button-secondary">Close</button></form><p>This is your own exercise, so it has no animation.</p>`;
+      note.addEventListener('close', () => note.remove());
+      return note.showModal();
+    }
+    show(ex);
   });
 }

@@ -167,6 +167,9 @@
 - [x] **v0.20.5: Warm-up and pain stop**
   - [x] Day-matched warm-up and cool-down, pain swaps, no-anchor band moves.
 
+- [x] **v0.20.6: Workout on one page**
+  - [x] Inline guides, moving warm-ups, swaps with motion and difficulty.
+
 ## Planned Enhancements
 
 - [ ] Later: users bring their own 3D model for demonstrations.

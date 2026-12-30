@@ -1,6 +1,6 @@
 # Fitness — FILE INDEX
 
-Complete repository tree and exact raw GitHub URLs for the `main` branch, current as of v0.20.5. Update this file in every project ZIP.
+Complete repository tree and exact raw GitHub URLs for the `main` branch, current as of v0.20.6. Update this file in every project ZIP.
 
 ```text
 Fitness/
@@ -275,3 +275,16 @@ Fitness/
 | `js/guides/reverselunge.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/reverselunge.js |
 | `js/guides/onearmrow.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/onearmrow.js |
 | `js/session.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/session.js |
+| `js/guides/march.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/march.js |
+| `js/guides/seatedmarch.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/seatedmarch.js |
+| `js/guides/shallow.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/shallow.js |
+| `js/guides/squeeze.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/squeeze.js |
+| `js/guides/wallpush.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/wallpush.js |
+| `js/guides/hipcircle.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/hipcircle.js |
+| `js/guides/neckturn.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/neckturn.js |
+| `js/guides/doorway.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/doorway.js |
+| `js/guides/catcow.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/catcow.js |
+| `js/guides/hipflexor.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/hipflexor.js |
+| `js/guides/hamstretch.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/hamstretch.js |
+| `js/guides/calfstretch.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/calfstretch.js |
+| `js/guides/breathe.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/breathe.js |
