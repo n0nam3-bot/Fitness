@@ -167,6 +167,7 @@ function bodyKnown(){
   return Boolean(state.settings.bodyConfirmed||state.progress.weightLogs.length||['age','heightCm','weightKg','targetWeightKg'].some(key=>Math.abs(Number(p[key])-example[key])>0.5));
 }
 function renderOverview() {
+  renderTodayCards();
   hydrateReadinessForm();
   $('#coachPanel').innerHTML=coachPanel(state);
   const p=state.profile;$('#overviewCurrentWeight').textContent=bodyKnown()&&p.weightKg?`${fmt(weightToDisplay(p.weightKg))} ${weightUnit()}`:'Not set';$('#overviewTargetWeight').textContent=bodyKnown()&&p.targetWeightKg?`${fmt(weightToDisplay(p.targetWeightKg))} ${weightUnit()}`:'Not set';
@@ -425,6 +426,19 @@ function renderProgressionControls(){
   $('#progressionGuidance').textContent=fatigue.message+(fatigue.repeatedHighEffort&&!queued?' You can schedule a lighter next plan above.':'');
   $('#progressionGuidance').classList.toggle('progression-warning',fatigue.repeatedHighEffort||fatigue.painReported);
 }
+const todaysCheckin=()=>state.progress.readinessChecks.find(item=>item.dayKey===todayKey());
+const todaysLog=()=>state.progress.weightLogs.find(row=>new Date(row.date).toDateString()===new Date().toDateString());
+// Collapse a card once it is saved for today; leave the user's own open or close alone after that.
+function renderTodayCards(){
+  for(const [id,done] of [['todayCheckin',Boolean(todaysCheckin())],['todayLog',Boolean(todaysLog())]]){
+    const card=document.getElementById(id);card.querySelector('.done-badge').hidden=!done;
+    if(card.dataset.done!==String(done)){card.open=!done;card.dataset.done=String(done);}
+  }
+  const row=todaysLog(),form=$('#progressForm');
+  if(row&&!form.contains(document.activeElement))for(const [name,value] of Object.entries({weight:row.weight&&weightToDisplay(row.weight),waist:row.waist&&lengthToDisplay(row.waist),chest:row.chest&&lengthToDisplay(row.chest),arm:row.arm&&lengthToDisplay(row.arm),notes:row.notes})){
+    const input=form.elements.namedItem(name);if(input)input.value=value?(typeof value==='number'?Math.round(value*10)/10:value):'';
+  }
+}
 function saveReadinessCheckin(){
   const form=$('#readinessForm');const data=new FormData(form);const soreness=Object.fromEntries(RECOVERY_MUSCLES.map(muscle=>[muscle.id,Number(data.get(`soreness-${muscle.id}`)||0)]));
   const sleepHours=Number(data.get('sleepHours')),energy=Number(data.get('energy')),stress=Number(data.get('stress'));
@@ -433,7 +447,7 @@ function saveReadinessCheckin(){
   const index=state.progress.readinessChecks.findIndex(item=>item.dayKey===record.dayKey);
   if(index>=0)state.progress.readinessChecks[index]=record;else state.progress.readinessChecks.push(record);
   state.progress.readinessChecks=state.progress.readinessChecks.slice(-180);
-  persist();renderRecovery();toast('Check-in saved.');
+  persist();renderRecovery();renderTodayCards();$('#todayCheckin').open=false;toast('Check-in saved.');
 }
 function renderRecords(){
   const records=allRecords(state.sessions.history),weeks=weekStreak(state.sessions.history);
@@ -486,10 +500,14 @@ function showSummary(name,{minutes,sets,volume,records}){
   dialog.innerHTML=`<h2>Workout saved</h2><p>${escapeHtml(name)} · ${minutes} min</p><p><strong>${sets}</strong> working sets · <strong>${fmt(weightToDisplay(volume))} ${weightUnit()}</strong> lifted</p>${records.length?`<h3><span class="pr-flame" aria-hidden="true">🔥</span> Personal bests</h3><ul>${records.map(r=>`<li>${escapeHtml(r.name)}: ${fmt(weightToDisplay(r.weight))} ${weightUnit()} × ${r.reps}</li>`).join('')}</ul>`:''}<form method="dialog"><button class="button button-primary">Done</button></form>`;
   dialog.addEventListener('close',()=>dialog.remove());dialog.showModal();
 }
-function startWorkout(day,scheduledFor=null) {if(state.sessions.active){navigate('workout');return;}if(!day){toast('Generate a training plan first.',true);navigate('plan');return;}if(!Array.isArray(day.exercises)||!day.exercises.length){toast('This day has no movements available. Update your equipment or injury filters, then regenerate your plan.',true);navigate('plan');return;}const availableIds=new Set(getExerciseLibrary(state.profile).map(item=>item.id));if(day.exercises.some(ex=>!availableIds.has(ex.id))){toast('This session contains movements that do not match your current profile. Replace them or regenerate your plan first.',true);navigate('plan');return;}const lighter=Boolean(state.routines?.block&&blockWeek(state.routines.block).lighter);const everything=getExerciseLibrary({equipmentInventory:['barbell','dumbbells','machines','cables','bench','rack','bands','bodyweight']});
+function startWorkout(day,scheduledFor=null) {if(state.sessions.active){navigate('workout');return;}if(!day){toast('Generate a training plan first.',true);navigate('plan');return;}if(!Array.isArray(day.exercises)||!day.exercises.length){toast('This day has no movements available. Update your equipment or injury filters, then regenerate your plan.',true);navigate('plan');return;}const availableIds=new Set(getExerciseLibrary(state.profile).map(item=>item.id));if(day.exercises.some(ex=>!availableIds.has(ex.id))){toast('This session contains movements that do not match your current profile. Replace them or regenerate your plan first.',true);navigate('plan');return;}if(!todaysCheckin()){navigate('overview');const card=$('#todayCheckin');card.open=true;card.scrollIntoView({block:'start'});toast('Do today’s check-in first, then start your workout.');return;}const lighter=Boolean(state.routines?.block&&blockWeek(state.routines.block).lighter);const everything=getExerciseLibrary({equipmentInventory:['barbell','dumbbells','machines','cables','bench','rack','bands','bodyweight']});
   const safe=safeDay(day,state.profile.issues||[],state.sessions.history,everything,id=>getExerciseSubstitutions(id,state.profile));
   if(!safe.day.exercises.length){toast('Nothing in this workout passes your injury filters. Rest today or pick another day.',true);return;}
   day=safe.day;
+  if(calculateReadiness(todaysCheckin()).score<60){
+    day={...day,exercises:day.exercises.map(ex=>({...ex,sets:Math.max(Math.min(ex.sets,2),ex.sets-1),targetWeightKg:ex.targetWeightKg?Math.round(ex.targetWeightKg*1.8)/2:ex.targetWeightKg}))};
+    toast('Low day check-in: one fewer set and about 10% less weight today.');
+  }
   if(safe.swapped.length)toast(`Swapped for safety: ${safe.swapped.join(', ')}`);
   if(safe.removed.length)toast(`Left out for safety: ${safe.removed.join(', ')}`,true);
   const back=state.settings.returnPlan;state.sessions.active=applyReturn(makeActiveWorkout(lighter&&!back?lighten(day,state.sessions.history):day),back,state.sessions.history);if(lighter&&!back)state.sessions.active.lighter=true;if(scheduledFor)state.sessions.active.scheduledFor=scheduledFor;persist();navigate('workout');toast(`${day.name} started. Your session is saved locally.`);renderOverview();}
@@ -560,7 +578,7 @@ function bindEvents(){
   $('#plateForm').elements.set.addEventListener('change',hydratePlates);hydratePlates();
   for(const [id,key] of [['#proteinPerKg','proteinPerKg'],['#calorieAdjust','adjustment']])$(id).addEventListener('change',event=>{state.settings.energy={...state.settings.energy,[key]:event.target.value};persist();renderNutrition();});
   $('#workoutContent').addEventListener('keydown',event=>{if(event.key!=='Enter'||!event.target.matches('[data-field]'))return;event.preventDefault();const index=event.target.dataset.exercise;event.target.closest('.set-line')?.querySelector('[data-action="log-set"]')?.click();$(`[data-field="reps"][data-exercise="${index}"]`)?.focus();});
-  $('#progressForm').addEventListener('submit',event=>{event.preventDefault();const data=new FormData(event.currentTarget);const row={date:new Date().toISOString(),weight:Number(data.get('weight'))?weightFromDisplay(data.get('weight')):null,waist:Number(data.get('waist'))?lengthFromDisplay(data.get('waist')):null,chest:Number(data.get('chest'))?lengthFromDisplay(data.get('chest')):null,arm:Number(data.get('arm'))?lengthFromDisplay(data.get('arm')):null,notes:String(data.get('notes')||'').trim()};if(!row.weight&&!row.waist&&!row.chest&&!row.arm&&!row.notes){toast('Add at least one measurement or note.',true);return;}state.progress.weightLogs.push(row);state.progress.weightLogs=state.progress.weightLogs.slice(-300);state.progress.measurements.push({...row});if(row.weight)state.profile.weightKg=row.weight;persist();event.currentTarget.reset();renderProgress();renderOverview();renderNutrition();hydrateProfileForm();toast('Check-in saved locally.');});
+  $('#progressForm').addEventListener('submit',event=>{event.preventDefault();const data=new FormData(event.currentTarget);const row={date:new Date().toISOString(),weight:Number(data.get('weight'))?weightFromDisplay(data.get('weight')):null,waist:Number(data.get('waist'))?lengthFromDisplay(data.get('waist')):null,chest:Number(data.get('chest'))?lengthFromDisplay(data.get('chest')):null,arm:Number(data.get('arm'))?lengthFromDisplay(data.get('arm')):null,notes:String(data.get('notes')||'').trim()};if(!row.weight&&!row.waist&&!row.chest&&!row.arm&&!row.notes){toast('Add at least one measurement or note.',true);return;}const otherDay=item=>new Date(item.date).toDateString()!==new Date().toDateString();state.progress.weightLogs=state.progress.weightLogs.filter(otherDay);state.progress.measurements=state.progress.measurements.filter(otherDay);state.progress.weightLogs.push(row);state.progress.weightLogs=state.progress.weightLogs.slice(-300);state.progress.measurements.push({...row});if(row.weight)state.profile.weightKg=row.weight;persist();document.activeElement?.blur();event.target.reset();renderProgress();renderOverview();renderNutrition();hydrateProfileForm();$('#todayLog').open=false;toast('Measurements saved.');});
   $('#photoInput').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){toast('Choose an image file.',true);return;}if(file.size>20*1024*1024){toast('Choose an image smaller than 20 MB.',true);return;}try{const blob=await compressImage(file);await savePhoto({id:crypto.randomUUID(),createdAt:new Date().toISOString(),note:$('#photoNote').value.trim(),blob});$('#photoNote').value='';await renderPhotoGallery();toast('Compressed progress photo saved in this browser.');}catch(error){toast(error.message,true);}finally{event.target.value='';}});
   $('#exportBtn').addEventListener('click',()=>exportJson().then(()=>{state.settings.lastBackupAt=new Date().toISOString();persist();}).catch(error=>{$('#backupStatus').textContent=error.message;toast(error.message,true);}));
   $('#importInput').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{await importJson(file);}catch(error){toast(error.message||'Could not import this backup.',true);}finally{event.target.value='';}});

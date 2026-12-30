@@ -176,6 +176,10 @@
 - [x] **v0.21.1: Today logging**
   - [x] Forms on Today, header link, install bar at top, coach, food and tools cleanup.
 
+- [x] **v0.22.0: Check-in first**
+  - [x] Check-in above Up next, required before a new workout, lighter session on a low day.
+  - [x] Done today badges; weight log moved below the library buttons; calorie estimate open.
+
 ## Planned Enhancements
 
 - [ ] Later: users bring their own 3D model for demonstrations.
