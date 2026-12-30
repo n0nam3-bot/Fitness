@@ -1,5 +1,6 @@
 // One file per movement. Exercises pick one with demo.movement.
 import fly from './fly.js';
+import armcircle from './armcircle.js';
 import sideplank from './sideplank.js';
 import pullup from './pullup.js';
 import bbrow from './bbrow.js';
@@ -51,4 +52,4 @@ import hamstretch from './hamstretch.js';
 import calfstretch from './calfstretch.js';
 import breathe from './breathe.js';
 
-export default { march, seatedmarch, shallow, squeeze, wallpush, hipcircle, neckturn, doorway, catcow, hipflexor, hamstretch, calfstretch, breathe, fly, sideplank, pullup, bbrow, thrust, chestpress, facepull, legext, shrug, front, deadlift, squat, legpress, lunge, hinge, bridge, hpush, incline, pushup, vpush, vpull, hpull, raise, curl, pushdown, ext, legcurl, calf, deadbug, pallof, plank, floorpress, hangsquat, chestgm, pullthrough, kneelpull, reverselunge, onearmrow };
+export default { armcircle, march, seatedmarch, shallow, squeeze, wallpush, hipcircle, neckturn, doorway, catcow, hipflexor, hamstretch, calfstretch, breathe, fly, sideplank, pullup, bbrow, thrust, chestpress, facepull, legext, shrug, front, deadlift, squat, legpress, lunge, hinge, bridge, hpush, incline, pushup, vpush, vpull, hpull, raise, curl, pushdown, ext, legcurl, calf, deadbug, pallof, plank, floorpress, hangsquat, chestgm, pullthrough, kneelpull, reverselunge, onearmrow };

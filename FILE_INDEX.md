@@ -235,6 +235,7 @@ Fitness/
 | `js/exercises/arms/db-extension-slow-lowering.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/exercises/arms/db-extension-slow-lowering.js |
 | `js/exercises/index.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/exercises/index.js |
 | `js/exercises/retired.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/exercises/retired.js |
+| `js/guides/armcircle.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/armcircle.js |
 | `js/guides/index.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/index.js |
 | `js/guides/fly.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/fly.js |
 | `js/guides/sideplank.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/sideplank.js |

@@ -170,6 +170,9 @@
 - [x] **v0.20.6: Workout on one page**
   - [x] Inline guides, moving warm-ups, swaps with motion and difficulty.
 
+- [x] **v0.21.0: Warm-up like exercises**
+  - [x] Same rotating guides, steps, pain reporting, timer fix.
+
 ## Planned Enhancements
 
 - [ ] Later: users bring their own 3D model for demonstrations.

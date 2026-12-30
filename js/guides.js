@@ -25,7 +25,7 @@ function project([x, y, z], [turn, tilt]) {
   return [+x1.toFixed(1), +(Y * Math.cos(t) + z1 * Math.sin(t)).toFixed(1), z1 * Math.cos(t) - Y * Math.sin(t)];
 }
 const BACK_LEG = { march: ['50,72 50,92', '50,72 50,92'], seatedmarch: ['62,64 62,92', '62,64 62,92'], hipflexor: ['36,90 18,90', '38,90 18,90'], calfstretch: ['38,73 28,92', '40,74 28,92'], lunge: ['40,72 30,92', '44,88 24,92'], reverselunge: ['60,72 60,92', '36,88 16,92'] };
-const PRESS = ['march', 'seatedmarch', 'shallow', 'squeeze', 'wallpush', 'hipcircle', 'neckturn', 'doorway', 'catcow', 'hipflexor', 'hamstretch', 'calfstretch', 'breathe', 'floorpress', 'kneelpull', 'sideplank', 'chestpress', 'facepull', 'pushup', 'hpush', 'incline', 'vpush', 'vpull', 'hpull', 'pallof', 'pullup', 'bbrow', 'onearmrow', 'thrust'];
+const PRESS = ['armcircle', 'march', 'seatedmarch', 'shallow', 'squeeze', 'wallpush', 'hipcircle', 'neckturn', 'doorway', 'catcow', 'hipflexor', 'hamstretch', 'calfstretch', 'breathe', 'floorpress', 'kneelpull', 'sideplank', 'chestpress', 'facepull', 'pushup', 'hpush', 'incline', 'vpush', 'vpull', 'hpull', 'pallof', 'pullup', 'bbrow', 'onearmrow', 'thrust'];
 const polar = (a, b) => [Math.hypot(b[0] - a[0], b[1] - a[1]), Math.atan2(b[1] - a[1], b[0] - a[0])];
 const lerp = (a, b, k) => a + (b - a) * k;
 // Rotates a limb segment from its start angle to its finish angle.
@@ -57,7 +57,7 @@ function body(key, k, name = '') {
   const oneSide = key === 'deadbug' || /single|one.?arm/i.test(name);
   const side = s => {
     const q = oneSide && s < 0 ? from : p;
-    const at = (i, w) => key === 'fly' && (i === 2 || i === 3) ? [q[i][0], q[i][1], s * (w + k * (i === 2 ? 14 : 30))] : key === 'sideplank' && s < 0 && (i === 2 || i === 3) ? (i === 2 ? [(q[1][0] + q[4][0]) / 2 - 4, (q[1][1] + q[4][1]) / 2 - 13, 0] : [q[4][0] - 3, q[4][1] - 6, 0]) : key === 'raise' ? [50 + s * (q[i][0] - 50 + w), q[i][1], 0] : [q[i][0], q[i][1], s * w];
+    const at = (i, w) => key === 'fly' && (i === 2 || i === 3) ? [q[i][0], q[i][1], s * (w + k * (i === 2 ? 14 : 30))] : key === 'sideplank' && s < 0 && (i === 2 || i === 3) ? (i === 2 ? [(q[1][0] + q[4][0]) / 2 - 4, (q[1][1] + q[4][1]) / 2 - 13, 0] : [q[4][0] - 3, q[4][1] - 6, 0]) : (key === 'raise' || key === 'armcircle') ? [50 + s * (q[i][0] - 50 + w), q[i][1], 0] : [q[i][0], q[i][1], s * w];
     const [shoulder, elbow, hand, hip, knee, foot] = [at(1, 9), at(2, 11), at(3, 11), at(4, 6), at(5, 7), at(6, 7)];
     return { shoulder, elbow, hand, hip, knee, foot };
   };
@@ -85,7 +85,7 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
     head[1] += dy;
     for (const s of sides) {
       for (const n of ['shoulder', 'elbow', 'hand', 'hip']) s[n] = [s[n][0], s[n][1] + dy, s[n][2]];
-      const [x, y, z] = s.hip, front = key === 'raise';
+      const [x, y, z] = s.hip, front = (key === 'raise' || key === 'armcircle');
       const out = x > 50 ? 8 : -8; // knees apart, so the thighs read from the front
       s.knee = front ? [x + out, y + 7, 15] : [x + 18, y, z];
       s.foot = front ? [x + out, y + 21, 16] : [x + 20, y + 20, z];
@@ -98,6 +98,13 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
   if (id === 'band-pressdown') { far.elbow = [far.shoulder[0] + 13, far.shoulder[1] + 12, 4]; far.hand = [near.shoulder[0] + 7, near.shoulder[1] + 2, 16]; } // holds the band at the opposite shoulder
   if (key === 'sideplank') near.hand = [near.elbow[0], near.elbow[1], near.elbow[2] + 17]; // forearm flat on the floor, pointing forward
   if (oneArm) { far.elbow = [71, 60, -11]; far.hand = [74, 73, -11]; far.knee = [46, 73, -8]; far.foot = [26, 73, -8]; }
+  if (ex.flip) for (const n of ['elbow', 'hand', 'knee', 'foot']) {
+    const [a, b] = [near[n], far[n]];
+    near[n] = [b[0], b[1], a[2]]; far[n] = [a[0], a[1], b[2]];
+  }
+  const angle = k * 2 * Math.PI;
+  if (key === 'armcircle') for (const s of sides) for (const [n, r] of [['elbow', 3], ['hand', 7]]) s[n] = [s[n][0], s[n][1] + r * Math.sin(angle), s[n][2] + r * (Math.cos(angle) - 1)];
+  if (key === 'hipcircle') for (const s of sides) for (const [n, r] of [['hip', 7], ['knee', 3]]) s[n] = [s[n][0] + r * Math.cos(angle), s[n][1], s[n][2] + r * Math.sin(angle)];
   const line = (a, b, color, width, bias = 0) => {
     const p = project(a, view), q = project(b, view);
     parts.push([(p[2] + q[2]) / 2 + bias, `<path d="M${p[0]},${p[1]}L${q[0]},${q[1]}" stroke="var(--${color})" stroke-width="${width}"/>`]);
@@ -146,13 +153,13 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
   const pivot = machine && !smith && { chestpress: [28, 20], vpush: [26, hy - 22], hpull: [96, 88], incline: [16, 34], curl: [74, 66], vpull: [56, -10] }[key];
   if (pivot) { line([...pivot, 0], near.hand, 'muted', 2.5, -5); if (key !== 'vpull') post(pivot[0], pivot[1]); }
   if (machine && key === 'thrust') { pad([near.hand[0], near.hand[1], -14], [near.hand[0], near.hand[1], 14], 8); line([near.hand[0], near.hand[1], -14], [near.hand[0], near.hand[1], 14], 'text', 5, 8); line([near.hand[0], near.hand[1], 0], [near.hand[0] + 24, 92, 0], 'muted', 2.5, -5); }
-  if (machine && key === 'raise') { for (const s of sides) dot(s.elbow, 6, 'line', 3); post(hx, hy, -12); }
+  if (machine && (key === 'raise' || key === 'armcircle')) { for (const s of sides) dot(s.elbow, 6, 'line', 3); post(hx, hy, -12); }
   for (const s of sides) {
     for (const [n, a, b, w] of [['q', s.hip, s.knee, 11.5], ['c', s.knee, s.foot, 8.5], ['u', s.shoulder, s.elbow, 8], ['f', s.elbow, s.hand, 6.5]]) line(a, b, g.hot.includes(n) ? 'accent' : 'muted', w);
     dot(s.hand, 3, 'muted');
     if (['hangsquat', 'chestgm', 'pullthrough', 'squat', 'lunge', 'reverselunge', 'onearmrow', 'hinge', 'raise', 'curl', 'pushdown', 'ext', 'vpush', 'pallof', 'calf', 'bbrow', 'thrust', 'facepull', 'shrug', 'front'].includes(key)) {
       const [x, y, z] = s.foot;
-      line(s.foot, key === 'raise' ? [x, y, z + 7] : [x + 7, key === 'calf' ? 93 : y, z], 'muted', 5);
+      line(s.foot, (key === 'raise' || key === 'armcircle') ? [x, y, z + 7] : [x + 7, key === 'calf' ? 93 : y, z], 'muted', 5);
     }
   }
   const torso = g.hot.includes('t') ? 'accent' : 'muted';
@@ -160,6 +167,11 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
   parts.push([chest.reduce((sum, c) => sum + c[2], 0) / 4, `<path d="M${chest.map(c => `${c[0]},${c[1]}`).join('L')}Z" fill="var(--${torso})" stroke="var(--${torso})" stroke-width="9" stroke-linejoin="round"/>`]);
   line([sx, sy, 0], head, 'muted', 5);
   dot(head, 7, 'muted');
+  if (key === 'neckturn') {
+    const turn = (k * 2 - 1) * .9;
+    dot([head[0] + 7 * Math.cos(turn), head[1], 7 * Math.sin(turn)], 2.6, 'text', 20);
+    line([sx, sy, 0], [head[0], head[1] + 6, 0], 'accent', 6, 9);
+  }
   if (smith) for (const z of [-30, 30]) line([onBack ? sx - 3 : near.hand[0], -10, z], [onBack ? sx - 3 : near.hand[0], 95, z], 'line', 2.5, -40);
   if (has('barbell') || smith) {
     const [x, y] = onBack ? [sx - 3, sy] : key === 'bridge' ? [hx, hy - 6] : near.hand;
@@ -183,7 +195,7 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
     else sides.forEach((s, i) => {
       if (i && !['raise', 'pallof'].includes(key)) return;
       let a = fixed && [...fixed, 0];
-      if (key === 'raise') a = band ? s.foot : [50 - (i ? -24 : 24), 93, 0];
+      if ((key === 'raise' || key === 'armcircle')) a = band ? s.foot : [50 - (i ? -24 : 24), 93, 0];
       else if (key === 'pallof') a = [56, 40, -40];
       else if (key === 'pullup') a = near.hand;
       else if (band && !['pushdown', 'pullthrough', 'kneelpull', 'floorpress', 'ext', 'vpull', 'hpull', 'facepull', 'hpush', 'incline'].includes(key)) a = s.foot;
@@ -201,7 +213,7 @@ function arrow(key, back, view, drop) {
   const far = from.map((v, i) => Math.hypot(to[i][0] - v[0], to[i][1] - v[1]));
   const i = far.indexOf(Math.max(...far));
   if (far[i] < 4) return '';
-  const z = key === 'raise' ? 0 : 14;
+  const z = (key === 'raise' || key === 'armcircle') ? 0 : 14;
   const [a, b] = (back ? [to[i], from[i]] : [from[i], to[i]]).map(p => project([p[0], p[1] + drop, z], view));
   const angle = Math.atan2(b[1] - a[1], b[0] - a[0]);
   const wing = d => [b[0] - 7 * Math.cos(angle + d), b[1] - 7 * Math.sin(angle + d)];
@@ -218,7 +230,7 @@ if (typeof document !== 'undefined') {
     const time = clock % LOOP, back = time >= MOVE + HOLD;
     const step = Math.min(1, (back ? time - MOVE - HOLD : time) / MOVE);
     const ease = (1 - Math.cos(Math.PI * step)) / 2;
-    find('.guide-figure').innerHTML = diagram(key, back ? 1 - ease : ease, id, view, kit).replace('</svg>', arrow(key, back, view, seatDrop(key, kit)) + '</svg>');
+    find('.guide-figure').innerHTML = diagram(key, back ? 1 - ease : ease, id, view, /march/.test(key) && Math.floor(clock / LOOP) % 2 ? { ...kit, flip: true } : kit).replace('</svg>', arrow(key, back, view, seatDrop(key, kit)) + '</svg>');
     const cue = key === 'plank' ? CUES[key][0] : `${back ? 2 : 1} of 2: ${CUES[key][back ? 1 : 0]}`;
     if (find('.guide-cue').textContent !== cue) find('.guide-cue').textContent = cue;
   };
@@ -241,9 +253,10 @@ if (typeof document !== 'undefined') {
     play0();
     if (host) dialog = host; else if (dialog && !dialog.showModal) dialog = null;
     const look = ex.look || ex.id;
-    const [pattern, setup] = GUIDES[ex.id], g = PATTERNS[patternFor(ex, pattern)];
+    const [pattern, setup] = ex.step ? [ex.move, ex.setup] : GUIDES[ex.id];
+    const shape = ex.step ? pattern : patternFor(ex, pattern), g = PATTERNS[shape];
     kit = ex;
-    [key, id, clock, view, rate] = [patternFor(ex, pattern), look, 0, PATTERNS[patternFor(ex, pattern)].view || [30, 10], 1];
+    [key, id, clock, view, rate] = [shape, look, 0, g.view || [30, 10], ex.slow ? .5 : 1];
     if (!host) {
       dialog = document.body.appendChild(document.createElement('dialog'));
       dialog.className = 'guide-dialog';
@@ -252,15 +265,15 @@ if (typeof document !== 'undefined') {
     }
     const list = items => items.map(i => `<li>${i}</li>`).join('');
     dialog.innerHTML = `${host ? '' : `<form method="dialog"><h2 id="guideTitle">${ex.name}</h2><button class="button button-secondary">Close</button></form>`}
-      <p aria-label="${ex.rating} out of 5 stars">${'★'.repeat(ex.rating)}${'☆'.repeat(5 - ex.rating)} ${level}</p>
+      ${ex.step ? `<p><strong>Target: ${ex.muscle}</strong></p>` : `<p aria-label="${ex.rating} out of 5 stars">${'★'.repeat(ex.rating)}${'☆'.repeat(5 - ex.rating)} ${level}</p>`}
       <p class="guide-cue"></p><div class="guide-figure" tabindex="0" aria-label="Figure. Drag or use arrow keys to rotate."></div>
       <p class="muted">Drag the figure to rotate it.</p>
       <div class="guide-views">${Object.keys(VIEWS).map(v => `<button type="button" class="button button-secondary" data-angle="${v}">${v}</button>`).join('')}<button type="button" class="button button-secondary" data-slow aria-pressed="false">Slow</button></div>
       <p class="muted guide-key">Colored body parts are working. The arrow shows which way to move.</p>
       <button type="button" class="button button-primary guide-play" data-play></button>
-      <h3>Get into position</h3><p>${setup}</p><h3>Do not</h3><ul>${list(g.avoid)}</ul>
+      ${ex.step ? `<h3>How to do it</h3><ol>${list(g.steps)}</ol><h3>Do not</h3><ul>${list(g.avoid)}</ul>` : `<h3>Get into position</h3><p>${setup}</p><h3>Do not</h3><ul>${list(g.avoid)}</ul>
       <h3>More tips</h3><ul>${list(g.steps)}</ul>
-      <h3>Muscles</h3><p>Main: ${ex.muscle}. Also: ${g.second}.</p><p class="muted">Stop if you feel sharp pain.</p>`;
+      <h3>Muscles</h3><p>Main: ${ex.muscle}. Also: ${g.second}.</p><p class="muted">Stop if you feel sharp pain.</p>`}`;
     const figure = find('.guide-figure');
     figure.onpointerdown = e => { drag = [e.clientX, e.clientY]; figure.setPointerCapture(e.pointerId); };
     figure.onpointerup = figure.onpointercancel = () => { drag = null; };

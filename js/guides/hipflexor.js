@@ -1,20 +1,20 @@
 export default {
-  "hot": "",
+  "hot": "q",
   "joint": "knee",
   "start": "46,26 46,38 50,50 60,62 46,63 66,66 66,91",
   "finish": "55,27 55,39 59,51 68,62 54,66 70,68 66,91",
   "steps": [
-    "Inhale and brace, then sit hips back and down.",
-    "Keep knees tracking over toes and feet flat.",
-    "Exhale as you drive up through the whole foot."
+    "One knee down, other foot ahead.",
+    "Tuck your hips under.",
+    "Shift forward gently, then switch sides."
   ],
   "avoid": [
-    "Knees caving inward",
-    "Lower back rounding or heels lifting"
+    "Arching your lower back",
+    "Bouncing"
   ],
-  "second": "Glutes, core",
+  "second": "Front of the hip",
   "cues": [
-    "Sit down and back. Breathe in.",
-    "Stand up. Breathe out."
+    "Shift forward",
+    "Ease back"
   ]
 };

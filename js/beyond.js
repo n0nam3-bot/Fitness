@@ -1,6 +1,6 @@
 // Warm-up, mobility and cardio sessions with how-to text. Saved in settings.beyondLog.
 const S = (name, seconds, area, how, avoid = [], move) => ({ name, seconds, area, how, avoid, move: move || MOVES[name] || 'march' });
-const MOVES = { 'Seated marching': 'seatedmarch', 'Arm circles, both directions': 'raise', 'Shoulder blade squeezes': 'squeeze', 'Wall push-ups': 'wallpush', 'Hip circles': 'hipcircle', 'Bodyweight good mornings': 'hinge', 'Shallow squats': 'shallow', 'Neck turns, slow and small': 'neckturn', 'Doorway chest stretch': 'doorway', 'Cat and cow on hands and knees': 'catcow', 'Kneeling hip flexor stretch, switch halfway': 'hipflexor', 'Seated hamstring stretch, switch halfway': 'hamstretch', 'Calf stretch at a wall, switch halfway': 'calfstretch', 'Slow breathing': 'breathe' };
+const MOVES = { 'Seated marching': 'seatedmarch', 'Arm circles, both directions': 'armcircle', 'Shoulder blade squeezes': 'squeeze', 'Wall push-ups': 'wallpush', 'Hip circles': 'hipcircle', 'Bodyweight good mornings': 'hinge', 'Shallow squats': 'shallow', 'Neck turns, slow and small': 'neckturn', 'Doorway chest stretch': 'doorway', 'Cat and cow on hands and knees': 'catcow', 'Kneeling hip flexor stretch, switch halfway': 'hipflexor', 'Seated hamstring stretch, switch halfway': 'hamstretch', 'Calf stretch at a wall, switch halfway': 'calfstretch', 'Slow breathing': 'breathe' };
 export const SESSIONS = {
   'Warm-up': [
     S('March in place', 60, 'all', 'Stand tall. Lift your knees in turn and swing your arms.', ['ankle']),

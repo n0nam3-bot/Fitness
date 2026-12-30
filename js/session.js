@@ -6,7 +6,7 @@ import { getExerciseSubstitutions, getExerciseLibrary } from './engine.js';
 // Close substitutes first, then anything else for the same muscle that is not tagged for the sore area.
 const choices = (ex, profile) => [...getExerciseSubstitutions(ex.id, profile), ...getExerciseLibrary(profile).filter(o => o.muscle === ex.muscle && o.id !== ex.id)].filter((o, i, all) => (o.base || o.id) !== (ex.base || ex.id) && all.findIndex(x => (x.base || x.id) === (o.base || o.id)) === i);
 const AREAS = { shoulder: 'Shoulder', elbow: 'Elbow', wrist: 'Wrist', neck: 'Neck', lower_back: 'Lower back', hip: 'Hip', knee: 'Knee', ankle: 'Ankle' };
-let ctx;
+let ctx, timer;
 
 export const prepLine = (day, profile) => {
   const { warm, cool } = prepFor(day, profile), list = steps => steps.map(s => s.name).join(', ');
@@ -27,12 +27,30 @@ function animate() {
   });
 }
 const TITLES = { warm: 'Warm-up', cool: 'Cool-down', cardio: 'Cardio (optional)' };
+// Steps tagged for an area that hurt today are passed over.
+const sore = (session, step) => step.avoid.some(area => Object.values(session.prepPain || {}).includes(area));
+const nextStep = (session, steps, from) => { let i = from; while (i < steps.length && sore(session, steps[i])) i++; return i; };
+const clock = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 function prepCard(part, session, open) {
   const steps = prepFor(session, ctx.state.profile)[part], at = session.prep?.[part] || 0;
   if (!steps.length) return '';
-  const step = steps[at];
-  const body = !open ? '' : step ? `<p class="muted">Step ${at + 1} of ${steps.length}</p><h4>${step.name}</h4>${step.move === 'practice' ? figure('', session.exercises[0].id) : figure(step.move)}<p>${step.how}</p><div class="beyond-list">${button(`Start ${step.seconds}s timer`, `data-timer="${step.seconds}"`)}${button('Next step', `data-step="${part}"`, 'primary')}${button('Skip', `data-skip="${part}"`)}</div>` : '';
-  return `<article class="panel prep-card"><h3 data-open="${part}">${TITLES[part]}${step ? '' : ' ✓'}</h3>${body}</article>`;
+  const step = steps[at], pain = session.prepPain || {};
+  let body = '';
+  if (open) {
+    const list = `<div class="step-list">${steps.map((s, i) => button(pain[s.name] ? '✕' : sore(session, s) ? '–' : i < at ? '✓' : String(i + 1), `data-goto="${part}" data-n="${i}" aria-label="${s.name}" aria-current="${i === at}"`, i === at ? 'primary' : 'secondary')).join('')}</div>`;
+    const ask = ctx.asking === part && step ? `<p>Where does it hurt?</p><div class="beyond-list">${Object.entries(AREAS).map(([k, v]) => button(v, `data-prep-area="${k}" data-part="${part}"`)).join('')}</div>` : '';
+    body = list + (step ? `<p class="muted">Step ${at + 1} of ${steps.length}</p><h4>${step.name}</h4><p>${step.how}</p>${pain[step.name] ? `<p>You marked ${AREAS[pain[step.name]].toLowerCase()} pain here. Skip it.</p>` : ''}<div class="prep-guide" data-step-at="${at}"></div>${ask}
+      <div class="step-actions">${button(`Start ${clock(step.seconds)} timer`, `data-timer="${step.seconds}"`)}${button('Next step', `data-step="${part}"`, 'primary')}${at ? button('Back', `data-goto="${part}" data-n="${at - 1}"`) : ''}${button('This hurts', `data-prep-hurt="${part}"`)}${button('Skip all', `data-skip="${part}"`)}</div>` : '<p>Done. Tap a step to repeat it.</p>');
+  }
+  return `<article class="panel prep-card" data-part="${part}"><h3 data-open="${part}">${TITLES[part]}${step ? '' : ' ✓'}</h3>${body}</article>`;
+}
+function mountStep(box, session) {
+  const host = box.querySelector('.prep-guide');
+  if (!host) return;
+  const part = host.closest('.prep-card').dataset.part, step = prepFor(session, ctx.state.profile)[part][host.dataset.stepAt];
+  const practice = step.move === 'practice' && find(session.exercises[0].id);
+  if (practice && practice.custom) return;
+  mountGuide(practice || { id: 'step', step: true, name: step.name, move: step.move === 'practice' ? 'march' : step.move, muscle: PATTERNS[step.move]?.second || 'Whole body', gear: [], setup: step.how, slow: part === 'cool' }, host);
 }
 const button = (label, attrs, kind = 'secondary') => `<button type="button" class="button button-${kind}" ${attrs}>${label}</button>`;
 const swaps = (ex, index) => {
@@ -63,6 +81,8 @@ export function decorate(box, session) {
       card.querySelectorAll('input, select, button:not([data-effort])').forEach(el => { el.disabled = true; });
       if (!ex.swapped && open === i) card.insertAdjacentHTML('beforeend', swaps(ex, i));
     } else if (open === i) {
+      const marked = Object.values(session.prepPain || {}).find(area => (find(ex.id) || ex).avoid?.includes(area));
+      if (marked) card.querySelector('.set-list').insertAdjacentHTML('beforebegin', `<p>You marked ${AREAS[marked].toLowerCase()} pain in the warm-up. This exercise may load it. Go very light, or tap This hurts to swap or skip.</p>`);
       card.insertAdjacentHTML('beforeend', button('This hurts', `data-hurt="${i}"`));
       const lib = find(ex.id);
       if (lib && !lib.custom) {
@@ -77,6 +97,7 @@ export function decorate(box, session) {
     }
   });
   animate();
+  mountStep(box, session);
   if (ctx.shown !== undefined && ctx.shown !== open) box.querySelector('article:not(.collapsed) [data-timer], article.workout-exercise:not(.collapsed)')?.closest('article').scrollIntoView({ block: 'start' });
   ctx.shown = open;
 }
@@ -92,15 +113,35 @@ export function initSession(context) {
   document.addEventListener('click', event => {
     const session = ctx.state.sessions.active;
     if (!session) return;
-    const el = event.target.closest('[data-hurt],[data-hurt-area],[data-hurt-swap],[data-hurt-skip],[data-effort],[data-step],[data-skip],[data-timer],[data-open]');
+    const el = event.target.closest('[data-hurt],[data-hurt-area],[data-hurt-swap],[data-hurt-skip],[data-effort],[data-step],[data-skip],[data-timer],[data-open],[data-goto],[data-prep-hurt],[data-prep-area]');
     if (!el || (el.matches('article') && event.target.closest('button,input,select,summary,label,a,.guide-figure'))) return;
     const d = el.dataset, list = session.exercises, index = Number(d.hurt ?? d.i), ex = list[index];
     if (d.timer) {
-      const end = Date.now() + d.timer * 1000, tick = setInterval(() => { const s = Math.max(0, Math.ceil((end - Date.now()) / 1000)); el.textContent = s ? `${s}s` : 'Time'; if (!s || !el.isConnected) { clearInterval(tick); if (!s) navigator.vibrate?.(200); } }, 250);
+      // One timer at a time. Tapping a running timer stops it.
+      const running = timer && timer.el;
+      if (timer) { clearInterval(timer.tick); timer.el.textContent = timer.label; timer = null; }
+      if (running === el) return;
+      const end = Date.now() + d.timer * 1000, label = el.textContent;
+      const show = () => {
+        const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+        el.textContent = s ? `${clock(s)} · tap to stop` : 'Time';
+        if (!s || !el.isConnected) { clearInterval(timer.tick); timer = null; if (!s) navigator.vibrate?.(200); }
+      };
+      timer = { el, label, tick: setInterval(show, 250) };
+      show();
       return;
     }
-    if (d.open !== undefined) { const to = /^\d+$/.test(d.open) ? Number(d.open) : d.open; if (ctx.shown === to) return; ctx.open = to; }
-    else if (d.step || d.skip) { const part = d.step || d.skip; session.prep = { ...session.prep, [part]: d.skip ? 99 : (session.prep?.[part] || 0) + 1 }; ctx.open = d.step && session.prep[part] < prepFor(session, ctx.state.profile)[part].length ? part : undefined; }
+    if (d.prepHurt) { ctx.asking = d.prepHurt; ctx.open = d.prepHurt; ctx.render(); return; }
+    ctx.asking = undefined;
+    if (d.goto) { session.prep = { ...session.prep, [d.goto]: Number(d.n) }; ctx.open = d.goto; }
+    else if (d.prepArea) {
+      const part = d.part, steps = prepFor(session, ctx.state.profile)[part], at = session.prep?.[part] || 0;
+      session.prepPain = { ...session.prepPain, [steps[at].name]: d.prepArea };
+      session.prep = { ...session.prep, [part]: nextStep(session, steps, at + 1) };
+      ctx.open = part;
+    }
+    else if (d.open !== undefined) { const to = /^\d+$/.test(d.open) ? Number(d.open) : d.open; if (ctx.shown === to) return; ctx.open = to; }
+    else if (d.step || d.skip) { const part = d.step || d.skip; session.prep = { ...session.prep, [part]: d.skip ? 99 : nextStep(session, prepFor(session, ctx.state.profile)[part], (session.prep?.[part] || 0) + 1) }; ctx.open = d.step && session.prep[part] < prepFor(session, ctx.state.profile)[part].length ? part : undefined; }
     else if (d.effort) { ex.effort = Number(d.effort); for (const log of ex.logs) if (log.kind !== 'warmup') log.rpe = ex.effort; }
     else if (d.hurt) { stopExercise(ex); ctx.open = index; }
     else if (d.hurtArea) ex.painArea = d.hurtArea;

@@ -230,3 +230,7 @@ summary{cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .workout-exercise .guide-figure svg, .prep-card .guide-figure svg { max-height: 260px; width: 100%; }
 body:has(#workoutContent article.workout-exercise) .pwa-bar { display: none !important; }
 .workout-exercise .guide-figure ~ .muted { display: none; }
+/* v0.21.0 warm-up steps */
+.step-list{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.step-list .button{min-width:44px;min-height:44px;padding:0}
+.step-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
