@@ -5,9 +5,7 @@ export default {
   focus: 'legs',
   pattern: 'squat',
   equipment: 'gym',
-  gear: [
-    'machines'
-  ],
+  gear: ['barbell','rack'],
   avoid: [
     'knee',
     'lower_back'

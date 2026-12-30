@@ -5,9 +5,7 @@ export default {
   focus: 'arms',
   pattern: 'extension',
   equipment: 'gym',
-  gear: [
-    'machines'
-  ],
+  gear: ['cables'],
   avoid: [
     'elbow',
     'wrist'

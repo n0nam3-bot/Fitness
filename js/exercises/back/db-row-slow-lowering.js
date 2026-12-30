@@ -18,7 +18,7 @@ export default {
   look: 'db-row',
   extra: true,
   demo: {
-    movement: 'bbrow',
+    movement: 'onearmrow',
     setup: 'Set up as for the single-arm dumbbell row. Lower for 3 seconds.'
   }
 };

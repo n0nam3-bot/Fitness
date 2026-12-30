@@ -1,67 +1,11 @@
+import MOVEMENTS from './guides/index.js';
 import BUILT_IN from './exercises/index.js';
 // Offline form guides and stick-figure diagrams. No network, no dependencies.
 // Pose: head, shoulder, elbow, hand, hip, knee, foot as x,y pairs. hot: t torso, u upper arm, f forearm, q thigh, c shin.
-const P = (hot, joint, start, finish, steps, avoid, second) => ({ hot, joint, start, finish, steps, avoid, second });
-export const PATTERNS = {
-  fly: P('tu', 'shoulder', '14,64 26,68 26,52 26,36 58,68 72,66 76,90', '14,64 26,68 28,69 30,60 58,68 72,66 76,90', ['Keep a soft bend in your elbows.', 'Open only as far as is comfortable.', 'Squeeze your chest to bring the weights together.'], ['Straightening or locking the elbows', 'Dropping below a comfortable stretch'], 'Front shoulders'),
-  sideplank: P('t', 'hip', '18,58 28,64 28,90 42,91 56,86 72,89 90,91', '18,58 28,64 28,90 42,91 58,74 74,82 90,91', ['Put your elbow under your shoulder.', 'Lift until your body is one straight line.', 'Hold, breathe, then switch sides.'], ['Hips rolling forward or back', 'Sinking into the shoulder'], 'Glutes, shoulders'),
-  pullup: P('tu', 'shoulder', '45,30 48,40 49,24 50,8 48,66 50,80 42,92', '43,9 46,20 60,22 50,8 46,46 48,64 38,76', ['Hang with straight arms and brace.', 'Pull your elbows down toward your ribs until your chin clears the bar.', 'Lower all the way under control.'], ['Swinging or kicking', 'Stopping short of straight arms'], 'Biceps, core'),
-  bbrow: P('tu', 'back', '77,38 66,42 65,57 64,72 42,56 52,72 50,92', '77,38 66,42 52,42 58,53 42,56 52,72 50,92', ['Hinge to a flat back with soft knees.', 'Pull the bar to your lower ribs.', 'Lower until your arms are straight.'], ['Lower back rounding', 'Standing up to move the weight'], 'Biceps, lower back'),
-  thrust: P('qt', 'hip', '14,60 24,66 34,76 46,80 46,84 66,68 72,90', '14,60 24,66 36,66 49,61 50,66 70,68 72,90', ['Rest your upper back on the bench, bar across your hips.', 'Drive through your heels until your torso is level.', 'Lower your hips with control.'], ['Arching your lower back at the top', 'Pushing through your toes'], 'Hamstrings, core'),
-  chestpress: P('tuf', 'shoulder', '42,29 44,40 34,51 49,50 44,68 64,68 66,90', '42,29 44,40 59,43 74,41 44,68 64,68 66,90', ['Sit back with the handles level with your chest.', 'Press forward until your arms are nearly straight.', 'Bring the handles back under control.'], ['Shoulders rolling forward', 'Locking your elbows hard'], 'Triceps, front shoulders'),
-  facepull: P('tu', 'shoulder', '50,17 50,29 65,33 80,28 50,53 50,72 50,92', '50,17 50,29 38,24 52,19 50,53 50,72 50,92', ['Stand tall with your arms reaching to the anchor.', 'Pull toward your forehead with elbows high and wide.', 'Return slowly.'], ['Elbows dropping', 'Leaning back'], 'Upper back, rear shoulders'),
-  legext: P('q', 'knee', '40,30 42,42 46,56 52,68 46,68 66,68 66,89', '40,30 42,42 46,56 52,68 46,68 66,68 87,66', ['Line your knees up with the machine pivot.', 'Straighten your legs without kicking.', 'Lower slowly.'], ['Swinging the weight', 'Hips lifting off the seat'], 'Front of the thighs'),
-  shrug: P('t', 'shoulder', '50,18 50,31 50,46 50,61 50,56 50,74 50,92', '50,13 50,26 50,41 50,56 50,56 50,74 50,92', ['Stand tall with straight arms.', 'Lift your shoulders straight up toward your ears.', 'Lower fully.'], ['Rolling your shoulders', 'Bending your elbows to lift'], 'Upper back'),
-  front: P('u', 'shoulder', '50,17 50,29 51,44 52,59 50,53 50,72 50,92', '50,17 50,29 65,30 81,29 50,53 50,72 50,92', ['Stand tall with the weight in front of your thighs.', 'Raise to shoulder height with soft elbows.', 'Lower slowly.'], ['Swinging your back', 'Lifting above shoulder height'], 'Front shoulders'),
-  deadlift: P('qgt', 'back', '50,17 50,29 51,44 52,58 50,52 50,72 50,92', '72,48 60,53 58,69 57,85 36,66 57,70 50,92', ['Start with the bar over mid foot and brace.', 'Push the floor away and stand tall.', 'Send hips back and lower the bar to the floor.'], ['Lower back rounding', 'Bar drifting away from your legs'], 'Glutes, hamstrings, back'),
-  squat: P('qt', 'knee', '50,15 50,27 58,36 54,27 50,52 52,72 50,92', '58,33 52,43 62,50 58,42 36,68 60,70 50,92', ['Inhale and brace, then sit hips back and down.', 'Keep knees tracking over toes and feet flat.', 'Exhale as you drive up through the whole foot.'], ['Knees caving inward', 'Lower back rounding or heels lifting'], 'Glutes, core'),
-  legpress: P('qu', 'knee', '18,42 24,52 30,66 36,74 40,78 54,56 74,50', '18,42 24,52 30,66 36,74 40,78 62,66 84,54', ['Lower the platform under control while inhaling.', 'Stop before your hips curl off the pad.', 'Exhale and press without locking your knees hard.'], ['Hips lifting off the seat', 'Knees snapping straight'], 'Glutes, hamstrings'),
-  lunge: P('q', 'knee', '50,17 50,29 50,42 50,54 50,54 62,72 68,92', '50,30 50,42 50,55 50,67 50,68 68,72 68,92', ['Inhale and drop the back knee straight down.', 'Keep your front foot flat and torso tall.', 'Exhale and push through the front foot.'], ['Front knee collapsing inward', 'Bouncing the back knee on the floor'], 'Hamstrings, core'),
-  hinge: P('qt', 'hip', '50,15 50,27 52,41 53,55 50,53 51,72 50,92', '76,39 66,45 64,59 62,72 38,55 50,73 50,92', ['Inhale, brace and push hips back with soft knees.', 'Keep the weight close to your legs.', 'Exhale and drive hips forward to stand tall.'], ['Rounding the back', 'Leaning back hard at the top'], 'Glutes, back'),
-  bridge: P('q', 'hip', '14,86 24,86 36,89 48,89 52,86 66,68 74,90', '14,86 24,86 36,89 48,89 50,70 68,68 74,90', ['Exhale and lift hips by squeezing your glutes.', 'Pause with shoulders, hips and knees in line.', 'Inhale and lower slowly.'], ['Arching the lower back', 'Pushing through your toes'], 'Hamstrings, core'),
-  hpush: P('tu', 'elbow', '14,64 26,68 26,52 26,36 58,68 72,66 76,90', '14,64 26,68 38,78 32,62 58,68 72,66 76,90', ['Inhale and lower with elbows angled toward your ribs.', 'Touch or stop at a pain-free depth.', 'Exhale and press up until arms are straight.'], ['Elbows flared straight out', 'Wrists bent back'], 'Triceps, front shoulders'),
-  incline: P('tu', 'elbow', '22,36 30,46 32,32 34,18 52,70 70,68 74,92', '22,36 30,46 42,60 42,44 52,70 70,68 74,92', ['Inhale and lower the weights beside your upper chest.', 'Keep shoulder blades against the bench.', 'Exhale and press up and slightly together.'], ['Elbows flared wide', 'Bench set so steep it becomes a shoulder press'], 'Front shoulders, triceps'),
-  pushup: P('tu', 'elbow', '18,46 28,54 28,72 28,90 56,68 72,78 88,90', '18,68 28,74 42,78 28,90 56,80 72,84 88,90', ['Make one straight line from head to heels.', 'Inhale and lower your chest between your hands.', 'Exhale and push the floor away.'], ['Hips sagging', 'Elbows flared straight out'], 'Triceps, core'),
-  vpush: P('u', 'elbow', '50,19 50,31 58,42 58,28 50,56 50,74 50,92', '48,20 50,31 52,17 52,4 50,56 50,74 50,92', ['Squeeze glutes and brace.', 'Exhale and press up, moving your head through at the top.', 'Inhale and lower to your collarbone.'], ['Arching your lower back', 'Forcing a painful overhead range'], 'Triceps, upper chest'),
-  vpull: P('tu', 'elbow', '48,34 50,46 52,30 54,14 50,72 68,72 68,92', '48,34 50,46 60,58 56,42 50,72 68,72 68,92', ['Set shoulders down before you bend your arms.', 'Exhale and pull elbows toward your ribs.', 'Inhale and let the bar rise under control.'], ['Pulling behind the neck', 'Swinging your torso'], 'Biceps, rear shoulders'),
-  hpull: P('tu', 'elbow', '42,28 44,40 60,46 76,48 40,68 60,72 66,92', '42,28 44,40 32,54 50,52 40,68 60,72 66,92', ['Keep your chest tall and neck relaxed.', 'Exhale and draw elbows back.', 'Inhale and reach forward slowly.'], ['Shrugging toward your ears', 'Jerking with your lower back'], 'Biceps, rear shoulders'),
-  raise: P('u', 'shoulder', '50,18 50,30 55,44 57,58 50,56 50,74 50,92', '50,18 50,30 66,31 81,32 50,56 50,74 50,92', ['Raise arms out to the side with soft elbows, exhaling.', 'Stop about level with your shoulders.', 'Inhale and lower slowly.'], ['Swinging the weights', 'Shrugging'], 'Upper traps'),
-  curl: P('f', 'elbow', '50,16 50,28 50,43 53,57 50,54 50,73 50,92', '50,16 50,28 50,43 60,31 50,54 50,73 50,92', ['Keep elbows by your sides.', 'Exhale and curl without moving your torso.', 'Inhale and lower until arms are nearly straight.'], ['Swinging your hips', 'Wrists folding back'], 'Forearms'),
-  pushdown: P('u', 'elbow', '52,16 50,28 50,43 64,34 48,54 49,73 48,92', '52,16 50,28 50,43 53,58 48,54 49,73 48,92', ['Pin elbows to your sides.', 'Exhale and straighten your arms.', 'Inhale and return until you feel control slipping, no higher.'], ['Elbows drifting forward', 'Leaning your weight on the handle'], 'Forearms'),
-  ext: P('u', 'elbow', '50,19 50,31 54,16 42,24 50,56 50,74 50,92', '50,19 50,31 54,16 56,3 50,56 50,74 50,92', ['Brace with upper arms pointing up.', 'Inhale and lower behind your head in a comfortable range.', 'Exhale and straighten your elbows.'], ['Elbows flaring wide', 'Arching your lower back'], 'Forearms'),
-  legcurl: P('q', 'knee', '26,26 30,38 36,52 46,60 34,66 58,66 82,66', '26,26 30,38 36,52 46,60 34,66 58,66 56,90', ['Line your knees up with the machine pivot.', 'Exhale and pull your heels down and back.', 'Inhale and return slowly.'], ['Hips lifting off the seat', 'Letting the stack slam'], 'Calves'),
-  calf: P('c', 'knee', '50,16 50,28 52,42 52,55 50,54 50,73 50,92', '50,9 50,21 52,35 52,48 50,47 50,66 52,85', ['Stand tall and hold support if needed.', 'Exhale and rise onto the balls of your feet.', 'Pause, then inhale and lower slowly.'], ['Bouncing', 'Ankles rolling outward'], 'Feet'),
-  deadbug: P('t', 'hip', '18,82 30,84 30,70 30,56 56,84 56,66 72,66', '18,82 30,84 18,76 6,72 56,84 74,78 92,76', ['Press your lower back gently into the floor.', 'Exhale and extend the opposite arm and leg.', 'Inhale, return and switch sides.'], ['Lower back lifting', 'Holding your breath'], 'Hip flexors'),
-  pallof: P('t', 'elbow', '50,16 50,28 46,42 56,40 50,54 50,73 50,92', '50,16 50,28 64,38 80,38 50,54 50,73 50,92', ['Stand side-on to the cable and brace.', 'Exhale and press your hands straight out.', 'Resist turning, then return and breathe.'], ['Hips or shoulders rotating', 'Shrugging'], 'Glutes, shoulders'),
-  plank: P('t', 'shoulder', '18,66 28,72 28,90 14,91 56,77 72,83 88,90', '18,66 28,72 28,90 14,91 56,77 72,83 88,90', ['Stack elbows under shoulders.', 'Squeeze glutes and hold a straight line.', 'Breathe slowly; end the set when form slips.'], ['Hips sagging or piking', 'Holding your breath'], 'Shoulders, glutes')
-};
-// id: [pattern, setup]
-// Movement and setup text for each built-in exercise, from its own file.
 export const GUIDES = Object.fromEntries(BUILT_IN.map(e => [e.id, [e.demo.movement, e.demo.setup]]));
 // Plain cue while moving start to finish, then while moving back.
-export const CUES = {
-  fly: ['Open your arms wide. Breathe in.', 'Bring the weights together. Breathe out.'], sideplank: ['Lift your hips. Breathe out.', 'Lower with control. Breathe in.'],
-  deadlift: ['Stand up with the bar', 'Lower it to the floor'],
-  chestpress: ['Press the handles forward', 'Bring them back slowly'], facepull: ['Pull to your forehead', 'Reach back out'], legext: ['Straighten your legs', 'Lower slowly'], shrug: ['Shrug straight up', 'Lower fully'], front: ['Raise to shoulder height', 'Lower slowly'],
-  pullup: ['Pull elbows to ribs', 'Lower to straight arms'], bbrow: ['Pull to lower ribs', 'Lower with a flat back'], thrust: ['Drive hips up', 'Lower with control'],
-  squat: ['Sit down and back. Breathe in.', 'Stand up. Breathe out.'], legpress: ['Push the platform away. Breathe out.', 'Bring it back slowly. Breathe in.'],
-  lunge: ['Lower your back knee. Breathe in.', 'Push up through the front foot. Breathe out.'], hinge: ['Push your hips back. Breathe in.', 'Drive your hips forward and stand. Breathe out.'],
-  bridge: ['Lift your hips. Breathe out.', 'Lower slowly. Breathe in.'], hpush: ['Lower the weight to your chest. Breathe in.', 'Press it up. Breathe out.'],
-  incline: ['Lower to your upper chest. Breathe in.', 'Press up. Breathe out.'], pushup: ['Lower your chest. Breathe in.', 'Push the floor away. Breathe out.'],
-  vpush: ['Press overhead. Breathe out.', 'Lower to your collarbone. Breathe in.'], vpull: ['Pull your elbows down. Breathe out.', 'Let the bar rise slowly. Breathe in.'],
-  hpull: ['Pull your elbows back. Breathe out.', 'Reach forward slowly. Breathe in.'], raise: ['Lift out to the side. Breathe out.', 'Lower slowly. Breathe in.'],
-  curl: ['Curl the weight up. Breathe out.', 'Lower slowly. Breathe in.'], pushdown: ['Push your hands down. Breathe out.', 'Let them rise slowly. Breathe in.'],
-  ext: ['Straighten your arms overhead. Breathe out.', 'Lower behind your head. Breathe in.'], legcurl: ['Pull your heels back. Breathe out.', 'Return slowly. Breathe in.'],
-  calf: ['Rise onto your toes. Breathe out.', 'Lower your heels. Breathe in.'], deadbug: ['Reach one arm and leg away. Breathe out.', 'Bring them back. Breathe in.'],
-  pallof: ['Press straight out. Breathe out.', 'Bring your hands back in. Breathe in.'], plank: ['Hold still and breathe slowly.', 'Hold still and breathe slowly.']
-};
-// Variations whose movement differs from the exercise they borrow from.
-const variant = (name, base, start, finish) => { PATTERNS[name] = { ...PATTERNS[base], start, finish }; CUES[name] = CUES[base]; };
-variant('floorpress', 'hpush', '14,84 26,88 26,72 26,56 58,88 70,70 76,90', '14,84 26,88 38,90 32,74 58,88 70,70 76,90');
-variant('hangsquat', 'squat', '50,15 50,27 50,40 50,53 50,52 52,72 50,92', '58,33 52,43 54,56 56,69 36,68 60,70 50,92');
-variant('chestgm', 'hinge', '50,15 50,27 56,39 52,31 50,53 51,72 50,92', '76,39 66,45 64,57 70,49 38,55 50,73 50,92');
-variant('pullthrough', 'hinge', '50,15 50,27 49,41 48,55 50,53 51,72 50,92', '76,39 66,45 56,58 45,68 38,55 50,73 50,92');
-variant('kneelpull', 'vpull', '48,34 50,46 52,30 54,14 50,72 54,91 34,91', '48,34 50,46 60,58 56,42 50,72 54,91 34,91');
+export const PATTERNS = MOVEMENTS;
+export const CUES = Object.fromEntries(Object.entries(MOVEMENTS).map(([k, m]) => [k, m.cues]));
 export function patternFor(ex, pattern) {
   const n = ex.name;
   if (/floor press/i.test(n)) return 'floorpress';
@@ -80,8 +24,8 @@ function project([x, y, z], [turn, tilt]) {
   const x1 = X * Math.cos(a) + z * Math.sin(a), z1 = z * Math.cos(a) - X * Math.sin(a);
   return [+x1.toFixed(1), +(Y * Math.cos(t) + z1 * Math.sin(t)).toFixed(1), z1 * Math.cos(t) - Y * Math.sin(t)];
 }
-const BACK_LEG = ['40,72 30,92', '44,88 24,92'];
-const PRESS = ['floorpress', 'kneelpull', 'sideplank', 'chestpress', 'facepull', 'pushup', 'hpush', 'incline', 'vpush', 'vpull', 'hpull', 'pallof', 'pullup', 'bbrow', 'thrust'];
+const BACK_LEG = { lunge: ['40,72 30,92', '44,88 24,92'], reverselunge: ['60,72 60,92', '36,88 16,92'] };
+const PRESS = ['floorpress', 'kneelpull', 'sideplank', 'chestpress', 'facepull', 'pushup', 'hpush', 'incline', 'vpush', 'vpull', 'hpull', 'pallof', 'pullup', 'bbrow', 'onearmrow', 'thrust'];
 const polar = (a, b) => [Math.hypot(b[0] - a[0], b[1] - a[1]), Math.atan2(b[1] - a[1], b[0] - a[0])];
 const lerp = (a, b, k) => a + (b - a) * k;
 // Rotates a limb segment from its start angle to its finish angle.
@@ -113,7 +57,7 @@ function body(key, k, name = '') {
   const oneSide = key === 'deadbug' || /single|one.?arm/i.test(name);
   const side = s => {
     const q = oneSide && s < 0 ? from : p;
-    const at = (i, w) => key === 'fly' && (i === 2 || i === 3) ? [q[i][0], q[i][1], s * (w + k * (i === 2 ? 14 : 30))] : key === 'sideplank' && s < 0 && (i === 2 || i === 3) ? [q[1][0], q[1][1] - (i === 2 ? 15 : 30), 0] : key === 'raise' ? [50 + s * (q[i][0] - 50 + w), q[i][1], 0] : [q[i][0], q[i][1], s * w];
+    const at = (i, w) => key === 'fly' && (i === 2 || i === 3) ? [q[i][0], q[i][1], s * (w + k * (i === 2 ? 14 : 30))] : key === 'sideplank' && s < 0 && (i === 2 || i === 3) ? (i === 2 ? [(q[1][0] + q[4][0]) / 2 - 4, (q[1][1] + q[4][1]) / 2 - 13, 0] : [q[4][0] - 3, q[4][1] - 6, 0]) : key === 'raise' ? [50 + s * (q[i][0] - 50 + w), q[i][1], 0] : [q[i][0], q[i][1], s * w];
     const [shoulder, elbow, hand, hip, knee, foot] = [at(1, 9), at(2, 11), at(3, 11), at(4, 6), at(5, 7), at(6, 7)];
     return { shoulder, elbow, hand, hip, knee, foot };
   };
@@ -124,16 +68,17 @@ const STANDING_UPPER = ['curl', 'vpush', 'raise', 'ext'];
 function setupFor(key, ex) {
   const has = g => ex.gear.includes(g), smith = /smith/i.test(ex.name), machine = has('machines');
   return { has, smith, machine, seated: STANDING_UPPER.includes(key) && ((machine && !smith) || /seated/i.test(ex.name)),
-    onBack: (has('barbell') || smith) && ((key === 'squat' && !/front/i.test(ex.name)) || key === 'lunge' || /good morning/i.test(ex.name) || (key === 'calf' && smith)) };
+    onBack: (has('barbell') || smith) && ((key === 'squat' && !/front/i.test(ex.name)) || !!BACK_LEG[key] || /good morning/i.test(ex.name) || (key === 'calf' && smith)) };
 }
 const seatDrop = (key, ex) => setupFor(key, ex).seated ? 92 - (points(PATTERNS[key].start)[4][1] + 20) : 0;
 export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' }) {
   const g = PATTERNS[key], k = at === 'start' ? 0 : at === 'finish' ? 1 : at;
   const { head, sides, from } = body(key, k, ex.name), [near, far] = sides, parts = [];
   const { has, smith, machine, seated, onBack } = setupFor(key, ex), oneArm = id === 'db-row';
-  if (key === 'lunge') {
-    const leg = i => [0, 1].map(n => lerp(points(BACK_LEG[0])[i][n], points(BACK_LEG[1])[i][n], k));
+  if (BACK_LEG[key]) {
+    const leg = i => [0, 1].map(n => lerp(points(BACK_LEG[key][0])[i][n], points(BACK_LEG[key][1])[i][n], k));
     far.knee = [...leg(0), -7]; far.foot = [...leg(1), -7];
+    if (key === 'reverselunge') far.foot[1] -= 8 * Math.sin(Math.PI * k); // the back foot lifts as it steps
   }
   if (seated) {
     const dy = seatDrop(key, ex);
@@ -141,15 +86,16 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
     for (const s of sides) {
       for (const n of ['shoulder', 'elbow', 'hand', 'hip']) s[n] = [s[n][0], s[n][1] + dy, s[n][2]];
       const [x, y, z] = s.hip, front = key === 'raise';
-      s.knee = front ? [x, y + 2, 16] : [x + 18, y, z];
-      s.foot = front ? [x, y + 20, 16] : [x + 20, y + 20, z];
+      const out = x > 50 ? 8 : -8; // knees apart, so the thighs read from the front
+      s.knee = front ? [x + out, y + 7, 15] : [x + 18, y, z];
+      s.foot = front ? [x + out, y + 21, 16] : [x + 20, y + 20, z];
     }
   }
   if (onBack) for (const s of sides) {
     const [x, y] = s.shoulder;
     s.elbow = [x - 5, y + 11, s.elbow[2]]; s.hand = [x + 2, y + 1, s.hand[2]];
   }
-  if (oneArm) { far.elbow = [69, 57, -11]; far.hand = [73, 72, -11]; far.knee = [56, 74, -8]; far.foot = [36, 74, -8]; }
+  if (oneArm) { far.elbow = [71, 60, -11]; far.hand = [74, 73, -11]; far.knee = [46, 73, -8]; far.foot = [26, 73, -8]; }
   const line = (a, b, color, width, bias = 0) => {
     const p = project(a, view), q = project(b, view);
     parts.push([(p[2] + q[2]) / 2 + bias, `<path d="M${p[0]},${p[1]}L${q[0]},${q[1]}" stroke="var(--${color})" stroke-width="${width}"/>`]);
@@ -201,7 +147,7 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
   for (const s of sides) {
     for (const [n, a, b, w] of [['q', s.hip, s.knee, 11.5], ['c', s.knee, s.foot, 8.5], ['u', s.shoulder, s.elbow, 8], ['f', s.elbow, s.hand, 6.5]]) line(a, b, g.hot.includes(n) ? 'accent' : 'muted', w);
     dot(s.hand, 3, 'muted');
-    if (['hangsquat', 'chestgm', 'pullthrough', 'squat', 'lunge', 'hinge', 'raise', 'curl', 'pushdown', 'ext', 'vpush', 'pallof', 'calf', 'bbrow', 'thrust', 'facepull', 'shrug', 'front'].includes(key)) {
+    if (['hangsquat', 'chestgm', 'pullthrough', 'squat', 'lunge', 'reverselunge', 'onearmrow', 'hinge', 'raise', 'curl', 'pushdown', 'ext', 'vpush', 'pallof', 'calf', 'bbrow', 'thrust', 'facepull', 'shrug', 'front'].includes(key)) {
       const [x, y, z] = s.foot;
       line(s.foot, key === 'raise' ? [x, y, z + 7] : [x + 7, key === 'calf' ? 93 : y, z], 'muted', 5);
     }
@@ -234,7 +180,7 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
       if (i && !['raise', 'pallof'].includes(key)) return;
       let a = fixed && [...fixed, 0];
       if (key === 'raise') a = band ? s.foot : [50 - (i ? -24 : 24), 93, 0];
-      else if (key === 'pallof') a = [near.hand[0], near.hand[1], -36];
+      else if (key === 'pallof') a = [56, 40, -40];
       else if (key === 'pullup') a = near.hand;
       else if (band && !['pushdown', 'pullthrough', 'kneelpull', 'floorpress', 'ext', 'vpull', 'hpull', 'facepull', 'hpush', 'incline'].includes(key)) a = s.foot;
       if (!a) return;
@@ -309,7 +255,7 @@ if (typeof document !== 'undefined') {
     const look = ex.look || ex.id;
     const [pattern, setup] = GUIDES[ex.id], g = PATTERNS[patternFor(ex, pattern)];
     kit = ex;
-    [key, id, clock, view, rate] = [patternFor(ex, pattern), look, 0, { fly: [65, 35], sideplank: [0, 0] }[pattern] || [30, 10], 1];
+    [key, id, clock, view, rate] = [patternFor(ex, pattern), look, 0, PATTERNS[patternFor(ex, pattern)].view || [30, 10], 1];
     if (!dialog) {
       dialog = document.body.appendChild(document.createElement('dialog'));
       dialog.className = 'guide-dialog';

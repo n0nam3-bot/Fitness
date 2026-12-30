@@ -161,6 +161,9 @@
 - [x] **v0.20.3: One file per exercise**
   - [x] Exercise data organized by body area.
 
+- [x] **v0.20.4: Guide fixes**
+  - [x] Correct variation equipment, redrawn poses, one file per movement.
+
 ## Planned Enhancements
 
 - [ ] Later: users bring their own 3D model for demonstrations.

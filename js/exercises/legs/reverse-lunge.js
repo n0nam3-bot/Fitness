@@ -17,7 +17,7 @@ export default {
   base: 'split-squat',
   extra: true,
   demo: {
-    movement: 'lunge',
+    movement: 'reverselunge',
     setup: 'Stand tall, then step one foot back.'
   }
 };

@@ -1,6 +1,6 @@
 # Fitness — FILE INDEX
 
-Complete repository tree and exact raw GitHub URLs for the `main` branch, current as of v0.20.3. Update this file in every project ZIP.
+Complete repository tree and exact raw GitHub URLs for the `main` branch, current as of v0.20.4. Update this file in every project ZIP.
 
 ```text
 Fitness/
@@ -31,6 +31,7 @@ Fitness/
 │   ├── exercises/ (index.js, retired.js, one file per exercise by body area)
 │   ├── engine.js
 │   ├── guides.js
+│   ├── guides/ (index.js and one file per movement)
 │   ├── reports.js
 │   ├── beyond.js
 │   ├── portability.js
@@ -233,3 +234,42 @@ Fitness/
 | `js/exercises/arms/db-extension-slow-lowering.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/exercises/arms/db-extension-slow-lowering.js |
 | `js/exercises/index.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/exercises/index.js |
 | `js/exercises/retired.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/exercises/retired.js |
+| `js/guides/index.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/index.js |
+| `js/guides/fly.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/fly.js |
+| `js/guides/sideplank.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/sideplank.js |
+| `js/guides/pullup.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/pullup.js |
+| `js/guides/bbrow.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/bbrow.js |
+| `js/guides/thrust.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/thrust.js |
+| `js/guides/chestpress.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/chestpress.js |
+| `js/guides/facepull.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/facepull.js |
+| `js/guides/legext.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/legext.js |
+| `js/guides/shrug.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/shrug.js |
+| `js/guides/front.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/front.js |
+| `js/guides/deadlift.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/deadlift.js |
+| `js/guides/squat.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/squat.js |
+| `js/guides/legpress.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/legpress.js |
+| `js/guides/lunge.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/lunge.js |
+| `js/guides/hinge.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/hinge.js |
+| `js/guides/bridge.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/bridge.js |
+| `js/guides/hpush.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/hpush.js |
+| `js/guides/incline.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/incline.js |
+| `js/guides/pushup.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/pushup.js |
+| `js/guides/vpush.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/vpush.js |
+| `js/guides/vpull.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/vpull.js |
+| `js/guides/hpull.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/hpull.js |
+| `js/guides/raise.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/raise.js |
+| `js/guides/curl.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/curl.js |
+| `js/guides/pushdown.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/pushdown.js |
+| `js/guides/ext.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/ext.js |
+| `js/guides/legcurl.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/legcurl.js |
+| `js/guides/calf.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/calf.js |
+| `js/guides/deadbug.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/deadbug.js |
+| `js/guides/pallof.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/pallof.js |
+| `js/guides/plank.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/plank.js |
+| `js/guides/floorpress.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/floorpress.js |
+| `js/guides/hangsquat.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/hangsquat.js |
+| `js/guides/chestgm.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/chestgm.js |
+| `js/guides/pullthrough.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/pullthrough.js |
+| `js/guides/kneelpull.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/kneelpull.js |
+| `js/guides/reverselunge.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/reverselunge.js |
+| `js/guides/onearmrow.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/guides/onearmrow.js |

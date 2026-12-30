@@ -15,7 +15,7 @@ export default {
   rating: 5,
   difficulty: 1,
   demo: {
-    movement: 'bbrow',
+    movement: 'onearmrow',
     setup: 'One hand and knee on a bench, back flat, other foot out for balance.'
   }
 };

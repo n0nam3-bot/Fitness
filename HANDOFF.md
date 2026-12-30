@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.20.3
+- **Version:** v0.20.4
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -84,10 +84,11 @@ The archive root must contain repository-relative paths directly (for example `i
 | v0.20.1 | Pain scores and return plan | `js/return.js`; optional `settings.returnPlan`, session `painBefore`, `painAfter`, `returnStage`. Own variations replace the borrowed list. No new keys. |
 | v0.20.2 | README cleanup | Release notes removed from README; audit blocks their return. |
 | v0.20.3 | One file per exercise | Exercise data, setup text and difficulty moved to `js/exercises/`. No behavior or storage changes. |
+| v0.20.4 | Guide fixes | Variation equipment matches the main lift. Movements moved to `js/guides/`; side plank, reverse lunge, one-arm row, anti-rotation press and seated raise redrawn. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.20.3`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
+The schema marker is `fitness.v1.schema` with value `0.20.4`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
 
 | Key | Shape / purpose |
 |---|---|
@@ -220,7 +221,7 @@ Follow `DESIGN.md` for any UI change.
 
 ## v0.4.4 form guides
 
-- `js/guides.js`: `GUIDES[id]` is `[pattern, setup]`; `PATTERNS` holds poses and cues. Each exercise file needs `demo` or the audit fails. Any `[data-guide]` button opens the dialog.
+- `js/guides.js`: `GUIDES[id]` is `[pattern, setup]`; Poses, cues and default view are in `js/guides/`, one file per movement; add new ones to its `index.js`, `sw.js` and `FILE_INDEX.md`. Each exercise file needs `demo` or the audit fails. Any `[data-guide]` button opens the dialog.
 
 ## v0.4.5 animation
 

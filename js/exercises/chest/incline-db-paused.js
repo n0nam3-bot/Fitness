@@ -5,9 +5,7 @@ export default {
   focus: 'push',
   pattern: 'press',
   equipment: 'dumbbells',
-  gear: [
-    'dumbbells'
-  ],
+  gear: ['dumbbells','bench'],
   avoid: [
     'shoulder',
     'wrist'

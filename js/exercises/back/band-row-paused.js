@@ -5,9 +5,7 @@ export default {
   focus: 'pull',
   pattern: 'pull',
   equipment: 'home',
-  gear: [
-    'bodyweight'
-  ],
+  gear: ['bands'],
   avoid: [
     'shoulder'
   ],
