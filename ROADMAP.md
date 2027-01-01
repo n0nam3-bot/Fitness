@@ -211,27 +211,28 @@
 - [x] **v0.23.1: Check-in polish**
   - [x] Shorter check-in, clearer start button, badge on one line.
 
+- [x] **v0.23.2: Shorter screens**
+  - [x] Plan days fold up, next one on top; exercise controls tucked away.
+
 ## Planned Enhancements
 
 Order agreed with the owner on 1 January 2027.
 
-- [ ] **v0.23.1: Shorter screens**
-  - [ ] Plan days fold up, next one on top.
-- [ ] **v0.23.2: Home setup**
+- [ ] **v0.23.3: Home setup**
   - [ ] Say what you can anchor or sit on; only matching moves.
-- [ ] **v0.23.3: Bands and bodyweight**
+- [ ] **v0.23.4: Bands and bodyweight**
   - [ ] Progress by reps or a harder variation.
-- [ ] **v0.23.4: Pain history**
+- [ ] **v0.23.5: Pain history**
   - [ ] Trends by body area and the exercises before them.
-- [ ] **v0.23.5: Rest days**
+- [ ] **v0.23.6: Rest days**
   - [ ] Start mobility or cardio from Today.
-- [ ] **v0.23.6: Short on time**
+- [ ] **v0.23.7: Short on time**
   - [ ] 20, 30 or 45 minute versions that keep the main lifts.
-- [ ] **v0.23.7: Form guides**
+- [ ] **v0.23.8: Form guides**
   - [ ] Review every animation from several angles.
-- [ ] **v0.23.8: Share and restore**
+- [ ] **v0.23.9: Share and restore**
   - [ ] Send one routine; preview a backup before restoring.
-- [ ] **v0.23.9: Real phones**
+- [ ] **v0.23.10: Real phones**
   - [ ] IPhone, Android, screen reader and contrast checks.
 
 - [ ] **v1.0.0: Reliability**
