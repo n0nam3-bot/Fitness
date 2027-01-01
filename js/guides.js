@@ -26,6 +26,20 @@ make('legraise', '50,28 50,40 50,24 50,8 50,64 50,78 50,92', '50,28 50,40 50,24 
 make('crunch', '50,30 50,42 56,36 52,30 46,66 56,90 34,91', '66,56 58,62 66,66 70,56 46,68 56,90 34,91', 'Curl your ribs toward your hips. Breathe out.', 'Uncurl slowly. Breathe in.', ['Pulling with your arms', 'Sitting back onto your heels'], 'Hip flexors', 't', 'hip');
 make('nordic', '50,22 50,34 56,46 58,36 50,62 50,88 30,90', '84,66 74,72 78,86 86,90 62,80 50,88 30,90', 'Lower forward slowly. Breathe in.', 'Push off lightly and pull back up. Breathe out.', ['Bending at the hips', 'Dropping without control'], 'Glutes', 'q', 'knee');
 make('birddog', '24,58 34,62 34,76 34,90 62,64 62,88 78,90', '22,56 34,62 20,58 6,56 62,64 78,62 93,60', 'Reach one arm and the opposite leg out. Breathe out.', 'Bring them back. Breathe in.', ['Twisting your hips', 'Sagging your lower back'], 'Glutes', 't', 'hip');
+make('pecdeck', '50,22 50,34 52,38 58,38 50,68 68,68 68,92', '50,22 50,34 62,38 76,38 50,68 68,68 68,92', 'Bring your arms together. Breathe out.', 'Open slowly. Breathe in.', ['Opening past a comfortable stretch', 'Shrugging'], 'Front shoulders', 'tu', 'shoulder');
+make('revdeck', '50,22 50,34 62,38 76,38 50,68 68,68 68,92', '50,22 50,34 50,38 54,38 50,68 68,68 68,92', 'Sweep your arms out and back. Breathe out.', 'Return slowly. Breathe in.', ['Using momentum', 'Shrugging'], 'Upper back', 'tu', 'shoulder');
+make('crossover', '50,16 50,28 52,30 56,26 50,54 56,73 60,92', '52,17 52,29 62,40 72,50 50,54 56,73 60,92', 'Bring your hands down and together. Breathe out.', 'Open slowly. Breathe in.', ['Bending and pressing your elbows', 'Leaning on the weight'], 'Front shoulders', 'tu', 'shoulder');
+make('abduct', '48,22 48,34 52,48 56,62 48,68 66,68 66,92', '48,22 48,34 52,48 56,62 48,68 66,68 66,92', 'Press your knees apart. Breathe out.', 'Return slowly. Breathe in.', ['Rocking your body', 'Letting the weights slam'], 'Hips', 'q', 'knee');
+make('adduct', '48,22 48,34 52,48 56,62 48,68 66,68 66,92', '48,22 48,34 52,48 56,62 48,68 66,68 66,92', 'Squeeze your knees together. Breathe out.', 'Open slowly. Breathe in.', ['Forcing the stretch', 'Jerking the weight'], 'Hips', 'q', 'knee');
+make('landmine', '50,16 50,28 52,42 60,32 50,54 50,73 50,92', '52,17 52,29 64,22 76,14 50,54 50,73 50,92', 'Press up and forward. Breathe out.', 'Lower to your shoulder. Breathe in.', ['Arching your lower back', 'Flaring your elbow'], 'Triceps', 'u', 'elbow');
+make('carry', '50,15 50,27 50,41 50,55 50,54 60,72 66,92', '50,15 50,27 50,41 50,55 50,54 52,73 50,92', 'Take a short, steady step.', 'Keep breathing and stay tall.', ['Leaning to one side', 'Shrugging'], 'Grip, traps', 't', 'knee');
+make('lyingcurl', '14,62 26,66 24,78 30,86 56,68 72,68 88,68', '14,62 26,66 24,78 30,86 56,68 72,68 72,52', 'Pull your heels toward your hips. Breathe out.', 'Lower slowly. Breathe in.', ['Lifting your hips', 'Swinging'], 'Calves', 'q', 'knee');
+make('seatedcalf', '50,26 50,38 54,50 62,62 50,68 68,68 68,90', '50,26 50,38 54,48 62,57 50,68 68,61 70,86', 'Raise your heels. Breathe out.', 'Lower into a gentle stretch. Breathe in.', ['Bouncing', 'Cutting the range short'], 'Feet', 'c', 'knee');
+make('kickback', '54,18 54,30 64,40 74,44 48,54 50,73 50,92', '56,20 56,32 66,40 74,44 48,54 34,66 20,76', 'Drive your leg back. Breathe out.', 'Return under control. Breathe in.', ['Arching your lower back', 'Swinging the leg'], 'Hamstrings', 'q', 'hip');
+make('revcrunch', '14,84 26,88 40,90 54,90 56,88 56,70 72,70', '14,84 26,88 40,90 54,90 54,80 40,66 50,52', 'Curl your hips up. Breathe out.', 'Lower slowly. Breathe in.', ['Swinging your legs', 'Pulling with your neck'], 'Hip flexors', 't', 'hip');
+// Sideways spread (start, finish) for front-facing movements, by joint index.
+const SPREAD = { pecdeck: { 2: [18, 0], 3: [24, -8] }, revdeck: { 2: [0, 18], 3: [-8, 24] }, crossover: { 2: [18, 4], 3: [26, -8] }, abduct: { 5: [-2, 14], 6: [-2, 14] }, adduct: { 5: [14, -2], 6: [14, -2] } };
+for (const [k, v] of Object.entries({ pecdeck: [70, 20], revdeck: [70, 20], crossover: [70, 15], abduct: [75, 25], adduct: [75, 25] })) PATTERNS[k].view = v;
 const variant = (name, base, start, finish) => { PATTERNS[name] = { ...PATTERNS[base], start, finish }; if (typeof CUES !== 'undefined') CUES[name] = CUES[base]; };
 variant('inclinepush', 'pushup', '18,34 28,42 28,56 28,70 56,62 72,76 88,90', '20,52 30,58 44,62 28,70 56,72 72,81 88,90');
 variant('kneepush', 'pushup', '18,46 28,54 28,72 28,90 52,72 68,90 84,74', '18,68 28,74 42,78 28,90 52,82 68,90 84,74');
@@ -69,10 +83,10 @@ function body(key, k, name = '') {
   if (['deadbug', 'legcurl', 'legext'].includes(key)) { p[5] = swing(p[4], from[4], from[5], to[4], to[5], k); p[6] = swing(p[5], from[5], from[6], to[5], to[6], k); }
   else p[5] = joint(p[4], p[6], from, to, [4, 5, 6], k);
   if (/goblet split/i.test(name)) { p[2] = [p[1][0] + 4, p[1][1] + 13]; p[3] = [p[1][0] + 9, p[1][1] + 5]; }
-  const oneSide = key === 'deadbug' || key === 'birddog' || /single|one.?arm/i.test(name);
+  const oneSide = key === 'deadbug' || key === 'birddog' || key === 'kickback' || /suitcase/i.test(name) && key !== 'carry' || /single|one.?arm/i.test(name);
   const side = s => {
-    const q = oneSide && s < 0 ? from : p;
-    const at = (i, w) => key === 'fly' && (i === 2 || i === 3) ? [q[i][0], q[i][1], s * (w + k * (i === 2 ? 14 : 30))] : key === 'sideplank' && s < 0 && (i === 2 || i === 3) ? (i === 2 ? [(q[1][0] + q[4][0]) / 2 - 4, (q[1][1] + q[4][1]) / 2 - 13, 0] : [q[4][0] - 3, q[4][1] - 6, 0]) : (key === 'raise' || key === 'armcircle') ? [50 + s * (q[i][0] - 50 + w), q[i][1], 0] : [q[i][0], q[i][1], s * w];
+    const q = key === 'carry' && s < 0 ? p.map(([x, y], i) => [i > 4 ? 100 - x : x, y]) : oneSide && s < 0 ? from : p;
+    const at = (i, w) => SPREAD[key]?.[i] ? [q[i][0], q[i][1], s * (w + SPREAD[key][i][0] + (SPREAD[key][i][1] - SPREAD[key][i][0]) * k)] : key === 'fly' && (i === 2 || i === 3) ? [q[i][0], q[i][1], s * (w + k * (i === 2 ? 14 : 30))] : key === 'sideplank' && s < 0 && (i === 2 || i === 3) ? (i === 2 ? [(q[1][0] + q[4][0]) / 2 - 4, (q[1][1] + q[4][1]) / 2 - 13, 0] : [q[4][0] - 3, q[4][1] - 6, 0]) : (key === 'raise' || key === 'armcircle') ? [50 + s * (q[i][0] - 50 + w), q[i][1], 0] : [q[i][0], q[i][1], s * w];
     const [shoulder, elbow, hand, hip, knee, foot] = [at(1, 9), at(2, 11), at(3, 11), at(4, 6), at(5, 7), at(6, 7)];
     return { shoulder, elbow, hand, hip, knee, foot };
   };
@@ -161,6 +175,8 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
     if (machine && !smith) { for (const z of [-11, 11]) pad([sx - 6, sy - 6, z], [sx + 6, sy - 6, z], 6); post(sx - 14, sy - 6); pad([sx - 14, sy - 6, 0], [sx, sy - 6, 0], 3); }
   }
   if (key === 'dip') { const [x, y] = near.hand; for (const z of [-16, 16]) { line([x - 13, y, z], [x + 13, y, z], 'text', 3); post(x - 11, y, z); } }
+  if (key === 'lyingcurl') { pad([22, 74, 0], [68, 74, 0], 7); post(30, 74); post(62, 74); }
+  if (['pecdeck', 'revdeck', 'abduct', 'adduct', 'seatedcalf'].includes(key)) { pad([40, 74, 0], [58, 74, 0]); post(50, 74); }
   if (key === 'inclinepush') { pad([18, 74, 0], [38, 74, 0], 7); post(20, 74); post(36, 74); }
   if (key === 'seatedcurl') {
     pad([38, 75, 0], [58, 75, 0]); post(48, 75);
@@ -213,15 +229,16 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
   if (has('bands') && key === 'bridge') line(near.knee, far.knee, 'text', 3, 8);
   else if (has('cables') || has('bands')) {
     const band = has('bands'), color = 'text', width = band ? 2.4 : 1.2;
-    const fixed = { straightarm: [80, 0], crunch: [62, -6], curl: [80, 93], vpush: [22, 93], pushdown: [70, 0], ext: [14, 88], vpull: [56, -10], hpull: [96, 48], facepull: [96, 22], hpush: [8, 86], incline: [8, 90], front: [18, 93], hinge: [8, 90], pullthrough: [10, 80], kneelpull: [56, -10], floorpress: [8, 86], chestpress: [10, 40] }[key];
+    const fixed = { kickback: [84, 90], lyingcurl: [92, 84], straightarm: [80, 0], crunch: [62, -6], curl: [80, 93], vpush: [22, 93], pushdown: [70, 0], ext: [14, 88], vpull: [56, -10], hpull: [96, 48], facepull: [96, 22], hpush: [8, 86], incline: [8, 90], front: [18, 93], hinge: [8, 90], pullthrough: [10, 80], kneelpull: [56, -10], floorpress: [8, 86], chestpress: [10, 40] }[key];
     if (id === 'band-pulldown' || id === 'band-pressdown') line(near.hand, far.hand, color, width);
     else sides.forEach((s, i) => {
-      if (i && !['raise', 'pallof'].includes(key)) return;
+      if (i && !['raise', 'pallof', 'crossover'].includes(key)) return;
       let a = fixed && [...fixed, 0];
       if ((key === 'raise' || key === 'armcircle')) a = band ? s.foot : [50 - (i ? -24 : 24), 93, 0];
       else if (key === 'pallof') a = [56, 40, -40];
+      else if (key === 'crossover') a = [46, 2, i ? -44 : 44];
       else if (key === 'pullup') a = near.hand;
-      else if (band && !['straightarm', 'crunch', 'pushdown', 'pullthrough', 'kneelpull', 'floorpress', 'ext', 'vpull', 'hpull', 'facepull', 'hpush', 'incline'].includes(key)) a = s.foot;
+      else if (band && !['kickback', 'lyingcurl', 'straightarm', 'crunch', 'pushdown', 'pullthrough', 'kneelpull', 'floorpress', 'ext', 'vpull', 'hpull', 'facepull', 'hpush', 'incline'].includes(key)) a = s.foot;
       if (!a) return;
       line(a, key === 'pullup' ? near.knee : s.hand, color, width, 3);
       if (key !== 'pullup' && a !== s.foot) { dot(a, 3, color); if (a[1] > 0 && a[1] < 94) post(a[0], a[1], a[2]); }

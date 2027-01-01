@@ -153,6 +153,32 @@ import x_hanging_leg_raise from './core/hanging-leg-raise.js';
 import x_bird_dog from './core/bird-dog.js';
 import x_incline_pushup from './chest/incline-pushup.js';
 import x_knee_pushup from './chest/knee-pushup.js';
+import x_pec_deck from './chest/pec-deck.js';
+import x_cable_crossover from './chest/cable-crossover.js';
+import x_reverse_pec_deck from './shoulders/reverse-pec-deck.js';
+import x_rear_delt_fly from './shoulders/rear-delt-fly.js';
+import x_landmine_press from './shoulders/landmine-press.js';
+import x_neutral_pulldown from './back/neutral-pulldown.js';
+import x_neutral_cable_row from './back/neutral-cable-row.js';
+import x_chest_db_row from './back/chest-db-row.js';
+import x_smith_row from './back/smith-row.js';
+import x_neutral_floor_press from './chest/neutral-floor-press.js';
+import x_smith_bench from './chest/smith-bench.js';
+import x_ez_curl from './arms/ez-curl.js';
+import x_reverse_curl from './arms/reverse-curl.js';
+import x_band_hammer_curl from './arms/band-hammer-curl.js';
+import x_machine_preacher from './arms/machine-preacher.js';
+import x_lying_leg_curl from './legs/lying-leg-curl.js';
+import x_band_leg_curl from './legs/band-leg-curl.js';
+import x_seated_calf from './legs/seated-calf.js';
+import x_hip_abduction from './legs/hip-abduction.js';
+import x_hip_adduction from './legs/hip-adduction.js';
+import x_glute_kickback from './legs/glute-kickback.js';
+import x_single_leg_rdl from './legs/single-leg-rdl.js';
+import x_band_squat from './legs/band-squat.js';
+import x_farmer_carry from './core/farmer-carry.js';
+import x_suitcase_carry from './core/suitcase-carry.js';
+import x_reverse_crunch from './core/reverse-crunch.js';
 
 export default [
   x_bench,
@@ -307,5 +333,31 @@ export default [
   x_hanging_leg_raise,
   x_bird_dog,
   x_incline_pushup,
-  x_knee_pushup
+  x_knee_pushup,
+  x_pec_deck,
+  x_cable_crossover,
+  x_reverse_pec_deck,
+  x_rear_delt_fly,
+  x_landmine_press,
+  x_neutral_pulldown,
+  x_neutral_cable_row,
+  x_chest_db_row,
+  x_smith_row,
+  x_neutral_floor_press,
+  x_smith_bench,
+  x_ez_curl,
+  x_reverse_curl,
+  x_band_hammer_curl,
+  x_machine_preacher,
+  x_lying_leg_curl,
+  x_band_leg_curl,
+  x_seated_calf,
+  x_hip_abduction,
+  x_hip_adduction,
+  x_glute_kickback,
+  x_single_leg_rdl,
+  x_band_squat,
+  x_farmer_carry,
+  x_suitcase_carry,
+  x_reverse_crunch
 ];

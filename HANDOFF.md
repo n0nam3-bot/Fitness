@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.22.3
+- **Version:** v0.22.4
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -93,10 +93,11 @@ The archive root must contain repository-relative paths directly (for example `i
 | v0.22.1 | Adaptive check-in | `js/adapt.js`: rest if pain 7+, score under 35, or sleep under 4 with energy 1; recovery if pain 4+, score under 50 or sleep under 5; reduced if score under 65 or sleep under 6. Soreness 6+ trims, 9+ removes. `active.checkin` and check `pain` are new optional fields. |
 | v0.22.2 | Practice sets | `practicePlan` in adapt.js; `settings.warmupKg` (default 5 lb or 2.5 kg). Halved on recovery level or that muscle sore 8+. |
 | v0.22.3 | Catalog and pain area | New movements are files in `js/exercises/` with `extra` and `difficulty`. Check `painArea`: 4 to 6 swaps or removes matching `avoid` exercises; 1 to 3 lightens them. |
+| v0.22.4 | More alternatives | 26 exercise files; front-view `SPREAD` movements in guides.js. No safe swap is assumed for knee squats or elbow curls and extensions. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.22.3`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
+The schema marker is `fitness.v1.schema` with value `0.22.4`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
 
 | Key | Shape / purpose |
 |---|---|

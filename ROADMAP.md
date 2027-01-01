@@ -189,12 +189,11 @@
 - [x] **v0.22.3: More exercises and pain location**
   - [x] 24 beginner to advanced movements, one file each; check-in pain area swaps only the affected lifts.
 
+- [x] **v0.22.4: Bodybuilding coverage and alternatives**
+  - [x] 26 movements: machines, carries and more swap options.
+
 ## Planned Enhancements
 
-- [ ] **v0.22.4: Bodybuilding coverage**
-  - [ ] Pec deck, cable crossover, reverse pec deck, lying and seated calf/leg curl variants, hip abduction and adduction, loaded carries.
-
-- [ ] Later: users bring their own 3D model for demonstrations.
 - [ ] **v1.0.0: Reliability**
   - [ ] Real-device Safari and Firefox checks.
   - [ ] Screen reader and performance check on real phones.
