@@ -398,7 +398,7 @@ function hydrateReadinessForm(){
   const form=$('#readinessForm');if(!form)return;
   if(today){form.elements.sleepHours.value=today.sleepHours;form.elements.energy.value=today.energy;form.elements.stress.value=today.stress;}
   else {form.elements.sleepHours.value='7.5';form.elements.energy.value='3';form.elements.stress.value='3';}
-  form.elements.pain.value=String(today?.pain??0);
+  form.elements.pain.value=String(today?.pain??0);form.elements.painArea.value=today?.painArea||'';
   RECOVERY_MUSCLES.forEach(muscle=>{
     const input=form.querySelector(`[data-soreness="${muscle.id}"]`);const output=form.querySelector(`[data-soreness-value="${muscle.id}"]`);
     const value=today?.soreness?.[muscle.id] ?? 0;input.value=String(value);output.value=String(value);
@@ -455,7 +455,7 @@ function saveReadinessCheckin(){
   const form=$('#readinessForm');const data=new FormData(form);const soreness=Object.fromEntries(RECOVERY_MUSCLES.map(muscle=>[muscle.id,Number(data.get(`soreness-${muscle.id}`)||0)]));
   const sleepHours=Number(data.get('sleepHours')),energy=Number(data.get('energy')),stress=Number(data.get('stress'));
   if(!Number.isFinite(sleepHours)||sleepHours<0||sleepHours>12){toast('Enter sleep between 0 and 12 hours.',true);return;}
-  const now=new Date();const record={dayKey:todayKey(),date:now.toISOString(),sleepHours,energy,stress,soreness,pain:Number(data.get('pain')||0)};
+  const now=new Date();const record={dayKey:todayKey(),date:now.toISOString(),sleepHours,energy,stress,soreness,pain:Number(data.get('pain')||0),painArea:String(data.get('painArea')||'')};
   const index=state.progress.readinessChecks.findIndex(item=>item.dayKey===record.dayKey);
   if(index>=0)state.progress.readinessChecks[index]=record;else state.progress.readinessChecks.push(record);
   state.progress.readinessChecks=state.progress.readinessChecks.slice(-180);

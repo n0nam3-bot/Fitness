@@ -4,9 +4,11 @@ const MUSCLES = { Chest: ['chest'], 'Upper chest': ['chest'], Back: ['back'], Sh
 export const LEVELS = { rest: 'Rest day', recovery: 'Recovery session', reduced: 'Reduced session', normal: 'Planned session' };
 export function assessCheckin(check) {
   const { score } = calculateReadiness(check), sleep = Number(check.sleepHours), energy = Number(check.energy), stress = Number(check.stress), pain = Number(check.pain) || 0;
-  const level = pain >= 7 || score < 35 || (sleep < 4 && energy <= 1) ? 'rest' : pain >= 4 || score < 50 || sleep < 5 ? 'recovery' : score < 65 || sleep < 6 ? 'reduced' : 'normal';
-  const reasons = [sleep < 6 && `${sleep} hours of sleep`, energy <= 2 && 'low energy', stress >= 4 && 'high stress', pain >= 4 && `pain ${pain} of 10`, Object.values(check.soreness || {}).some(v => v >= 6) && 'sore muscles'].filter(Boolean);
-  return { level, score, reasons: reasons.length ? reasons : [`check-in score ${score}`], soreness: check.soreness || {} };
+  const area = pain > 0 ? check.painArea || '' : '';
+  let level = pain >= 7 || score < 35 || (sleep < 4 && energy <= 1) ? 'rest' : (pain >= 4 && !area) || score < 50 || sleep < 5 ? 'recovery' : score < 65 || sleep < 6 ? 'reduced' : 'normal';
+  if (area && pain >= 4 && level === 'normal') level = 'reduced';
+  const reasons = [sleep < 6 && `${sleep} hours of sleep`, energy <= 2 && 'low energy', stress >= 4 && 'high stress', (pain >= 4 || area) && `${area ? area.replace('_', ' ') + ' ' : ''}pain ${pain} of 10`, Object.values(check.soreness || {}).some(v => v >= 6) && 'sore muscles'].filter(Boolean);
+  return { level, score, area, pain, reasons: reasons.length ? reasons : [`check-in score ${score}`], soreness: check.soreness || {} };
 }
 const lighter = (kg, factor) => kg ? Math.round(kg * factor * 2) / 2 : kg;
 const rank = e => ['machines', 'bodyweight', 'bands', 'dumbbells', 'cables'].findIndex(g => e.gear?.includes(g)) + 1 || 9;
@@ -17,8 +19,19 @@ export function adaptDay(day, status, substitutes) {
     const sore = Math.max(0, ...(MUSCLES[ex.muscle] || []).map(m => Number(status.soreness[m]) || 0));
     if (sore >= 9) { changes.push(`${ex.name}: left out, ${ex.muscle.toLowerCase()} very sore`); continue; }
     const notes = [];
+    if (status.area && ex.avoid?.includes(status.area)) {
+      if (status.pain >= 4) {
+        const safe = substitutes(ex.id).find(e => !e.avoid?.includes(status.area) && e.difficulty !== 2 && !used.has(e.id) && !e.name.includes(','));
+        if (!safe) { changes.push(`${ex.name}: left out to protect your ${status.area.replace('_', ' ')}`); continue; }
+        used.add(safe.id);
+        notes.push(`swapped to ${safe.name} to protect your ${status.area.replace('_', ' ')}`);
+        const { look, base, extra, ...kept } = ex;
+        ex = { ...kept, ...safe, targetWeightKg: 0 };
+      } else notes.push(`stop if ${status.area.replace('_', ' ')} pain rises`);
+    }
     let factor = status.level === 'recovery' ? 0.75 : status.level === 'reduced' ? 0.9 : 1;
     if (sore >= 6) factor = Math.min(factor, 0.85);
+    if (status.area && original.avoid?.includes(status.area)) factor = Math.min(factor, status.pain >= 4 ? 0.75 : 0.9);
     if (status.level === 'recovery') {
       // Same kind of movement first, then the easiest equipment. Comma names are tempo variants.
       const kind = ex.name.split(' ').at(-1).toLowerCase(), order = e => (e.name.toLowerCase().includes(kind) ? 0 : 10) + rank(e);

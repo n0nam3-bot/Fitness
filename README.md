@@ -1,4 +1,4 @@
-# Unbenched v0.22.2
+# Unbenched v0.22.3
 
 A free, private strength-training tracker that runs in your browser and works offline. No account, ads, API keys or dependencies.
 

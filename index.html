@@ -52,6 +52,7 @@
       <details class="panel today-log" id="todayCheckin" open><summary>Daily check-in <span class="done-badge" hidden>✓ Done today</span></summary><form id="readinessForm" class="readiness-form">
               <div class="field-grid three-col">
                  <label class="field"><span>Pain right now (0 none, 10 worst)</span><select name="pain"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option><option value="6">6</option><option value="7">7</option><option value="8">8</option><option value="9">9</option><option value="10">10</option></select></label>
+                 <label class="field"><span>Where does it hurt?</span><select name="painArea"><option value="">Not sure or no pain</option><option value="shoulder">Shoulder</option><option value="elbow">Elbow</option><option value="wrist">Wrist</option><option value="neck">Neck</option><option value="lower_back">Lower back</option><option value="hip">Hip</option><option value="knee">Knee</option><option value="ankle">Ankle</option></select></label>
                  
                 <label class="field"><span>Sleep last night</span><div class="input-wrap"><input type="number" name="sleepHours" min="0" max="12" step="0.5" value="7.5" required><small>hours</small></div></label>
                 <label class="field"><span>Energy</span><select name="energy" required><option value="1">1 · Very low</option><option value="2">2 · Low</option><option value="3" selected>3 · Fair</option><option value="4">4 · Good</option><option value="5">5 · High</option></select></label>
@@ -206,7 +207,7 @@
       <div class="safety-notice backup-notice"><span>ⓘ</span><p><strong>Local-first storage:</strong> Nothing is synced to an account or cloud. Your browser is the only storage location. Export a backup before clearing browser data or switching devices.</p></div><div class="backup-status" id="backupStatus" aria-live="polite"></div>
     </section>
 
-    <footer class="app-footer"><span>Unbenched <b>v0.22.2</b></span><span>Your data stays on this device.</span></footer>
+    <footer class="app-footer"><span>Unbenched <b>v0.22.3</b></span><span>Your data stays on this device.</span></footer>
   </main>
 </div>
 <div class="sr-only" id="srStatus" role="status"></div>

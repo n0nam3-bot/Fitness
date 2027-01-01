@@ -129,6 +129,30 @@ import x_pressdown_paused from './arms/pressdown-paused.js';
 import x_pressdown_slow_lowering from './arms/pressdown-slow-lowering.js';
 import x_db_extension_paused from './arms/db-extension-paused.js';
 import x_db_extension_slow_lowering from './arms/db-extension-slow-lowering.js';
+import x_preacher_curl from './arms/preacher-curl.js';
+import x_incline_curl from './arms/incline-curl.js';
+import x_concentration_curl from './arms/concentration-curl.js';
+import x_skull_crusher from './arms/skull-crusher.js';
+import x_dip from './arms/dip.js';
+import x_jm_press from './arms/jm-press.js';
+import x_pin_press from './chest/pin-press.js';
+import x_incline_fly from './chest/incline-fly.js';
+import x_straight_arm_pulldown from './back/straight-arm-pulldown.js';
+import x_t_bar_row from './back/t-bar-row.js';
+import x_meadows_row from './back/meadows-row.js';
+import x_seal_row from './back/seal-row.js';
+import x_chin_up from './back/chin-up.js';
+import x_deficit_deadlift from './legs/deficit-deadlift.js';
+import x_sumo_deadlift from './legs/sumo-deadlift.js';
+import x_nordic_curl from './legs/nordic-curl.js';
+import x_bulgarian_split from './legs/bulgarian-split.js';
+import x_pendulum_squat from './legs/pendulum-squat.js';
+import x_belt_squat from './legs/belt-squat.js';
+import x_cable_crunch from './core/cable-crunch.js';
+import x_hanging_leg_raise from './core/hanging-leg-raise.js';
+import x_bird_dog from './core/bird-dog.js';
+import x_incline_pushup from './chest/incline-pushup.js';
+import x_knee_pushup from './chest/knee-pushup.js';
 
 export default [
   x_bench,
@@ -259,5 +283,29 @@ export default [
   x_pressdown_paused,
   x_pressdown_slow_lowering,
   x_db_extension_paused,
-  x_db_extension_slow_lowering
+  x_db_extension_slow_lowering,
+  x_preacher_curl,
+  x_incline_curl,
+  x_concentration_curl,
+  x_skull_crusher,
+  x_dip,
+  x_jm_press,
+  x_pin_press,
+  x_incline_fly,
+  x_straight_arm_pulldown,
+  x_t_bar_row,
+  x_meadows_row,
+  x_seal_row,
+  x_chin_up,
+  x_deficit_deadlift,
+  x_sumo_deadlift,
+  x_nordic_curl,
+  x_bulgarian_split,
+  x_pendulum_squat,
+  x_belt_squat,
+  x_cable_crunch,
+  x_hanging_leg_raise,
+  x_bird_dog,
+  x_incline_pushup,
+  x_knee_pushup
 ];

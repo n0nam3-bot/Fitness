@@ -8,6 +8,9 @@ export const PATTERNS = MOVEMENTS;
 export const CUES = Object.fromEntries(Object.entries(MOVEMENTS).map(([k, m]) => [k, m.cues]));
 export function patternFor(ex, pattern) {
   const n = ex.name;
+  if (/incline push/i.test(n)) return 'inclinepush';
+  if (/knee push/i.test(n)) return 'kneepush';
+  if (/preacher|concentration|incline dumbbell curl/i.test(n)) return 'seatedcurl';
   if (/floor press/i.test(n)) return 'floorpress';
   if (/sumo squat|^dumbbell squat$/i.test(n)) return 'hangsquat';
   if (/pull.?through/i.test(n)) return 'pullthrough';
@@ -15,6 +18,18 @@ export function patternFor(ex, pattern) {
   if (/kneeling pulldown/i.test(n)) return 'kneelpull';
   return pattern;
 }
+const make = (name, start, finish, go, back, avoid, second, hot, joint) => { PATTERNS[name] = { hot, joint, start, finish, steps: [go, back], avoid, second }; CUES[name] = [go, back]; };
+make('skull', '14,64 26,68 26,52 26,36 58,68 72,66 76,90', '14,64 26,68 24,52 11,57 58,68 72,66 76,90', 'Bend your elbows toward your forehead. Breathe in.', 'Straighten your arms. Breathe out.', ['Moving your upper arms', 'Flaring your elbows'], 'Forearms', 'u', 'elbow');
+make('dip', '50,24 50,36 52,50 52,64 50,62 54,76 44,86', '52,40 48,50 36,56 52,64 48,76 52,89 42,95', 'Lower until your elbows are near 90 degrees. Breathe in.', 'Press up. Breathe out.', ['Dropping too deep', 'Shrugging'], 'Chest', 'tu', 'elbow');
+make('straightarm', '52,16 50,28 64,24 76,18 46,54 49,73 48,92', '52,16 50,28 52,43 54,57 46,54 49,73 48,92', 'Sweep the bar to your thighs. Breathe out.', 'Let it rise slowly. Breathe in.', ['Bending your elbows', 'Swinging your torso'], 'Triceps', 'tu', 'shoulder');
+make('legraise', '50,28 50,40 50,24 50,8 50,64 50,78 50,92', '50,28 50,40 50,24 50,8 50,64 68,60 68,76', 'Raise your knees. Breathe out.', 'Lower slowly. Breathe in.', ['Swinging', 'Arching your lower back'], 'Grip', 't', 'hip');
+make('crunch', '50,30 50,42 56,36 52,30 46,66 56,90 34,91', '66,56 58,62 66,66 70,56 46,68 56,90 34,91', 'Curl your ribs toward your hips. Breathe out.', 'Uncurl slowly. Breathe in.', ['Pulling with your arms', 'Sitting back onto your heels'], 'Hip flexors', 't', 'hip');
+make('nordic', '50,22 50,34 56,46 58,36 50,62 50,88 30,90', '84,66 74,72 78,86 86,90 62,80 50,88 30,90', 'Lower forward slowly. Breathe in.', 'Push off lightly and pull back up. Breathe out.', ['Bending at the hips', 'Dropping without control'], 'Glutes', 'q', 'knee');
+make('birddog', '24,58 34,62 34,76 34,90 62,64 62,88 78,90', '22,56 34,62 20,58 6,56 62,64 78,62 93,60', 'Reach one arm and the opposite leg out. Breathe out.', 'Bring them back. Breathe in.', ['Twisting your hips', 'Sagging your lower back'], 'Glutes', 't', 'hip');
+const variant = (name, base, start, finish) => { PATTERNS[name] = { ...PATTERNS[base], start, finish }; if (typeof CUES !== 'undefined') CUES[name] = CUES[base]; };
+variant('inclinepush', 'pushup', '18,34 28,42 28,56 28,70 56,62 72,76 88,90', '20,52 30,58 44,62 28,70 56,72 72,81 88,90');
+variant('kneepush', 'pushup', '18,46 28,54 28,72 28,90 52,72 68,90 84,74', '18,68 28,74 42,78 28,90 52,82 68,90 84,74');
+variant('seatedcurl', 'curl', '50,24 50,36 52,50 56,63 48,68 68,68 68,92', '50,24 50,36 52,50 63,39 48,68 68,68 68,92');
 // Equipment drawn per exercise.
 // Fixed point each cable or band pulls from.
 const points = s => s.split(' ').map(v => v.split(',').map(Number));
@@ -25,7 +40,7 @@ function project([x, y, z], [turn, tilt]) {
   return [+x1.toFixed(1), +(Y * Math.cos(t) + z1 * Math.sin(t)).toFixed(1), z1 * Math.cos(t) - Y * Math.sin(t)];
 }
 const BACK_LEG = { march: ['50,72 50,92', '50,72 50,92'], seatedmarch: ['62,64 62,92', '62,64 62,92'], hipflexor: ['36,90 18,90', '38,90 18,90'], calfstretch: ['38,73 28,92', '40,74 28,92'], lunge: ['40,72 30,92', '44,88 24,92'], reverselunge: ['60,72 60,92', '36,88 16,92'] };
-const PRESS = ['armcircle', 'march', 'seatedmarch', 'shallow', 'squeeze', 'wallpush', 'hipcircle', 'neckturn', 'doorway', 'catcow', 'hipflexor', 'hamstretch', 'calfstretch', 'breathe', 'floorpress', 'kneelpull', 'sideplank', 'chestpress', 'facepull', 'pushup', 'hpush', 'incline', 'vpush', 'vpull', 'hpull', 'pallof', 'pullup', 'bbrow', 'onearmrow', 'thrust'];
+const PRESS = ['inclinepush', 'kneepush', 'armcircle', 'march', 'seatedmarch', 'shallow', 'squeeze', 'wallpush', 'hipcircle', 'neckturn', 'doorway', 'catcow', 'hipflexor', 'hamstretch', 'calfstretch', 'breathe', 'floorpress', 'kneelpull', 'sideplank', 'chestpress', 'facepull', 'pushup', 'hpush', 'incline', 'vpush', 'vpull', 'hpull', 'pallof', 'pullup', 'bbrow', 'onearmrow', 'thrust'];
 const polar = (a, b) => [Math.hypot(b[0] - a[0], b[1] - a[1]), Math.atan2(b[1] - a[1], b[0] - a[0])];
 const lerp = (a, b, k) => a + (b - a) * k;
 // Rotates a limb segment from its start angle to its finish angle.
@@ -54,7 +69,7 @@ function body(key, k, name = '') {
   if (['deadbug', 'legcurl', 'legext'].includes(key)) { p[5] = swing(p[4], from[4], from[5], to[4], to[5], k); p[6] = swing(p[5], from[5], from[6], to[5], to[6], k); }
   else p[5] = joint(p[4], p[6], from, to, [4, 5, 6], k);
   if (/goblet split/i.test(name)) { p[2] = [p[1][0] + 4, p[1][1] + 13]; p[3] = [p[1][0] + 9, p[1][1] + 5]; }
-  const oneSide = key === 'deadbug' || /single|one.?arm/i.test(name);
+  const oneSide = key === 'deadbug' || key === 'birddog' || /single|one.?arm/i.test(name);
   const side = s => {
     const q = oneSide && s < 0 ? from : p;
     const at = (i, w) => key === 'fly' && (i === 2 || i === 3) ? [q[i][0], q[i][1], s * (w + k * (i === 2 ? 14 : 30))] : key === 'sideplank' && s < 0 && (i === 2 || i === 3) ? (i === 2 ? [(q[1][0] + q[4][0]) / 2 - 4, (q[1][1] + q[4][1]) / 2 - 13, 0] : [q[4][0] - 3, q[4][1] - 6, 0]) : (key === 'raise' || key === 'armcircle') ? [50 + s * (q[i][0] - 50 + w), q[i][1], 0] : [q[i][0], q[i][1], s * w];
@@ -118,8 +133,8 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
   for (const x of [4, 27, 50, 73, 96]) line([x, 95, -24], [x, 95, 24], 'line', .8, -200);
   const [sx, sy] = near.shoulder, [hx, hy] = near.hip;
   if (/box squat/i.test(ex.name)) { pad([26, 76, 0], [44, 76, 0], 9); post(30, 76); post(40, 76); }
-  if (/hack/i.test(ex.name)) { pad([sx - 8, sy, 0], [hx - 8, hy, 0], 7); line([14, 95, 0], [46, 18, 0], 'line', 3, -40); }
-  if (key === 'incline' || ((key === 'hpush' || key === 'fly') && has('bench'))) {
+  if (/hack|pendulum/i.test(ex.name)) { pad([sx - 8, sy, 0], [hx - 8, hy, 0], 7); line([14, 95, 0], [46, 18, 0], 'line', 3, -40); }
+  if (key === 'incline' || ((key === 'hpush' || key === 'fly' || key === 'skull') && has('bench'))) {
     const a = [from[1][0] - 10, from[1][1] + (key === 'incline' ? -4 : 7), 0], b = [from[4][0] + 3, from[4][1] + 7, 0];
     pad(a, b, 9); post(a[0], a[1]); post(b[0], b[1]);
   }
@@ -145,7 +160,15 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
     pad([near.foot[0] + 3, 95, -12], [near.foot[0] + 3, 95, 12], 6);
     if (machine && !smith) { for (const z of [-11, 11]) pad([sx - 6, sy - 6, z], [sx + 6, sy - 6, z], 6); post(sx - 14, sy - 6); pad([sx - 14, sy - 6, 0], [sx, sy - 6, 0], 3); }
   }
-  if (key === 'pullup') {
+  if (key === 'dip') { const [x, y] = near.hand; for (const z of [-16, 16]) { line([x - 13, y, z], [x + 13, y, z], 'text', 3); post(x - 11, y, z); } }
+  if (key === 'inclinepush') { pad([18, 74, 0], [38, 74, 0], 7); post(20, 74); post(36, 74); }
+  if (key === 'seatedcurl') {
+    pad([38, 75, 0], [58, 75, 0]); post(48, 75);
+    if (/preacher/i.test(ex.name)) { pad([52, 46, 0], [64, 62, 0], 6); post(62, 62); }
+    if (/incline/i.test(ex.name)) { pad([40, 34, 0], [42, 68, 0], 6); }
+  }
+  if (/belt squat/i.test(ex.name)) line(near.hip, [near.hip[0], 95, 0], 'text', 2);
+  if (key === 'pullup' || key === 'legraise') {
     const [x, y] = near.hand;
     line([x, y, -28], [x, y, 28], 'text', 3); for (const z of [-28, 28]) post(x, y, z);
     if (machine) { const [kx, ky] = near.knee; pad([kx - 9, ky + 5, 0], [kx + 7, ky + 5, 0]); post(kx, ky + 5); }
@@ -190,7 +213,7 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
   if (has('bands') && key === 'bridge') line(near.knee, far.knee, 'text', 3, 8);
   else if (has('cables') || has('bands')) {
     const band = has('bands'), color = 'text', width = band ? 2.4 : 1.2;
-    const fixed = { curl: [80, 93], vpush: [22, 93], pushdown: [70, 0], ext: [14, 88], vpull: [56, -10], hpull: [96, 48], facepull: [96, 22], hpush: [8, 86], incline: [8, 90], front: [18, 93], hinge: [8, 90], pullthrough: [10, 80], kneelpull: [56, -10], floorpress: [8, 86], chestpress: [10, 40] }[key];
+    const fixed = { straightarm: [80, 0], crunch: [62, -6], curl: [80, 93], vpush: [22, 93], pushdown: [70, 0], ext: [14, 88], vpull: [56, -10], hpull: [96, 48], facepull: [96, 22], hpush: [8, 86], incline: [8, 90], front: [18, 93], hinge: [8, 90], pullthrough: [10, 80], kneelpull: [56, -10], floorpress: [8, 86], chestpress: [10, 40] }[key];
     if (id === 'band-pulldown' || id === 'band-pressdown') line(near.hand, far.hand, color, width);
     else sides.forEach((s, i) => {
       if (i && !['raise', 'pallof'].includes(key)) return;
@@ -198,7 +221,7 @@ export function diagram(key, at, id, view = [0, 0], ex = { gear: [], name: '' })
       if ((key === 'raise' || key === 'armcircle')) a = band ? s.foot : [50 - (i ? -24 : 24), 93, 0];
       else if (key === 'pallof') a = [56, 40, -40];
       else if (key === 'pullup') a = near.hand;
-      else if (band && !['pushdown', 'pullthrough', 'kneelpull', 'floorpress', 'ext', 'vpull', 'hpull', 'facepull', 'hpush', 'incline'].includes(key)) a = s.foot;
+      else if (band && !['straightarm', 'crunch', 'pushdown', 'pullthrough', 'kneelpull', 'floorpress', 'ext', 'vpull', 'hpull', 'facepull', 'hpush', 'incline'].includes(key)) a = s.foot;
       if (!a) return;
       line(a, key === 'pullup' ? near.knee : s.hand, color, width, 3);
       if (key !== 'pullup' && a !== s.foot) { dot(a, 3, color); if (a[1] > 0 && a[1] < 94) post(a[0], a[1], a[2]); }
