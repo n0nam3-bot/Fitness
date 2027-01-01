@@ -208,6 +208,9 @@
 - [x] **v0.23.0: Safety net**
   - [x] The audit taps through a whole workout before an upload is published.
 
+- [x] **v0.23.1: Check-in polish**
+  - [x] Shorter check-in, clearer start button, badge on one line.
+
 ## Planned Enhancements
 
 Order agreed with the owner on 1 January 2027.

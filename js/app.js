@@ -184,7 +184,7 @@ function renderOverview() {
   $('#overviewStreak').innerHTML=`${weekStreak(state.sessions.history)} <small>weeks</small>`;
   $('#startGuide').hidden=state.sessions.history.length>0;$('#startGuide').dataset.step=state.routines?.sessions?.length?3:1;
   const up=nextPlan(),next=up?.day;$('#nextWorkoutName').textContent=state.sessions.active?`${state.sessions.active.routineName} in progress`:next?.name||'Build your first plan';$('#nextWorkoutMeta').textContent=state.sessions.active?'Your active session is saved on this device.':next?`${up.trainedToday?'Done for today. This is next. ':up.rest?'Rest day on your calendar. This is next. ':''}${up.last?`Last: ${up.last.routineName}, ${new Date(up.last.startedAt).toLocaleDateString(undefined,{weekday:'short'})}. `:''}${next.exercises.length} exercises · ${profileSummary(p)}`:'Set your goal and equipment to create a tailored routine.';
-  $('#startWorkoutBtn').textContent=state.sessions.active?'Resume workout':next?'Start workout':'Set up my plan';renderCheckinFlag();document.body.classList.toggle('training',Boolean(state.sessions.active));$('#activeWorkoutDot').hidden=!state.sessions.active;
+  $('#startWorkoutBtn').textContent=state.sessions.active?'Resume workout':next?(todaysCheckin()?'Start workout':'Check in to start'):'Set up my plan';renderCheckinFlag();document.body.classList.toggle('training',Boolean(state.sessions.active));$('#activeWorkoutDot').hidden=!state.sessions.active;
   renderWeekly();drawWeightChart();
 }
 function renderWeekly() {
