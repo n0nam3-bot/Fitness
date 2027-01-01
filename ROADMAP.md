@@ -195,6 +195,9 @@
 - [x] **v0.22.5: Ready-made programs review**
   - [x] Gentle and advanced programs, new movements, full days under injury filters.
 
+- [x] **v0.22.6: Update indicator**
+  - [x] Automatic update checks and a header Update button.
+
 ## Planned Enhancements
 
 - [ ] **v1.0.0: Reliability**
