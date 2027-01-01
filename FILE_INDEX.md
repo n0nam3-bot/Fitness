@@ -53,6 +53,7 @@ Fitness/
 ├── sw.js
 ├── tests/
 │   ├── audit.js
+│   ├── flow.js
 │   ├── boot.js
 │   └── guides.js
 └── uploads/
@@ -341,3 +342,4 @@ Fitness/
 | `js/exercises/core/farmer-carry.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/exercises/core/farmer-carry.js |
 | `js/exercises/core/suitcase-carry.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/exercises/core/suitcase-carry.js |
 | `js/exercises/core/reverse-crunch.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/exercises/core/reverse-crunch.js |
+| `tests/flow.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/tests/flow.js |

@@ -201,16 +201,17 @@
 - [x] **v0.22.7: Scheduling audit**
   - [x] Today shows the next plan day; late workouts count on the calendar.
 
-## Planned Enhancements
-
-Order agreed with the owner on 1 January 2027.
-
 - [x] **v0.22.8: Protect data**
   - [x] Damaged records kept and flagged, no history limit, ask the browser to keep storage.
 - [x] **v0.22.9: Accuracy**
   - [x] Weights rounded to your plates, pain scores in CSV, README counts.
-- [ ] **v0.23.0: Safety net**
-  - [ ] Saved tests that tap through a whole workout.
+- [x] **v0.23.0: Safety net**
+  - [x] The audit taps through a whole workout before an upload is published.
+
+## Planned Enhancements
+
+Order agreed with the owner on 1 January 2027.
+
 - [ ] **v0.23.1: Shorter screens**
   - [ ] Plan days fold up, next one on top.
 - [ ] **v0.23.2: Home setup**
