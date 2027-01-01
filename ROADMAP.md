@@ -207,8 +207,8 @@ Order agreed with the owner on 1 January 2027.
 
 - [x] **v0.22.8: Protect data**
   - [x] Damaged records kept and flagged, no history limit, ask the browser to keep storage.
-- [ ] **v0.22.9: Accuracy**
-  - [ ] Weights rounded to your plates, pain scores in CSV, README counts.
+- [x] **v0.22.9: Accuracy**
+  - [x] Weights rounded to your plates, pain scores in CSV, README counts.
 - [ ] **v0.23.0: Safety net**
   - [ ] Saved tests that tap through a whole workout.
 - [ ] **v0.23.1: Shorter screens**

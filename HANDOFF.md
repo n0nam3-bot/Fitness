@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.22.8
+- **Version:** v0.22.9
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -98,10 +98,11 @@ The archive root must contain repository-relative paths directly (for example `i
 | v0.22.6 | Update indicator | The app checks for a new version on open, on return, on reconnect and every 15 minutes. A header button shows the download, then applies it. No storage changes. |
 | v0.22.7 | Scheduling audit | Today follows the last logged plan day (`nextUp` in `js/schedule.js`); calendar ticks a workout done on another day of the same week. No storage changes. |
 | v0.22.8 | Protect data | Damaged copies, no caps on workouts, weight logs or check-ins, persistent storage requested, retired exercise ids now migrated in the active plan. |
+| v0.22.9 | Accuracy | Suggested weights rounded with `loadable` in `js/units.js`; workout CSV gains pain columns; audit checks README counts. No storage changes. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.22.8`; the same six storage keys are retained for backward compatibility. An unreadable record is copied to `<key>.damaged` before the app starts that record fresh. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
+The schema marker is `fitness.v1.schema` with value `0.22.9`; the same six storage keys are retained for backward compatibility. An unreadable record is copied to `<key>.damaged` before the app starts that record fresh. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
 
 | Key | Shape / purpose |
 |---|---|

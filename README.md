@@ -1,12 +1,12 @@
-# Unbenched v0.22.8
+# Unbenched v0.22.9
 
 A free, private strength-training tracker that runs in your browser and works offline. No account, ads, API keys or dependencies.
 
 ## What it does
 
-- Generated plans, 11 ready-made programs and a custom routine builder.
+- Generated plans, 15 ready-made programs and a custom routine builder.
 - Weekly streak and a records list.
-- 129 exercises with star ratings, filters and checks against your equipment, injuries and level.
+- 179 exercises with star ratings, filters and checks against your equipment, injuries and level.
 - Setup in a few taps, four phone tabs and one Start button.
 - A coach card: training review, five-week blocks with a lighter week, and a recommended program.
 - Favorites and your own exercises.

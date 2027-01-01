@@ -31,8 +31,8 @@ function csv(rows) {
 }
 
 export function workoutCsv(state) {
-  const rows = [['logged_at', 'routine', 'exercise', 'muscle', 'set_type', 'weight_kg', 'reps', 'rpe', 'pain']];
-  for (const s of state.sessions.history) for (const x of s.exercises || []) for (const l of x.logs || []) rows.push([l.loggedAt || s.finishedAt, s.routineName, x.name, x.muscle, l.kind || 'working', l.weight, l.reps, l.rpe, l.pain]);
+  const rows = [['logged_at', 'routine', 'exercise', 'muscle', 'set_type', 'weight_kg', 'reps', 'rpe', 'pain', 'pain_before', 'pain_after', 'pain_area']];
+  for (const s of state.sessions.history) for (const x of s.exercises || []) for (const l of x.logs?.length ? x.logs : x.stopped ? [{ kind: 'stopped', pain: true }] : []) rows.push([l.loggedAt || s.finishedAt, s.routineName, x.name, x.muscle, l.kind || 'working', l.weight, l.reps, l.rpe, l.pain, s.painBefore, s.painAfter, x.painArea]);
   return csv(rows);
 }
 
