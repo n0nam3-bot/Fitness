@@ -198,6 +198,9 @@
 - [x] **v0.22.6: Update indicator**
   - [x] Automatic update checks and a header Update button.
 
+- [x] **v0.22.7: Scheduling audit**
+  - [x] Today shows the next plan day; late workouts count on the calendar.
+
 ## Planned Enhancements
 
 - [ ] **v1.0.0: Reliability**

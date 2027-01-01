@@ -21,7 +21,7 @@ import { generateRoutine, makeActiveWorkout, calculateEnergy, estimateWorkoutCal
 import { buildTrainingAnalytics, getExerciseHistory } from './analytics.js';
 import { RECOVERY_MUSCLES, calculateReadiness, buildRecoveryHeatmap, recentPainFlag, assessFatigueTrend } from './recovery.js';
 import { kgToLb, lbToKg, cmToIn, inToCm, feetInchesToCm, cmToFeetInches } from './units.js';
-import { WEEKDAY_LABELS, defaultWeekSchedule, normalizeWeekSchedule, buildCalendarWeek } from './schedule.js';
+import { WEEKDAY_LABELS, defaultWeekSchedule, normalizeWeekSchedule, buildCalendarWeek, nextUp } from './schedule.js';
 
 let state = loadState();
 registerCustomExercises(state.settings.customExercises);
@@ -176,7 +176,7 @@ function renderOverview() {
   const volume=recent.reduce((sum,session)=>sum+session.exercises.reduce((inner,ex)=>inner+ex.logs.filter(log=>log.kind!=='warmup').length,0),0);$('#overviewVolume').innerHTML=`${volume} <small>sets</small>`;
   $('#overviewStreak').innerHTML=`${weekStreak(state.sessions.history)} <small>weeks</small>`;
   $('#startGuide').hidden=state.sessions.history.length>0;$('#startGuide').dataset.step=state.routines?.sessions?.length?3:1;
-  const next=state.routines?.sessions?.[0];$('#nextWorkoutName').textContent=state.sessions.active?`${state.sessions.active.routineName} in progress`:next?.name||'Build your first plan';$('#nextWorkoutMeta').textContent=state.sessions.active?'Your active session is saved on this device.':next?`${next.exercises.length} exercises · ${profileSummary(p)}`:'Set your goal and equipment to create a tailored routine.';
+  const up=nextPlan(),next=up?.day;$('#nextWorkoutName').textContent=state.sessions.active?`${state.sessions.active.routineName} in progress`:next?.name||'Build your first plan';$('#nextWorkoutMeta').textContent=state.sessions.active?'Your active session is saved on this device.':next?`${up.trainedToday?'Done for today. This is next. ':up.rest?'Rest day on your calendar. This is next. ':''}${up.last?`Last: ${up.last.routineName}, ${new Date(up.last.startedAt).toLocaleDateString(undefined,{weekday:'short'})}. `:''}${next.exercises.length} exercises · ${profileSummary(p)}`:'Set your goal and equipment to create a tailored routine.';
   $('#startWorkoutBtn').textContent=state.sessions.active?'Resume workout':next?'Start workout':'Set up my plan';renderCheckinFlag();document.body.classList.toggle('training',Boolean(state.sessions.active));$('#activeWorkoutDot').hidden=!state.sessions.active;
   renderWeekly();drawWeightChart();
 }
@@ -441,8 +441,9 @@ function renderTodayCards(){
     const input=form.elements.namedItem(name);if(input)input.value=value?(typeof value==='number'?Math.round(value*10)/10:value):'';
   }
 }
+function nextPlan(){return nextUp(state.routines?.sessions,state.routines?.weekSchedule,state.sessions.history);}
 function renderCheckinFlag(){
-  const box=$('#checkinNotice'),active=state.sessions.active,check=todaysCheckin(),next=state.routines?.sessions?.[0];
+  const box=$('#checkinNotice'),active=state.sessions.active,check=todaysCheckin(),next=nextPlan()?.day;
   let flag=active?.checkin;
   if(!active&&check&&next){
     const status=assessCheckin(check),{changes}=adaptDay(next,status,id=>getExerciseSubstitutions(id,state.profile));
@@ -567,7 +568,7 @@ function bindEvents(){
   $('#saveWeeklyScheduleBtn')?.addEventListener('click',saveWeeklySchedule);
   $('#exerciseHistorySelect')?.addEventListener('change',renderExerciseHistory);
   const generate=async()=>{if(!state.profile.equipmentInventory?.length){toast('Select at least one available item in My profile. Bodyweight / floor space is valid equipment.',true);navigate('profile');return;}if(!getExerciseLibrary(state.profile).length){toast('No movements match your current equipment and injury filters. Review them in My profile.',true);navigate('profile');return;}if(state.profile.issues.includes('cardio'))toast('Heart or blood pressure filter is on. Keep it easy and check with a doctor before hard cardio.',true);const templates=savedCustomRoutines();const plan=await progressTask('Adapting exercise selection and progression…',()=>generateRoutine(state.profile,state.sessions,state.settings));state.settings.deloadNext=false;state.routines={...plan,customTemplates:templates,weekSchedule:null};persist();renderProgressionControls();renderPlan();renderOverview();toast('Training plan recalculated from your profile and recent logs.');navigate('plan');};
-  $('#generatePlanBtn').addEventListener('click',generate);$('#generateRoutineBtn').addEventListener('click',generate);$('#startWorkoutBtn').addEventListener('click',()=>state.sessions.active?navigate('workout'):!state.routines?.sessions?.length?openSetup():startWorkout(state.routines?.sessions?.[0]?{...state.routines.sessions[0],dayIndex:0}:null));
+  $('#generatePlanBtn').addEventListener('click',generate);$('#generateRoutineBtn').addEventListener('click',generate);$('#startWorkoutBtn').addEventListener('click',()=>state.sessions.active?navigate('workout'):!state.routines?.sessions?.length?openSetup():startWorkout(nextPlan()?{...nextPlan().day,dayIndex:nextPlan().index}:null));
   $('#finishWorkoutBtn')?.addEventListener('click',finishWorkout);$('#cancelWorkoutBtn')?.addEventListener('click',cancelWorkout);
   $('#workoutContent').addEventListener('click',event=>{if(event.target.id==='finishWorkoutBtn')finishWorkout();if(event.target.id==='cancelWorkoutBtn')cancelWorkout();});
   $('#startRestBtn').addEventListener('click',()=>startRest(clampRest(state.settings.restSeconds)));$('#skipRestBtn').addEventListener('click',()=>{stopRest();restSeconds=0;updateRestLabel();});

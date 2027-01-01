@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.22.6
+- **Version:** v0.22.7
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -96,10 +96,11 @@ The archive root must contain repository-relative paths directly (for example `i
 | v0.22.4 | More alternatives | 26 exercise files; front-view `SPREAD` movements in guides.js. No safe swap is assumed for knee squats or elbow curls and extensions. |
 | v0.22.5 | Programs review | 15 programs. Non-advanced programs never include difficulty 2; audit checks every program against single injury filters. |
 | v0.22.6 | Update indicator | The app checks for a new version on open, on return, on reconnect and every 15 minutes. A header button shows the download, then applies it. No storage changes. |
+| v0.22.7 | Scheduling audit | Today follows the last logged plan day (`nextUp` in `js/schedule.js`); calendar ticks a workout done on another day of the same week. No storage changes. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.22.6`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
+The schema marker is `fitness.v1.schema` with value `0.22.7`; the same six storage keys are retained for backward compatibility. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
 
 | Key | Shape / purpose |
 |---|---|

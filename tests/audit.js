@@ -84,7 +84,7 @@ if(!exerciseIds.length)fail('Form guides: no exercises found.');
 for(const id of exerciseIds){const [key,setup]=GUIDES[id]||[];const g=PATTERNS[key];
   if(!g||!setup||g.steps.length<2||g.steps.length>4||!g.avoid.length||!g.second||CUES[key]?.length!==2){fail(`Form guide invalid for ${id}`);continue;}
   for(const phase of ['start','finish'])if(g[phase].split(' ').length!==7||diagram(key,phase,id).includes('NaN'))fail(`Diagram invalid for ${id} ${phase}`);}
-if(!fs.readFileSync(path.join(ROOT,'README.md'),'utf8').startsWith('# Unbenched v0.22.6'))fail('README.md: heading must name the current version.');
+if(!fs.readFileSync(path.join(ROOT,'README.md'),'utf8').startsWith('# Unbenched v0.22.7'))fail('README.md: heading must name the current version.');
 const {isRecord}=await import('../js/records.js');
 const old=[{startedAt:'1',exercises:[{id:'x',logs:[{weight:50,reps:5}]}]}];
 if(!isRecord(old,{id:'x',logs:[{weight:55,reps:5}]},0)||isRecord(old,{id:'x',logs:[{weight:50,reps:5}]},0)||isRecord([],{id:'x',logs:[{weight:55,reps:5}]},0))fail('Personal best detection failed.');
@@ -195,10 +195,18 @@ if(legacyState.settings.progressionStyle!=='balanced'||legacyState.settings.effo
 if(reloadedUnitState.routines?.customTemplates?.[0]?.id!=='routine-test')fail('Saved custom routines did not survive storage reload.');
 if(originalLocalStorage===undefined)delete globalThis.localStorage;else globalThis.localStorage=originalLocalStorage;
 const constants=fs.readFileSync(path.join(ROOT,'js/constants.js'),'utf8');
+{ const { nextUp, buildCalendarWeek } = await import('../js/schedule.js');
+  const days=['Upper A','Lower A','Upper B','Lower B'].map(name=>({name})), at=d=>new Date(2026,11,d,18).toISOString();
+  const log=(i,d)=>({dayIndex:i,routineName:days[i].name,startedAt:at(d)}), now=new Date(2027,0,1,12);
+  const next=h=>nextUp(days,null,h,now).index;
+  if(next([])!==0||next([log(0,29)])!==1||next([log(0,28),log(1,29)])!==2||next([log(3,26)])!==0)fail('Schedule: next workout must follow the last one logged.');
+  if(next([{dayIndex:0,routineName:'Old plan day',startedAt:at(29)}])!==0)fail('Schedule: a day from another plan must be ignored.');
+  const week=buildCalendarWeek(days,null,now,[log(0,29)]);
+  if(!week[0].completed||week.filter(s=>s.completed).length!==1)fail('Schedule: a workout done a day late must tick its slot once.'); }
 if(/^## New in/m.test(fs.readFileSync(path.join(ROOT,'README.md'),'utf8')))fail('README.md: release notes belong in ROADMAP.md.');
-if(!constants.includes("APP_VERSION = '0.22.6'"))fail('js/constants.js: APP_VERSION must be 0.22.6 for this release.');
+if(!constants.includes("APP_VERSION = '0.22.7'"))fail('js/constants.js: APP_VERSION must be 0.22.7 for this release.');
 const packageInfo=JSON.parse(fs.readFileSync(path.join(ROOT,'package.json'),'utf8'));
-if(packageInfo.version!=='0.22.6')fail('package.json: version must match 0.22.6.');
+if(packageInfo.version!=='0.22.7')fail('package.json: version must match 0.22.7.');
 const app=fs.readFileSync(path.join(ROOT,'js/app.js'),'utf8');
 for(const marker of ['changeUnitSystem','weightFromDisplay(enteredWeight)','lengthFromDisplay(data.get(\'waist\'))','unitSystemSelect'])if(!app.includes(marker))fail(`js/app.js: unit preference behavior is missing ${marker}.`);
 const storage=fs.readFileSync(path.join(ROOT,'js/storage.js'),'utf8');
@@ -313,7 +321,7 @@ const lighter = estimateNextTarget('bench', progressionHistory, 'hypertrophy', {
 if (!lighter.deload || lighter.volumeDelta !== -1 || lighter.weight >= 80) fail('engine.js: queued deload must reduce load and one working set.');
 
 const sw=fs.readFileSync(path.join(ROOT,'sw.js'),'utf8');
-if(!sw.includes("'fitness-v0.22.6'"))fail('sw.js: cache name must match the release.');
+if(!sw.includes("'fitness-v0.22.7'"))fail('sw.js: cache name must match the release.');
 for(const file of files.filter(f=>/^(js|css|icons)\//.test(f)))if(!sw.includes(`./${file}`))fail(`sw.js: ${file} is not precached.`);
 const sealed=await sealBackup({app:'Fitness',state:{profile:{},sessions:{history:[]}},photos:[]});
 await openBackup(JSON.parse(JSON.stringify(sealed))).catch(()=>fail('Backup round-trip failed.'));
