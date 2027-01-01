@@ -1,18 +1,35 @@
 import { currentId } from './engine.js';
 import { STORAGE_KEYS, DEFAULT_STATE, APP_VERSION, EQUIPMENT_PRESETS, EQUIPMENT_ITEMS } from './constants.js';
 
-function safeParse(value, fallback) {
-  try { return value ? JSON.parse(value) : structuredClone(fallback); }
-  catch { return structuredClone(fallback); }
+// A record that cannot be read is copied aside before anything can save over it.
+const locked = new Set();
+function keep(key, raw) {
+  let copy = `${key}.damaged`;
+  const old = localStorage.getItem(copy);
+  if (old === raw) return;
+  if (old !== null) copy += `.${Date.now()}`;
+  try { localStorage.setItem(copy, raw); } catch { locked.add(key); } // no room for a copy: never overwrite the original
 }
+function read(key, fallback) {
+  const raw = localStorage.getItem(key);
+  if (!raw) return structuredClone(fallback);
+  try {
+    const value = JSON.parse(raw);
+    const lists = ['history', 'weightLogs', 'measurements', 'readinessChecks'];
+    if (value && typeof value === 'object' && lists.every(n => value[n] === undefined || Array.isArray(value[n]))) return value;
+  } catch { /* kept below */ }
+  keep(key, raw);
+  return structuredClone(fallback);
+}
+export const damagedCopies = () => Object.keys(localStorage).filter(k => k.includes('.damaged'));
 
 export function loadState() {
-  const profile = safeParse(localStorage.getItem(STORAGE_KEYS.profile), DEFAULT_STATE.profile);
-  const routines = safeParse(localStorage.getItem(STORAGE_KEYS.routines), DEFAULT_STATE.routines);
-  const sessions = safeParse(localStorage.getItem(STORAGE_KEYS.sessions), DEFAULT_STATE.sessions);
-  const progress = safeParse(localStorage.getItem(STORAGE_KEYS.progress), DEFAULT_STATE.progress);
-  const settings = safeParse(localStorage.getItem(STORAGE_KEYS.settings), DEFAULT_STATE.settings);
-  for (const d of [...(routines?.plan?.days || []), ...(routines?.customTemplates || []).flatMap(t => t.days || [])]) for (const e of d.exercises || []) e.id = currentId(e.id);
+  const profile = read(STORAGE_KEYS.profile, DEFAULT_STATE.profile);
+  const routines = read(STORAGE_KEYS.routines, DEFAULT_STATE.routines);
+  const sessions = read(STORAGE_KEYS.sessions, DEFAULT_STATE.sessions);
+  const progress = read(STORAGE_KEYS.progress, DEFAULT_STATE.progress);
+  const settings = read(STORAGE_KEYS.settings, DEFAULT_STATE.settings);
+  for (const d of [...(routines?.sessions || []), ...(routines?.customTemplates || []).flatMap(t => t.days || [])]) for (const e of d.exercises || []) e.id = currentId(e.id);
   const mergedSettings = { ...structuredClone(DEFAULT_STATE.settings), ...settings };
   const mergedProfile = { ...structuredClone(DEFAULT_STATE.profile), ...profile, issues: Array.isArray(profile?.issues) ? profile.issues : [] };
   const validGear = new Set(EQUIPMENT_ITEMS.map(item => item.id));
@@ -33,16 +50,18 @@ export function loadState() {
 }
 
 export function saveState(state) {
+  const put = (key, value) => { if (!locked.has(key)) localStorage.setItem(key, value); };
   localStorage.setItem(STORAGE_KEYS.schema, APP_VERSION);
-  localStorage.setItem(STORAGE_KEYS.profile, JSON.stringify(state.profile));
-  localStorage.setItem(STORAGE_KEYS.routines, JSON.stringify(state.routines));
-  localStorage.setItem(STORAGE_KEYS.sessions, JSON.stringify(state.sessions));
-  localStorage.setItem(STORAGE_KEYS.progress, JSON.stringify(state.progress));
-  localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(state.settings));
+  put(STORAGE_KEYS.profile, JSON.stringify(state.profile));
+  put(STORAGE_KEYS.routines, JSON.stringify(state.routines));
+  put(STORAGE_KEYS.sessions, JSON.stringify(state.sessions));
+  put(STORAGE_KEYS.progress, JSON.stringify(state.progress));
+  put(STORAGE_KEYS.settings, JSON.stringify(state.settings));
 }
 
 export function clearState() {
-  Object.values(STORAGE_KEYS).forEach(key => localStorage.removeItem(key));
+  locked.clear();
+  [...Object.values(STORAGE_KEYS), ...damagedCopies()].forEach(key => localStorage.removeItem(key));
 }
 
 const DB_NAME = 'fitness-local-media';

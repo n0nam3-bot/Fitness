@@ -203,6 +203,33 @@
 
 ## Planned Enhancements
 
+Order agreed with the owner on 1 January 2027.
+
+- [x] **v0.22.8: Protect data**
+  - [x] Damaged records kept and flagged, no history limit, ask the browser to keep storage.
+- [ ] **v0.22.9: Accuracy**
+  - [ ] Weights rounded to your plates, pain scores in CSV, README counts.
+- [ ] **v0.23.0: Safety net**
+  - [ ] Saved tests that tap through a whole workout.
+- [ ] **v0.23.1: Shorter screens**
+  - [ ] Plan days fold up, next one on top.
+- [ ] **v0.23.2: Home setup**
+  - [ ] Say what you can anchor or sit on; only matching moves.
+- [ ] **v0.23.3: Bands and bodyweight**
+  - [ ] Progress by reps or a harder variation.
+- [ ] **v0.23.4: Pain history**
+  - [ ] Trends by body area and the exercises before them.
+- [ ] **v0.23.5: Rest days**
+  - [ ] Start mobility or cardio from Today.
+- [ ] **v0.23.6: Short on time**
+  - [ ] 20, 30 or 45 minute versions that keep the main lifts.
+- [ ] **v0.23.7: Form guides**
+  - [ ] Review every animation from several angles.
+- [ ] **v0.23.8: Share and restore**
+  - [ ] Send one routine; preview a backup before restoring.
+- [ ] **v0.23.9: Real phones**
+  - [ ] IPhone, Android, screen reader and contrast checks.
+
 - [ ] **v1.0.0: Reliability**
   - [ ] Real-device Safari and Firefox checks.
   - [ ] Screen reader and performance check on real phones.

@@ -2,7 +2,7 @@ import { sealBackup, openBackup, workoutCsv, measurementCsv } from './portabilit
 import './pwa.js';
 import { upcomingKind, clampRest, deleteSet, editSetDialog } from './editing.js';
 import { APP_VERSION, DEFAULT_STATE, GOAL_LABELS, EQUIPMENT_LABELS, ISSUE_LABELS, EQUIPMENT_ITEMS, EQUIPMENT_PRESETS } from './constants.js';
-import { loadState, saveState, clearState, getPhotos, savePhoto, deletePhoto, clearPhotos, compressImage, blobToDataUrl, dataUrlToBlob } from './storage.js';
+import { damagedCopies, loadState, saveState, clearState, getPhotos, savePhoto, deletePhoto, clearPhotos, compressImage, blobToDataUrl, dataUrlToBlob } from './storage.js';
 import { applyTheme, bindThemeControls } from './theme.js';
 import './guides.js';
 
@@ -167,7 +167,14 @@ function bodyKnown(){
   const example=DEFAULT_STATE.profile,p=state.profile;
   return Boolean(state.settings.bodyConfirmed||state.progress.weightLogs.length||['age','heightCm','weightKg','targetWeightKg'].some(key=>Math.abs(Number(p[key])-example[key])>0.5));
 }
+function showDamaged(){
+  const keys=damagedCopies();if(!keys.length||$('#damagedPanel'))return;
+  $('#pageBackup').insertAdjacentHTML('afterbegin','<article class="panel" id="damagedPanel"><h2>A saved record could not be read</h2><p>The app started that part fresh and kept a copy. Download it before resetting anything.</p><button type="button" class="button button-primary">Download copy</button></article>');
+  $('#damagedPanel button').onclick=()=>{const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([JSON.stringify(Object.fromEntries(keys.map(k=>[k,localStorage.getItem(k)])))],{type:'application/json'}));link.download='unbenched-damaged-record.json';link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);};
+  toast('A saved record could not be read. A copy is in Settings.',true);
+}
 function renderOverview() {
+  showDamaged();
   renderTodayCards();
   hydrateReadinessForm();
   $('#coachPanel').innerHTML=coachPanel(state);
@@ -459,7 +466,7 @@ function saveReadinessCheckin(){
   const now=new Date();const record={dayKey:todayKey(),date:now.toISOString(),sleepHours,energy,stress,soreness,pain:Number(data.get('pain')||0),painArea:String(data.get('painArea')||'')};
   const index=state.progress.readinessChecks.findIndex(item=>item.dayKey===record.dayKey);
   if(index>=0)state.progress.readinessChecks[index]=record;else state.progress.readinessChecks.push(record);
-  state.progress.readinessChecks=state.progress.readinessChecks.slice(-180);
+  
   persist();renderRecovery();renderOverview();$('#todayCheckin').open=false;toast('Check-in saved.');
 }
 function renderRecords(){
@@ -542,7 +549,7 @@ function logSet(index,button) {
   else{startRest(ex.restSec||state.settings.restSeconds);toast(`${kind==='warmup'?'Warm-up':kind==='drop'?'Drop':'Working'} set logged. Rest timer started.`);}
   if(isRecord(state.sessions.history,ex,ex.logs.length-1))toast('🔥 New personal best!');
 }
-function finishWorkout(){const active=state.sessions.active;if(!active)return;const workingLogs=active.exercises.flatMap(ex=>ex.logs||[]).filter(log=>log.kind!=='warmup');if(!workingLogs.length){toast('Log at least one working or drop set before finishing.',true);return;}active.finishedAt=new Date().toISOString();const summary=sessionSummary(state.sessions.history,active);state.settings.returnPlan=stepBack(state.settings.returnPlan,active);state.sessions.history.push(active);state.sessions.history=state.sessions.history.slice(-250);state.sessions.active=null;persist();stopRest();navigate('overview');showSummary(active.routineName,summary);}
+function finishWorkout(){const active=state.sessions.active;if(!active)return;const workingLogs=active.exercises.flatMap(ex=>ex.logs||[]).filter(log=>log.kind!=='warmup');if(!workingLogs.length){toast('Log at least one working or drop set before finishing.',true);return;}active.finishedAt=new Date().toISOString();const summary=sessionSummary(state.sessions.history,active);state.settings.returnPlan=stepBack(state.settings.returnPlan,active);state.sessions.history.push(active);navigator.storage?.persist?.();state.sessions.active=null;persist();stopRest();navigate('overview');showSummary(active.routineName,summary);}
 function cancelWorkout(){if(!confirm('Discard this workout? Its logged sets are deleted and it will not count as completed.'))return;state.sessions.active=null;persist();stopRest();navigate('overview');}
 function startRest(seconds=90){stopRest();restSeconds=Math.max(0,Number(seconds)||90);$('#restDock').classList.add('resting');updateRestLabel();restEndsAt=Date.now()+restSeconds*1000;restInterval=setInterval(()=>{restSeconds=Math.max(0,Math.ceil((restEndsAt-Date.now())/1000));updateRestLabel();if(!restSeconds){stopRest();notifyRestComplete();}},250);}
 function updateRestLabel(){const minutes=String(Math.floor(restSeconds/60)).padStart(2,'0');const seconds=String(restSeconds%60).padStart(2,'0');$('#restTimerLabel').textContent=`${minutes}:${seconds}`;}
@@ -590,7 +597,7 @@ function bindEvents(){
   $('#plateForm').elements.set.addEventListener('change',hydratePlates);hydratePlates();
   for(const [id,key] of [['#proteinPerKg','proteinPerKg'],['#calorieAdjust','adjustment']])$(id).addEventListener('change',event=>{state.settings.energy={...state.settings.energy,[key]:event.target.value};persist();renderNutrition();});
   $('#workoutContent').addEventListener('keydown',event=>{if(event.key!=='Enter'||!event.target.matches('[data-field]'))return;event.preventDefault();const index=event.target.dataset.exercise;event.target.closest('.set-line')?.querySelector('[data-action="log-set"]')?.click();$(`[data-field="reps"][data-exercise="${index}"]`)?.focus();});
-  $('#progressForm').addEventListener('submit',event=>{event.preventDefault();const data=new FormData(event.currentTarget);const row={date:new Date().toISOString(),weight:Number(data.get('weight'))?weightFromDisplay(data.get('weight')):null,waist:Number(data.get('waist'))?lengthFromDisplay(data.get('waist')):null,chest:Number(data.get('chest'))?lengthFromDisplay(data.get('chest')):null,arm:Number(data.get('arm'))?lengthFromDisplay(data.get('arm')):null,notes:String(data.get('notes')||'').trim()};if(!row.weight&&!row.waist&&!row.chest&&!row.arm&&!row.notes){toast('Add at least one measurement or note.',true);return;}const otherDay=item=>new Date(item.date).toDateString()!==new Date().toDateString();state.progress.weightLogs=state.progress.weightLogs.filter(otherDay);state.progress.measurements=state.progress.measurements.filter(otherDay);state.progress.weightLogs.push(row);state.progress.weightLogs=state.progress.weightLogs.slice(-300);state.progress.measurements.push({...row});if(row.weight)state.profile.weightKg=row.weight;persist();document.activeElement?.blur();event.target.reset();renderProgress();renderOverview();renderNutrition();hydrateProfileForm();$('#todayLog').open=false;toast('Measurements saved.');});
+  $('#progressForm').addEventListener('submit',event=>{event.preventDefault();const data=new FormData(event.currentTarget);const row={date:new Date().toISOString(),weight:Number(data.get('weight'))?weightFromDisplay(data.get('weight')):null,waist:Number(data.get('waist'))?lengthFromDisplay(data.get('waist')):null,chest:Number(data.get('chest'))?lengthFromDisplay(data.get('chest')):null,arm:Number(data.get('arm'))?lengthFromDisplay(data.get('arm')):null,notes:String(data.get('notes')||'').trim()};if(!row.weight&&!row.waist&&!row.chest&&!row.arm&&!row.notes){toast('Add at least one measurement or note.',true);return;}const otherDay=item=>new Date(item.date).toDateString()!==new Date().toDateString();state.progress.weightLogs=state.progress.weightLogs.filter(otherDay);state.progress.measurements=state.progress.measurements.filter(otherDay);state.progress.weightLogs.push(row);state.progress.measurements.push({...row});if(row.weight)state.profile.weightKg=row.weight;persist();document.activeElement?.blur();event.target.reset();renderProgress();renderOverview();renderNutrition();hydrateProfileForm();$('#todayLog').open=false;toast('Measurements saved.');});
   $('#photoInput').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;if(!file.type.startsWith('image/')){toast('Choose an image file.',true);return;}if(file.size>20*1024*1024){toast('Choose an image smaller than 20 MB.',true);return;}try{const blob=await compressImage(file);await savePhoto({id:crypto.randomUUID(),createdAt:new Date().toISOString(),note:$('#photoNote').value.trim(),blob});$('#photoNote').value='';await renderPhotoGallery();toast('Compressed progress photo saved in this browser.');}catch(error){toast(error.message,true);}finally{event.target.value='';}});
   $('#exportBtn').addEventListener('click',()=>exportJson().then(()=>{state.settings.lastBackupAt=new Date().toISOString();persist();}).catch(error=>{$('#backupStatus').textContent=error.message;toast(error.message,true);}));
   $('#importInput').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{await importJson(file);}catch(error){toast(error.message||'Could not import this backup.',true);}finally{event.target.value='';}});

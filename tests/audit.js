@@ -84,7 +84,7 @@ if(!exerciseIds.length)fail('Form guides: no exercises found.');
 for(const id of exerciseIds){const [key,setup]=GUIDES[id]||[];const g=PATTERNS[key];
   if(!g||!setup||g.steps.length<2||g.steps.length>4||!g.avoid.length||!g.second||CUES[key]?.length!==2){fail(`Form guide invalid for ${id}`);continue;}
   for(const phase of ['start','finish'])if(g[phase].split(' ').length!==7||diagram(key,phase,id).includes('NaN'))fail(`Diagram invalid for ${id} ${phase}`);}
-if(!fs.readFileSync(path.join(ROOT,'README.md'),'utf8').startsWith('# Unbenched v0.22.7'))fail('README.md: heading must name the current version.');
+if(!fs.readFileSync(path.join(ROOT,'README.md'),'utf8').startsWith('# Unbenched v0.22.8'))fail('README.md: heading must name the current version.');
 const {isRecord}=await import('../js/records.js');
 const old=[{startedAt:'1',exercises:[{id:'x',logs:[{weight:50,reps:5}]}]}];
 if(!isRecord(old,{id:'x',logs:[{weight:55,reps:5}]},0)||isRecord(old,{id:'x',logs:[{weight:50,reps:5}]},0)||isRecord([],{id:'x',logs:[{weight:55,reps:5}]},0))fail('Personal best detection failed.');
@@ -203,10 +203,16 @@ const constants=fs.readFileSync(path.join(ROOT,'js/constants.js'),'utf8');
   if(next([{dayIndex:0,routineName:'Old plan day',startedAt:at(29)}])!==0)fail('Schedule: a day from another plan must be ignored.');
   const week=buildCalendarWeek(days,null,now,[log(0,29)]);
   if(!week[0].completed||week.filter(s=>s.completed).length!==1)fail('Schedule: a workout done a day late must tick its slot once.'); }
+{ const { loadState } = await import('../js/storage.js'), old = globalThis.localStorage, store = new Map([['fitness.v1.sessions','{damaged']]);
+  globalThis.localStorage = { getItem: k => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: k => store.delete(k) };
+  loadState();
+  if (store.get('fitness.v1.sessions.damaged') !== '{damaged') fail('Storage: a damaged record must be copied aside.');
+  globalThis.localStorage = old; }
+if(/history=state\.sessions\.history\.slice/.test(fs.readFileSync(path.join(ROOT,'js/app.js'),'utf8'))) fail('Workout history must not be capped.');
 if(/^## New in/m.test(fs.readFileSync(path.join(ROOT,'README.md'),'utf8')))fail('README.md: release notes belong in ROADMAP.md.');
-if(!constants.includes("APP_VERSION = '0.22.7'"))fail('js/constants.js: APP_VERSION must be 0.22.7 for this release.');
+if(!constants.includes("APP_VERSION = '0.22.8'"))fail('js/constants.js: APP_VERSION must be 0.22.8 for this release.');
 const packageInfo=JSON.parse(fs.readFileSync(path.join(ROOT,'package.json'),'utf8'));
-if(packageInfo.version!=='0.22.7')fail('package.json: version must match 0.22.7.');
+if(packageInfo.version!=='0.22.8')fail('package.json: version must match 0.22.8.');
 const app=fs.readFileSync(path.join(ROOT,'js/app.js'),'utf8');
 for(const marker of ['changeUnitSystem','weightFromDisplay(enteredWeight)','lengthFromDisplay(data.get(\'waist\'))','unitSystemSelect'])if(!app.includes(marker))fail(`js/app.js: unit preference behavior is missing ${marker}.`);
 const storage=fs.readFileSync(path.join(ROOT,'js/storage.js'),'utf8');
@@ -321,7 +327,7 @@ const lighter = estimateNextTarget('bench', progressionHistory, 'hypertrophy', {
 if (!lighter.deload || lighter.volumeDelta !== -1 || lighter.weight >= 80) fail('engine.js: queued deload must reduce load and one working set.');
 
 const sw=fs.readFileSync(path.join(ROOT,'sw.js'),'utf8');
-if(!sw.includes("'fitness-v0.22.7'"))fail('sw.js: cache name must match the release.');
+if(!sw.includes("'fitness-v0.22.8'"))fail('sw.js: cache name must match the release.');
 for(const file of files.filter(f=>/^(js|css|icons)\//.test(f)))if(!sw.includes(`./${file}`))fail(`sw.js: ${file} is not precached.`);
 const sealed=await sealBackup({app:'Fitness',state:{profile:{},sessions:{history:[]}},photos:[]});
 await openBackup(JSON.parse(JSON.stringify(sealed))).catch(()=>fail('Backup round-trip failed.'));
