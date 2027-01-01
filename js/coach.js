@@ -33,6 +33,7 @@ export function recommendProgram(profile) {
   const gear = profile.equipmentInventory || ['barbell', 'rack', 'dumbbells'];
   if (!gear.includes('barbell') || !gear.includes('rack')) return gear.includes('dumbbells') ? 'dumbbell' : gear.includes('bands') ? 'bands' : 'none';
   if (!profile.experience || profile.experience === 'beginner') return 'start';
+  if (profile.experience === 'advanced') return profile.goal === 'strength' ? 'power' : Number(profile.days) >= 6 ? 'ppl6' : Number(profile.days) === 5 ? 'split' : 'ul';
   if (profile.goal === 'strength') return 'strength';
   return Number(profile.days) >= 4 ? 'ul' : 'ppl';
 }

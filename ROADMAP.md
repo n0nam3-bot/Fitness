@@ -192,6 +192,9 @@
 - [x] **v0.22.4: Bodybuilding coverage and alternatives**
   - [x] 26 movements: machines, carries and more swap options.
 
+- [x] **v0.22.5: Ready-made programs review**
+  - [x] Gentle and advanced programs, new movements, full days under injury filters.
+
 ## Planned Enhancements
 
 - [ ] **v1.0.0: Reliability**
