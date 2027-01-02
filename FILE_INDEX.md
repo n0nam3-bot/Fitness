@@ -344,3 +344,4 @@ Fitness/
 | `js/exercises/core/reverse-crunch.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/exercises/core/reverse-crunch.js |
 | `tests/flow.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/tests/flow.js |
 | `js/exercises/back/band-bent-row.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/exercises/back/band-bent-row.js |
+| `js/reps.js` | https://raw.githubusercontent.com/n0nam3-bot/Fitness/main/js/reps.js |

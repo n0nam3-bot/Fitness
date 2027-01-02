@@ -66,6 +66,7 @@ export function estimateNextTarget(exerciseId, sessions, goal, settings = {}) {
     const lastLoad = valid.at(-1)?.weight || 0;
     return { weight: lastLoad ? lastLoad * 0.92 : 0, note: 'Lighter week scheduled: use approximately 8% less load and one fewer working set while keeping technique comfortable.', volumeDelta: -1, deload: true };
   }
+  if (!valid.length && latestSessionLogs.length) return { weight: 0, note: 'Progress by reps: aim one higher than last time.', volumeDelta: 0 };
   if (!valid.length) return { weight: 0, note: 'Start with a repeatable baseline. Leave a few reps in reserve and record your effort.', volumeDelta: 0 };
 
   const recentSessions = completed.slice(-2);

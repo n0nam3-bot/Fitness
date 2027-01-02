@@ -216,13 +216,13 @@
 
 - [x] **v0.23.3: Home setup**
   - [x] Anchor, chair and counter choices; plans and swaps only use matching moves.
+- [x] **v0.23.4: Bands and bodyweight**
+  - [x] Progress by reps, then a harder version.
 
 ## Planned Enhancements
 
 Order agreed with the owner on 1 January 2027.
 
-- [ ] **v0.23.4: Bands and bodyweight**
-  - [ ] Progress by reps or a harder variation.
 - [ ] **v0.23.5: Pain history**
   - [ ] Trends by body area and the exercises before them.
 - [ ] **v0.23.6: Rest days**

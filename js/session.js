@@ -1,5 +1,6 @@
 // Inside a workout: warm-up and cool-down, and stopping an exercise that hurts.
 import { prepFor } from './beyond.js';
+import { repPlan, harderThan } from './reps.js';
 import { practiceHtml } from './adapt.js';
 import { mountGuide, diagram, patternFor, PATTERNS, GUIDES } from './guides.js';
 import { exerciseStatus } from './directory.js';
@@ -74,6 +75,7 @@ function plates(card) {
   const step = lb ? 5 : 2.5, ramp = [[.4, 8], [.6, 5], [.8, 3]].map(([f, reps]) => `${Math.max(bar, Math.round(weight * f / step) * step)} × ${reps}`);
   out.textContent = `Each side: ${side.join(' + ') || 'empty bar'}${left > .01 ? ` (${(left * 2).toFixed(1)} ${unit} short)` : ''}. Warm-up: ${ramp.join(', ')} ${unit}.`;
 }
+const stepFor = (ex, session) => harderThan(find(ex.id) || ex, getExerciseLibrary(ctx.state.profile), session.exercises.map(e => e.id));
 export function decorate(box, session) {
   if (box.querySelector('.prep-card')) return;
   const cards = [...box.querySelectorAll('article.workout-exercise')];
@@ -97,6 +99,11 @@ export function decorate(box, session) {
       const marked = Object.values(session.prepPain || {}).find(area => (find(ex.id) || ex).avoid?.includes(area));
       if (marked) card.querySelector('.set-list').insertAdjacentHTML('beforebegin', `<p>You marked ${AREAS[marked].toLowerCase()} pain in the warm-up. This exercise may load it. Go very light, or tap This hurts to swap or skip.</p>`);
       card.insertAdjacentHTML('beforeend', button('This hurts', `data-hurt="${i}"`));
+      const reps = !session.returnStage && !ex.stepUp && repPlan(ex, ctx.state.sessions.history);
+      if (reps) {
+        const up = reps.ready && !ex.logs.length && stepFor(ex, session);
+        card.querySelector('.set-list').insertAdjacentHTML('beforebegin', `<p>Last time: ${reps.done.join(', ')} reps. ${up ? 'You reached the top of the range. Ready for a harder version?' : reps.ready ? 'You reached the top of the range. Slow each rep down or add a set.' : `Aim for ${reps.target} today.`}</p>${up ? button(`Switch to ${up.name}`, `data-harder="${i}"`, 'primary') : ''}`);
+      }
       const lib = find(ex.id);
       if (lib?.gear.includes('barbell') && !/smith/i.test(lib.name)) {
         card.querySelector('.set-list').insertAdjacentHTML('beforebegin', '<details class="plate-help"><summary>Plates and warm-up sets</summary><p></p></details>');
@@ -131,9 +138,19 @@ export function initSession(context) {
   document.addEventListener('click', event => {
     const session = ctx.state.sessions.active;
     if (!session) return;
-    const el = event.target.closest('[data-hurt],[data-hurt-area],[data-hurt-swap],[data-hurt-skip],[data-effort],[data-step],[data-skip],[data-timer],[data-open],[data-goto],[data-prep-hurt],[data-prep-area]');
+    const el = event.target.closest('[data-hurt],[data-hurt-area],[data-hurt-swap],[data-hurt-skip],[data-effort],[data-step],[data-skip],[data-timer],[data-open],[data-goto],[data-prep-hurt],[data-prep-area],[data-harder]');
     if (!el || (el.matches('article') && event.target.closest('button,input,select,summary,label,a,.guide-figure'))) return;
     const d = el.dataset, list = session.exercises, index = Number(d.hurt ?? d.i), ex = list[index];
+    if (d.harder !== undefined) {
+      const at = Number(d.harder), old = list[at], up = stepFor(old, session);
+      if (!up) return;
+      const swap = ex => ({ ...up, sets: ex.sets, repsMin: ex.repsMin, repsMax: ex.repsMax, restSec: ex.restSec, warmupSets: ex.warmupSets, supersetGroup: ex.supersetGroup, targetWeightKg: 0, stepUp: true, progressionNote: 'Harder version. Start at the low end of the rep range.' });
+      list[at] = { ...swap(old), logs: [] };
+      // Keep it in the plan too, so it is there next time.
+      const day = ctx.state.routines.sessions?.[session.dayIndex];
+      if (day?.name === session.routineName) day.exercises = day.exercises.map(ex => (ex.id === old.id ? { ...swap(ex), stepUp: false } : ex));
+      ctx.persist(); return ctx.render();
+    }
     if (d.timer) {
       // One timer at a time. Tapping a running timer stops it.
       const running = timer && timer.el;
