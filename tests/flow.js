@@ -92,6 +92,9 @@ try {
   if (await run(`document.querySelector('#nextWorkoutName').textContent`) === done.routineName) throw new Error('Today still shows the workout just finished.');
   if ((await saved()).history.length !== 1) throw new Error('History was lost on reload.');
   if (await run(`document.documentElement.scrollWidth`) > 360) throw new Error('The page scrolls sideways on a phone.');
+  await tap('[data-rest="Mobility"]', 'starting rest-day mobility');
+  for (let i = 0; i < 12 && await run(`Boolean(document.querySelector('[data-rest-next]'))`); i++) await tap('[data-rest-next]', 'stepping through mobility');
+  if (await run(`(JSON.parse(localStorage.getItem('fitness.v1.settings')).beyondLog || []).length`) !== 1) throw new Error('Rest-day mobility was not saved.');
   if (errors.length) throw new Error(`Page error: ${errors[0]}`);
   finish(0);
 } catch (error) {

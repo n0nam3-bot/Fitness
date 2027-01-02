@@ -220,13 +220,13 @@
   - [x] Progress by reps, then a harder version.
 - [x] **v0.23.5: Pain history**
   - [x] By body area, with the exercises before it.
+- [x] **v0.23.6: Rest days**
+  - [x] Mobility or cardio from Today.
 
 ## Planned Enhancements
 
 Order agreed with the owner on 1 January 2027.
 
-- [ ] **v0.23.6: Rest days**
-  - [ ] Start mobility or cardio from Today.
 - [ ] **v0.23.7: Short on time**
   - [ ] 20, 30 or 45 minute versions that keep the main lifts.
 - [ ] **v0.23.8: Form guides**

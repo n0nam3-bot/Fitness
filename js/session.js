@@ -19,7 +19,7 @@ const find = id => getExerciseLibrary({ equipmentInventory: GEAR, issues: [] }).
 const stars = ex => `${'★'.repeat(ex.rating || 0)}${'☆'.repeat(5 - (ex.rating || 0))} ${exerciseStatus(ex, ctx.state.profile).level}`;
 const figure = (move, id) => `<div class="guide-figure" data-move="${move || ''}" data-ex="${id || ''}"></div>`;
 // Small looping figures for warm-up steps and swap choices.
-function animate() {
+export function animate() {
   const phase = (1 - Math.cos(performance.now() / 600)) / 2;
   document.querySelectorAll('[data-move]').forEach(el => {
     const ex = el.dataset.ex ? find(el.dataset.ex) : undefined;

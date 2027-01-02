@@ -3,7 +3,7 @@
 ## Project identity
 
 - **Project:** Fitness
-- **Version:** v0.23.5
+- **Version:** v0.23.6
 - **Purpose:** Free, zero-API, client-side bodybuilding, workout tracking and adaptive fitness app.
 - **Hosting:** GitHub Pages, static artifact deployment.
 - **Runtime:** Vanilla HTML5, CSS3 and browser ES modules. No framework, package install, remote service, telemetry or backend.
@@ -107,10 +107,11 @@ The archive root must contain repository-relative paths directly (for example `i
 | v0.23.2 | Shorter screens | Plan days fold, next first (`foldDays`); per-exercise controls under Change. Planned items renumbered, because v0.23.1 was used for check-in polish. Check ROADMAP.md before numbering a release. |
 | v0.23.4 | Bands and bodyweight | `js/reps.js`: rep targets and harder steps for unweighted work. Optional plan and session field `stepUp`. No new keys. |
 | v0.23.5 | Pain history | `js/painlog.js` and a Progress panel; reads saved check-ins and workouts. No storage changes. |
+| v0.23.6 | Rest days | `js/restday.js`: Today panel for mobility and cardio, logged in `settings.beyondLog`. No new keys. |
 
 ## localStorage schema
 
-The schema marker is `fitness.v1.schema` with value `0.23.5`; the same six storage keys are retained for backward compatibility. An unreadable record is copied to `<key>.damaged` before the app starts that record fresh. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
+The schema marker is `fitness.v1.schema` with value `0.23.6`; the same six storage keys are retained for backward compatibility. An unreadable record is copied to `<key>.damaged` before the app starts that record fresh. Older `0.0.1`–`0.0.4` data is merged with safe defaults when loaded.
 
 | Key | Shape / purpose |
 |---|---|

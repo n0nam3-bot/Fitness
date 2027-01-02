@@ -14,6 +14,7 @@ import { safeDay } from './safety.js';
 import { openSetup } from './setup.js';
 import { registerCustomExercises, currentId } from './engine.js';
 import { applyReturn, stepBack, painRow, returnPanel } from './return.js';
+import { initRestDay, showRestDay } from './restday.js';
 import { painPanel } from './painlog.js';
 import { repPlan } from './reps.js';
 import { initSession, decorate, stopExercise, prepLine } from './session.js';
@@ -180,6 +181,7 @@ function showDamaged(){
 function renderOverview() {
   showDamaged();
   renderTodayCards();
+  showRestDay();
   hydrateReadinessForm();
   $('#coachPanel').innerHTML=coachPanel(state);
   const p=state.profile;$('#overviewCurrentWeight').textContent=bodyKnown()&&p.weightKg?`${fmt(weightToDisplay(p.weightKg))} ${weightUnit()}`:'Not set';$('#overviewTargetWeight').textContent=bodyKnown()&&p.targetWeightKg?`${fmt(weightToDisplay(p.targetWeightKg))} ${weightUnit()}`:'Not set';
@@ -586,6 +588,7 @@ async function resetAll(){if(!confirm('Permanently delete this app\'s saved data
 
 function bindEvents(){
   $('#navList').addEventListener('click',event=>{const button=event.target.closest('[data-view]');if(button)navigate(button.dataset.view);});
+  initRestDay({get state(){return state;},persist,toast,isRestDay:()=>Boolean(nextPlan()?.rest)});
   initSession({get state(){return state;},persist,render:renderWorkout});
   document.addEventListener('click',event=>{const nav=event.target.closest('[data-view]');if(nav&&!nav.closest('#navList'))navigate(nav.dataset.view);const start=event.target.closest('.start-day');if(start){const day=state.routines?.sessions?.[Number(start.dataset.dayIndex)];if(day){const prior=state.sessions.active;startWorkout({...day,dayIndex:Number(start.dataset.dayIndex)});}}const log=event.target.closest('[data-action="log-set"]');if(log)logSet(Number(log.dataset.exercise),log);const scheduled=event.target.closest('[data-calendar-start]');if(scheduled){const index=Number(scheduled.dataset.calendarStart);const day=state.routines?.sessions?.[index];if(day)startWorkout({...day,dayIndex:index},scheduled.dataset.calendarDate);}});
   $('#readinessForm').addEventListener('submit',event=>{event.preventDefault();saveReadinessCheckin();});
