@@ -85,6 +85,7 @@ try {
   if (after.active || after.history?.length !== 1) throw new Error('The finished workout was not saved to history.');
   const [done] = after.history;
   if (!done.exercises[0].logs.length || done.exercises[1].painArea !== 'elbow') throw new Error('Sets or the pain report are missing from the saved workout.');
+  if (!await run(`document.querySelector('#painPanel').textContent.includes('Elbow')`)) throw new Error('Pain history did not update after the workout.');
   await send('Page.reload'); await sleep(500);
   await until(`document.querySelector('#nextWorkoutName')?.textContent && document.readyState === 'complete'`, 'reloading');
   await sleep(500);

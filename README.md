@@ -1,4 +1,4 @@
-# Unbenched v0.23.4
+# Unbenched v0.23.5
 
 A free, private strength-training tracker that runs in your browser and works offline. No account, ads, API keys or dependencies.
 
@@ -20,6 +20,7 @@ A free, private strength-training tracker that runs in your browser and works of
 - Progress charts, a monthly summary, daily check-ins, photos, strength tools and nutrition estimates.
 - A calendar reminder file and a backup reminder.
 - Band and bodyweight work progresses by reps, then offers a harder version.
+- Pain history by body area, with the exercises done before it.
 - A saved record that cannot be read is kept as a downloadable copy.
 - Installable, with JSON backup, CSV export and your own colors.
 

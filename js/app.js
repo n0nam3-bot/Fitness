@@ -14,6 +14,7 @@ import { safeDay } from './safety.js';
 import { openSetup } from './setup.js';
 import { registerCustomExercises, currentId } from './engine.js';
 import { applyReturn, stepBack, painRow, returnPanel } from './return.js';
+import { painPanel } from './painlog.js';
 import { repPlan } from './reps.js';
 import { initSession, decorate, stopExercise, prepLine } from './session.js';
 import { coachPanel, blockWeek, lighten } from './coach.js';
@@ -435,6 +436,7 @@ function hydrateReadinessForm(){
   });
 }
 function renderRecovery(){
+  $('#painPanel').innerHTML=painPanel(state.sessions.history,state.progress.readinessChecks);
   mountSorenessInputs();
   const checks=[...state.progress.readinessChecks].sort((a,b)=>new Date(b.date)-new Date(a.date));
   const today=checks.find(item=>item.dayKey===todayKey());
@@ -572,7 +574,7 @@ function logSet(index,button) {
   else{startRest(ex.restSec||state.settings.restSeconds);toast(`${kind==='warmup'?'Warm-up':kind==='drop'?'Drop':'Working'} set logged. Rest timer started.`);}
   if(isRecord(state.sessions.history,ex,ex.logs.length-1))toast('🔥 New personal best!');
 }
-function finishWorkout(){const active=state.sessions.active;if(!active)return;const workingLogs=active.exercises.flatMap(ex=>ex.logs||[]).filter(log=>log.kind!=='warmup');if(!workingLogs.length){toast('Log at least one working or drop set before finishing.',true);return;}active.finishedAt=new Date().toISOString();const summary=sessionSummary(state.sessions.history,active);state.settings.returnPlan=stepBack(state.settings.returnPlan,active);state.sessions.history.push(active);navigator.storage?.persist?.();state.sessions.active=null;persist();stopRest();navigate('overview');showSummary(active.routineName,summary);}
+function finishWorkout(){const active=state.sessions.active;if(!active)return;const workingLogs=active.exercises.flatMap(ex=>ex.logs||[]).filter(log=>log.kind!=='warmup');if(!workingLogs.length){toast('Log at least one working or drop set before finishing.',true);return;}active.finishedAt=new Date().toISOString();const summary=sessionSummary(state.sessions.history,active);state.settings.returnPlan=stepBack(state.settings.returnPlan,active);state.sessions.history.push(active);navigator.storage?.persist?.();state.sessions.active=null;persist();stopRest();$('#painPanel').innerHTML=painPanel(state.sessions.history,state.progress.readinessChecks);navigate('overview');showSummary(active.routineName,summary);}
 function cancelWorkout(){if(!confirm('Discard this workout? Its logged sets are deleted and it will not count as completed.'))return;state.sessions.active=null;persist();stopRest();navigate('overview');}
 function startRest(seconds=90){stopRest();restSeconds=Math.max(0,Number(seconds)||90);$('#restDock').classList.add('resting');updateRestLabel();restEndsAt=Date.now()+restSeconds*1000;restInterval=setInterval(()=>{restSeconds=Math.max(0,Math.ceil((restEndsAt-Date.now())/1000));updateRestLabel();if(!restSeconds){stopRest();notifyRestComplete();}},250);}
 function updateRestLabel(){const minutes=String(Math.floor(restSeconds/60)).padStart(2,'0');const seconds=String(restSeconds%60).padStart(2,'0');$('#restTimerLabel').textContent=`${minutes}:${seconds}`;}

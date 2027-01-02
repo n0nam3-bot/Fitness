@@ -218,13 +218,13 @@
   - [x] Anchor, chair and counter choices; plans and swaps only use matching moves.
 - [x] **v0.23.4: Bands and bodyweight**
   - [x] Progress by reps, then a harder version.
+- [x] **v0.23.5: Pain history**
+  - [x] By body area, with the exercises before it.
 
 ## Planned Enhancements
 
 Order agreed with the owner on 1 January 2027.
 
-- [ ] **v0.23.5: Pain history**
-  - [ ] Trends by body area and the exercises before them.
 - [ ] **v0.23.6: Rest days**
   - [ ] Start mobility or cardio from Today.
 - [ ] **v0.23.7: Short on time**
