@@ -179,6 +179,7 @@ import x_band_squat from './legs/band-squat.js';
 import x_farmer_carry from './core/farmer-carry.js';
 import x_suitcase_carry from './core/suitcase-carry.js';
 import x_reverse_crunch from './core/reverse-crunch.js';
+import x_band_bent_row from './back/band-bent-row.js';
 
 export default [
   x_bench,
@@ -359,5 +360,6 @@ export default [
   x_band_squat,
   x_farmer_carry,
   x_suitcase_carry,
-  x_reverse_crunch
+  x_reverse_crunch,
+  x_band_bent_row
 ];

@@ -211,6 +211,15 @@ export function registerCustomExercises(list) {
     EXERCISES.push({ ...like, id: item.id, name, gear: [gear], equipment, avoid: riskTags(name), rating: Math.min(5, Math.max(1, Math.round(item.rating) || 3)), base: like.id, extra: true, custom: true });
   }
 }
+// What a move needs at home beyond the equipment list.
+export function homeNeeds(exercise) {
+  const name = exercise.name.toLowerCase(), needs = [];
+  if (exercise.gear?.includes('bands') && /row|pulldown|anti-rotation|pallof|leg curl|face pull|pressdown|pull.?through|kickback|crossover|fly|chop/.test(name) && !/bent-over/.test(name)) needs.push('anchor');
+  if (/sit-to-stand|box squat/.test(name)) needs.push('chair');
+  if (/incline push/.test(name)) needs.push('counter');
+  return needs;
+}
+
 export function getExerciseLibrary(profile = {}) {
   const equipment = profile.equipment || 'gym';
   const legacyPermitted = EQUIPMENT_COMPAT[equipment] || EQUIPMENT_COMPAT.gym;
@@ -218,8 +227,11 @@ export function getExerciseLibrary(profile = {}) {
     ? new Set(profile.equipmentInventory)
     : null;
   const issues = Array.isArray(profile.issues) ? profile.issues : [];
+  // Gyms have anchors and seats, so this only applies without machines or cables.
+  const setup = Array.isArray(profile.homeSetup) && inventory && !inventory.has('machines') && !inventory.has('cables') ? new Set(profile.homeSetup) : null;
   return EXERCISES
     .filter(exercise => {
+      if (setup && !homeNeeds(exercise).every(need => setup.has(need))) return false;
       const gearAvailable = inventory
         ? exercise.gear.every(item => inventory.has(item))
         : legacyPermitted.includes(exercise.equipment);

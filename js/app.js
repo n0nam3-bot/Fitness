@@ -75,6 +75,7 @@ function progressTask(label,task) {
   return Promise.resolve().then(task).then(result=>{clearInterval(timer);fill.style.width='100%';text.textContent='Done';return result;}).finally(()=>setTimeout(()=>{panel.hidden=true;fill.style.width='0%';},450));
 }
 function hydrateProfileForm() {
+  document.querySelectorAll('[name="homeSetup"]').forEach(box=>{box.checked=!Array.isArray(state.profile.homeSetup)||state.profile.homeSetup.includes(box.value);});
   const form=$('#profileForm');
   Object.entries(state.profile).forEach(([key,value])=>{
     const field=form.elements.namedItem(key);if(!field||key==='issues')return;
@@ -126,6 +127,7 @@ function readProfileForm() {
   ['sex','goal','experience','equipment'].forEach(key=>{if(data.get(key))state.profile[key]=data.get(key);});
   state.profile.issues=data.getAll('issues');
   state.profile.equipmentInventory=data.getAll('equipmentInventory');
+  state.profile.homeSetup=data.getAll('homeSetup');
   state.profile.days=Math.max(2,Math.min(6,state.profile.days));
   const gearHint=$('#equipmentInventoryHint');if(gearHint)gearHint.textContent=state.profile.equipmentInventory.length?`${state.profile.equipmentInventory.length} equipment items selected. Exercise choices use this exact inventory.`:'No equipment selected. Add bodyweight or another available item to generate movements.';
   persist();$('#issueNotice').querySelector('p').textContent=getIssueWarning(state.profile.issues);renderOverview();renderNutrition();

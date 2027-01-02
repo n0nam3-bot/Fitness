@@ -84,7 +84,7 @@ if(!exerciseIds.length)fail('Form guides: no exercises found.');
 for(const id of exerciseIds){const [key,setup]=GUIDES[id]||[];const g=PATTERNS[key];
   if(!g||!setup||g.steps.length<2||g.steps.length>4||!g.avoid.length||!g.second||CUES[key]?.length!==2){fail(`Form guide invalid for ${id}`);continue;}
   for(const phase of ['start','finish'])if(g[phase].split(' ').length!==7||diagram(key,phase,id).includes('NaN'))fail(`Diagram invalid for ${id} ${phase}`);}
-if(!fs.readFileSync(path.join(ROOT,'README.md'),'utf8').startsWith('# Unbenched v0.23.2'))fail('README.md: heading must name the current version.');
+if(!fs.readFileSync(path.join(ROOT,'README.md'),'utf8').startsWith('# Unbenched v0.23.3'))fail('README.md: heading must name the current version.');
 const {isRecord}=await import('../js/records.js');
 const old=[{startedAt:'1',exercises:[{id:'x',logs:[{weight:50,reps:5}]}]}];
 if(!isRecord(old,{id:'x',logs:[{weight:55,reps:5}]},0)||isRecord(old,{id:'x',logs:[{weight:50,reps:5}]},0)||isRecord([],{id:'x',logs:[{weight:55,reps:5}]},0))fail('Personal best detection failed.');
@@ -140,6 +140,10 @@ const {PROGRAMS,build}=await import('../js/programs.js');
 const gym={equipment:'gym',equipmentInventory:['barbell','dumbbells','machines','cables','bench','rack','bands','bodyweight'],experience:'beginner'};
 for(const issue of ['','shoulder','knee','lower_back','elbow','wrist'])for(const p of PROGRAMS){const r=build(p,{...gym,issues:issue?[issue]:[]});
   if(r.template.days.some(d=>d.exercises.length<3||d.exercises.some(x=>(issue&&x.avoid.includes(issue))||(p[3]!=='advanced'&&x.difficulty===2))))fail(`Program ${p[0]} failed with ${issue||'no limits'}`);}
+const {getExerciseLibrary:homeLibrary}=await import('../js/engine.js');
+const home={equipmentInventory:['bands','bodyweight'],homeSetup:[]},none=homeLibrary(home).map(e=>e.id);
+if(!none.includes('band-bent-row'))fail('Anchor-free row missing.');
+if(['band-row','band-pulldown','sit-stand','incline-pushup'].some(id=>none.includes(id))||!homeLibrary({...home,homeSetup:['anchor']}).some(e=>e.id==='band-row'))fail('Home setup filter failed.');
 const indexPath=path.join(ROOT,'FILE_INDEX.md');
 if(!fs.existsSync(indexPath))fail('FILE_INDEX.md is missing.');
 else{
@@ -224,9 +228,9 @@ if(/history=state\.sessions\.history\.slice/.test(fs.readFileSync(path.join(ROOT
   if (flow.status === 2 && !process.env.CI) console.log('Workout flow test skipped: no Chrome found.');
   else if (flow.status !== 0) fail(flow.stderr?.trim() || `Workout flow test did not run (status ${flow.status}).`); }
 if(/^## New in/m.test(fs.readFileSync(path.join(ROOT,'README.md'),'utf8')))fail('README.md: release notes belong in ROADMAP.md.');
-if(!constants.includes("APP_VERSION = '0.23.2'"))fail('js/constants.js: APP_VERSION must be 0.23.2 for this release.');
+if(!constants.includes("APP_VERSION = '0.23.3'"))fail('js/constants.js: APP_VERSION must be 0.23.3 for this release.');
 const packageInfo=JSON.parse(fs.readFileSync(path.join(ROOT,'package.json'),'utf8'));
-if(packageInfo.version!=='0.23.2')fail('package.json: version must match 0.23.2.');
+if(packageInfo.version!=='0.23.3')fail('package.json: version must match 0.23.3.');
 const app=fs.readFileSync(path.join(ROOT,'js/app.js'),'utf8');
 for(const marker of ['changeUnitSystem','weightFromDisplay(enteredWeight)','lengthFromDisplay(data.get(\'waist\'))','unitSystemSelect'])if(!app.includes(marker))fail(`js/app.js: unit preference behavior is missing ${marker}.`);
 const storage=fs.readFileSync(path.join(ROOT,'js/storage.js'),'utf8');
@@ -341,7 +345,7 @@ const lighter = estimateNextTarget('bench', progressionHistory, 'hypertrophy', {
 if (!lighter.deload || lighter.volumeDelta !== -1 || lighter.weight >= 80) fail('engine.js: queued deload must reduce load and one working set.');
 
 const sw=fs.readFileSync(path.join(ROOT,'sw.js'),'utf8');
-if(!sw.includes("'fitness-v0.23.2'"))fail('sw.js: cache name must match the release.');
+if(!sw.includes("'fitness-v0.23.3'"))fail('sw.js: cache name must match the release.');
 for(const file of files.filter(f=>/^(js|css|icons)\//.test(f)))if(!sw.includes(`./${file}`))fail(`sw.js: ${file} is not precached.`);
 const sealed=await sealBackup({app:'Fitness',state:{profile:{},sessions:{history:[]}},photos:[]});
 await openBackup(JSON.parse(JSON.stringify(sealed))).catch(()=>fail('Backup round-trip failed.'));

@@ -214,12 +214,13 @@
 - [x] **v0.23.2: Shorter screens**
   - [x] Plan days fold up, next one on top; exercise controls tucked away.
 
+- [x] **v0.23.3: Home setup**
+  - [x] Anchor, chair and counter choices; plans and swaps only use matching moves.
+
 ## Planned Enhancements
 
 Order agreed with the owner on 1 January 2027.
 
-- [ ] **v0.23.3: Home setup**
-  - [ ] Say what you can anchor or sit on; only matching moves.
 - [ ] **v0.23.4: Bands and bodyweight**
   - [ ] Progress by reps or a harder variation.
 - [ ] **v0.23.5: Pain history**

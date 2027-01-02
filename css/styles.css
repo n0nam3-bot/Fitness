@@ -265,3 +265,4 @@ details.routine-card>summary h3::after{content:" ▸";color:var(--muted)}
 details.routine-card[open]>summary h3::after{content:" ▾"}
 details.routine-card>.start-day{width:100%;margin:12px 0}
 .plan-edit>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;color:var(--muted);text-decoration:underline}
+.equipment-inventory-wrap.home-setup{margin-top:14px}#profileForm:has([name="equipmentInventory"][value="machines"]:checked) .home-setup,#profileForm:has([name="equipmentInventory"][value="cables"]:checked) .home-setup{display:none}
